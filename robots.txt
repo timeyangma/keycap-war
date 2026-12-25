@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://timeyangma.github.io/keycap-war/sitemap.xml
