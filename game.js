@@ -1671,9 +1671,14 @@ pixel: '블러드문 · 95연참 오의!',
 mecha: '코스믹 빔 · 스타 버스트!'
 };
 const BOSS_ROSTER = [
-{ img: 'boss-dragon.webp', name: '암흑 드래곤' },
-{ img: 'boss-demon.webp',  name: '검은 악마' },
-{ img: 'boss-mage.webp',   name: '흑마법사' }
+{ img: 'boss-dragon.webp',   name: '암흑 드래곤' },
+{ img: 'boss-demon.webp',    name: '검은 악마' },
+{ img: 'boss-mage.webp',     name: '흑마법사' },
+{ img: 'boss-titan.webp',    name: '메카 타이탄' },
+{ img: 'boss-kraken.webp',   name: '심해 크라켄' },
+{ img: 'boss-frost.webp',    name: '프로스트 골렘' },
+{ img: 'boss-pumpkin.webp',  name: '호박 로드' },
+{ img: 'boss-scorpion.webp', name: '크리스탈 전갈' }
 ];
 let bossIdx = 0;
 let wasBossActive = false;
@@ -1993,7 +1998,7 @@ el.classList.toggle('rank-s', st >= 4 || rk === 'S' || rk === 'S+');
 if (st === 5) maxCount++;
 });
 const prog = document.getElementById('collectionProgress');
-if (prog) prog.textContent = maxCount + ' / 8 신화';
+if (prog) prog.textContent = maxCount + ' / 9 신화';
 refreshPetBuddy();
 }
 function updateGoalPill() {
@@ -2647,6 +2652,26 @@ const btn = fidgetGrid.children[idx];
 if (btn) fireFidgetKey(idx, btn, 0, 0);
 }
 });
+
+
+// v1.6: Top-left back button + v1.6 patch notes modal
+const backHomeBtn = document.getElementById('backHomeBtn');
+if (backHomeBtn) {
+backHomeBtn.addEventListener('click', () => {
+const mb = document.getElementById('menuBtn');
+if (mb) mb.click();
+});
+}
+const verBadgeBtn = document.getElementById('verBadgeBtn');
+const patchNotesModal = document.getElementById('patchNotesModal');
+const patchCloseBtn = document.getElementById('patchCloseBtn');
+if (verBadgeBtn && patchNotesModal) {
+verBadgeBtn.addEventListener('click', () => patchNotesModal.classList.remove('hidden'));
+if (patchCloseBtn) patchCloseBtn.addEventListener('click', () => patchNotesModal.classList.add('hidden'));
+patchNotesModal.addEventListener('click', (e) => {
+if (e.target === patchNotesModal) patchNotesModal.classList.add('hidden');
+});
+}
 
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
