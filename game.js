@@ -1700,9 +1700,12 @@ document.body.appendChild(ghost);
 setTimeout(() => ghost.remove(), 360);
 });
 }
-// Swap to action pose sprite
+// Swap to Lv.5 action pose sprites ONLY when pixel pet reached Lv.5!
+const pxStageNow = getPetStage(getPetXp('pixel'));
+if (pxStageNow >= 5) {
 pImg.src = PX_ACT_SRCS[step];
 pImg.classList.add('px-crisp');
+}
 // Big crimson arc sweep on slash/finish frames
 if (step >= 2 || isFinish) {
 const arc = document.createElement('div');
@@ -2242,7 +2245,7 @@ heroImg.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
 const heroName = document.getElementById('fgHeroName');
 if (heroName) heroName.textContent = isLocked ? '??? · ' + names[st - 1] : names[st - 1];
 const fgActBtn = document.getElementById('fgActionBtn');
-if (fgActBtn) fgActBtn.classList.toggle('hidden', fgCurrentEl !== 'pixel');
+if (fgActBtn) fgActBtn.classList.toggle('hidden', !(fgCurrentEl === 'pixel' && fgCurrentStage >= 5));
 if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
 const heroXp = document.getElementById('fgHeroXp');
 if (heroXp) {
