@@ -1201,25 +1201,9 @@ const ROWS = [
 ]
 ];
 const keyEls = {};
-const ROWS_MOBILE = [
-[ { j:'ㄱ', s:'ㄲ' }, { j:'ㄴ' }, { j:'ㄷ', s:'ㄸ' }, { j:'ㄹ' }, { j:'ㅁ' } ],
-[ { j:'ㅂ', s:'ㅃ' }, { j:'ㅅ', s:'ㅆ' }, { j:'ㅇ' }, { j:'ㅈ', s:'ㅉ' }, { j:'ㅊ' } ],
-[ { j:'ㅋ' }, { j:'ㅌ' }, { j:'ㅍ' }, { j:'ㅎ' }, { fn:'shift', label:'⇧쌍자음', cls:'shift-wide' } ],
-[ { j:'ㅏ' }, { j:'ㅑ' }, { j:'ㅓ' }, { j:'ㅕ' }, { j:'ㅗ' } ],
-[ { j:'ㅛ' }, { j:'ㅜ' }, { j:'ㅠ' }, { j:'ㅡ' }, { j:'ㅣ' } ],
-[ { j:'ㅐ', s:'ㅒ', cls:'wide-vowel' }, { j:'ㅔ', s:'ㅖ', cls:'wide-vowel' }, { fn:'skip', label:'패스', cls:'skip-wide' } ]
-];
 function renderKeyboard() {
-const isMobileKb = document.body.classList.contains('kb-mobile') || (!document.body.classList.contains('kb-pc') && (window.innerWidth < 640 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)));
-const activeRows = isMobileKb ? ROWS_MOBILE : ROWS;
-Object.keys(keyEls).forEach(k => delete keyEls[k]);
-for (let r = 1; r <= 6; r++) {
-const c = document.getElementById('row' + r);
-if (c) { c.innerHTML = ''; c.classList.toggle('hidden', r > activeRows.length); }
-}
-activeRows.forEach((row, rIdx) => {
+ROWS.forEach((row, rIdx) => {
 const container = document.getElementById('row' + (rIdx + 1));
-if (!container) return;
 container.innerHTML = '';
 row.forEach(item => {
 const btn = document.createElement('button');
@@ -1257,7 +1241,6 @@ playMiss();
 });
 } else {
 btn.className = 'keycap';
-if (item.cls) btn.classList.add(item.cls);
 btn.dataset.base = item.j;
 if (item.s) btn.dataset.shift = item.s;
 keyEls[item.j] = btn;
@@ -3072,51 +3055,3 @@ if (_menuBtnEl) _menuBtnEl.addEventListener('click', _closeToolsMenu);
 const _startBtnEl = document.getElementById('startBtn');
 if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
 }
-
-/* === v4.2: Auto-responsive + Manual Mobile/PC Keyboard Layout === */
-(function initKbModeSwitcher() {
-const KB_KEY = 'hotkey_kr_kb_mode';
-let pref = 'auto';
-try { pref = localStorage.getItem(KB_KEY) || 'auto'; } catch (_) {}
-const apply = () => {
-const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-const isWide = !isTouchDevice && window.innerWidth >= 640;
-const effective = pref === 'auto' ? (isWide ? 'pc' : 'mobile') : pref;
-document.body.classList.toggle('kb-pc', effective === 'pc');
-document.body.classList.toggle('kb-mobile', effective === 'mobile');
-const bAuto = document.getElementById('kbAutoBtn');
-const bMob = document.getElementById('kbMobileBtn');
-const bPc = document.getElementById('kbPcBtn');
-if (bAuto) bAuto.classList.toggle('active', pref === 'auto');
-if (bMob) bMob.classList.toggle('active', pref === 'mobile');
-if (bPc) bPc.classList.toggle('active', pref === 'pc');
-if (typeof renderKeyboard === 'function') {
-try {
-const prevMode = window.__lastKbEffective || '';
-const hasDecorInDom = !!document.querySelector('#deck .keycap.decor');
-if (prevMode !== effective || (effective === 'mobile' && hasDecorInDom)) {
-window.__lastKbEffective = effective;
-renderKeyboard();
-if (typeof updateKeyHint === 'function') updateKeyHint();
-}
-} catch (_) {}
-}
-};
-const setPref = (next) => {
-pref = next;
-try { localStorage.setItem(KB_KEY, next); } catch (_) {}
-apply();
-};
-const bind = () => {
-const bAuto = document.getElementById('kbAutoBtn');
-const bMob = document.getElementById('kbMobileBtn');
-const bPc = document.getElementById('kbPcBtn');
-if (bAuto) bAuto.addEventListener('click', () => setPref('auto'));
-if (bMob) bMob.addEventListener('click', () => setPref('mobile'));
-if (bPc) bPc.addEventListener('click', () => setPref('pc'));
-apply();
-};
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
-else bind();
-window.addEventListener('resize', apply);
-})();
