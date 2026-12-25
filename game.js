@@ -1432,6 +1432,7 @@ const sylIdx = current.flat[typedIdx].sylIdx;
 const hitCount = typedIdx;
 typedIdx++;
 try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
+try { if (theme === 'pixel') triggerPixelComboMotion(false); } catch (_) {}
 const block = wordRack.querySelector(`.syllable-block[data-idx="${sylIdx}"]`);
 const sylInfo = current.syllables[sylIdx];
 const ar = fxCanvas.getBoundingClientRect();
@@ -1498,6 +1499,7 @@ sayPetEmote('강타! 보스 ' + (bossWordsTotal - bossWordsCleared) + '번 더!'
 const bossBonusXp = defeatedBossNow ? 10 : 0;
 const gainedXp = (current.isSentence ? 5 : 3) + (combo >= 5 ? 2 : 0) + bossBonusXp;
 grantPetXp(theme, gainedXp);
+if (theme === 'pixel') { try { triggerPixelComboMotion(true); } catch (_) {} }
 if (defeatedBossNow) {
 score += 500;
 if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 5);
@@ -1671,6 +1673,58 @@ anim.onfinish = () => orb.remove();
 } else {
 setTimeout(() => orb.remove(), 220);
 }
+}
+
+let pxActIdx = 0;
+let pxActResetTimer = null;
+const PX_ACT_SRCS = ['pixel-act-1.webp','pixel-act-2.webp','pixel-act-3.webp','pixel-act-4.webp'];
+function triggerPixelComboMotion(isFinish = false) {
+if (theme !== 'pixel') return;
+const pImg = document.getElementById('petImg');
+const pWrap = document.getElementById('petBuddy');
+if (!pImg || !pWrap) return;
+const step = isFinish ? 3 : (pxActIdx % 4);
+pxActIdx = (pxActIdx + 1) % 4;
+const curRect = pImg.getBoundingClientRect();
+// Afterimage ghosts (2 trailing crimson silhouettes)
+if (curRect.width > 0) {
+[0, 1].forEach((g) => {
+const ghost = document.createElement('img');
+ghost.src = pImg.src;
+ghost.className = 'px-ghost-clone';
+ghost.style.left = (curRect.left - g * 12) + 'px';
+ghost.style.top = curRect.top + 'px';
+ghost.style.width = curRect.width + 'px';
+ghost.style.height = curRect.height + 'px';
+document.body.appendChild(ghost);
+setTimeout(() => ghost.remove(), 360);
+});
+}
+// Swap to action pose sprite
+pImg.src = PX_ACT_SRCS[step];
+pImg.classList.add('px-crisp');
+// Big crimson arc sweep on slash/finish frames
+if (step >= 2 || isFinish) {
+const arc = document.createElement('div');
+arc.className = 'px-arc-slash';
+arc.style.left = (curRect.left + curRect.width * 0.92) + 'px';
+arc.style.top = (curRect.top + curRect.height * 0.48) + 'px';
+arc.innerHTML = '<svg viewBox="0 0 120 120" width="150" height="150"><path d="M18 96 Q84 62 96 14 Q108 66 42 108 Z" fill="rgba(255,48,80,0.92)" stroke="#ffffff" stroke-width="3"/></svg>';
+document.body.appendChild(arc);
+setTimeout(() => arc.remove(), 340);
+}
+// Brief 2-frame B&W anime impact flash on finisher
+if (isFinish || step === 3) {
+appEl.classList.add('px-impact-bw');
+setTimeout(() => appEl.classList.remove('px-impact-bw'), 78);
+}
+clearTimeout(pxActResetTimer);
+pxActResetTimer = setTimeout(() => {
+const imgNow = document.getElementById('petImg');
+if (imgNow && theme === 'pixel') {
+imgNow.src = getPetImgSrc(theme, getPetStage(getPetXp(theme)));
+}
+}, 680);
 }
 function triggerPetAttackBoss() {
 const pEl = document.getElementById('petBuddy');
@@ -2384,44 +2438,10 @@ btnEl._fTimer = setTimeout(() => btnEl.classList.remove('pressed'), 105);
 const pitchBoost = (idx % 4) * 3 + Math.floor(idx / 4) * 2;
 try { playClick(true, pitchBoost); } catch (_) {}
 try { haptic(26); } catch (_) {}
-// Strong directional board punch + screen recoil + spring hit + neighbor ripple
-const col = idx % 4;
-const row = Math.floor(idx / 4);
-const px = (col - 1.5) * 4.8;
-const py = 5.2 + (row - 1.5) * 2.2;
-const pr = (col - 1.5) * 1.15;
-const deckEl = document.getElementById('fidgetDeck');
-if (deckEl) {
-deckEl.style.setProperty('--px', px.toFixed(1) + 'px');
-deckEl.style.setProperty('--py', py.toFixed(1) + 'px');
-deckEl.style.setProperty('--pr', pr.toFixed(2) + 'deg');
-deckEl.classList.remove('f-punch');
-void deckEl.offsetWidth;
-deckEl.classList.add('f-punch');
-}
-const innerEl = fidgetOverlay ? fidgetOverlay.querySelector('.fidget-inner') : null;
-if (innerEl) {
-innerEl.classList.remove('f-recoil');
-void innerEl.offsetWidth;
-innerEl.classList.add('f-recoil');
-}
-btnEl.classList.remove('spring-hit');
+// Solo keycap punch shake ONLY (no whole-board / screen / neighbor shake)
+btnEl.classList.remove('solo-punch');
 void btnEl.offsetWidth;
-btnEl.classList.add('spring-hit');
-if (fidgetGrid) {
-const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-dirs.forEach(([dc, dr]) => {
-const nc = col + dc, nr = row + dr;
-if (nc >= 0 && nc < 4 && nr >= 0 && nr < 4) {
-const nb = fidgetGrid.children[nr * 4 + nc];
-if (nb) {
-nb.classList.remove('f-neighbor');
-void nb.offsetWidth;
-nb.classList.add('f-neighbor');
-}
-}
-});
-}
+btnEl.classList.add('solo-punch');
 fidgetSession++;
 fidgetTotal++;
 fidgetTimestamps.push(performance.now());
