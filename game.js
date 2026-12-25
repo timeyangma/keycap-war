@@ -392,6 +392,7 @@ if (!AC) return null;
 audioCtx = new AC();
 }
 if (audioCtx.state === 'suspended') audioCtx.resume();
+try { if (window.KEYCAP_SFX) window.KEYCAP_SFX.preload(audioCtx); } catch (_) {}
 if (!noiseBuf) {
 const len = Math.floor(audioCtx.sampleRate * 1.2);
 noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
@@ -549,11 +550,14 @@ if (theme === 'earth') {
 playTone(ctx, now, 0.11, 150 + p * 4, 46, 'sine', 0.42);
 playNoise(ctx, now, 0.045, 780 + p * 20, 320, 'bandpass', 1.1, 0.28);
 } else if (theme === 'wind') {
+const wr = 0.96 + Math.min(8, p || 0) * 0.015;
+if (!(window.KEYCAP_SFX && window.KEYCAP_SFX.play(ctx, 'wind', { vol: 0.72, rate: wr }))) {
 playNoise(ctx, now, 0.09, 540 + p * 30, 3200, 'bandpass', 2.5, 0.30);
 playNoise(ctx, now + 0.055, 0.12, 2400, 4400, 'bandpass', 2.8, 0.26);
 playNoise(ctx, now + 0.11, 0.11, 3600, 950, 'bandpass', 2.4, 0.20);
 playTone(ctx, now, 0.10, 580 + p * 20, 1180, 'sine', 0.06);
 playTone(ctx, now + 0.06, 0.12, 920 + p * 25, 1680, 'sine', 0.06);
+}
 } else if (theme === 'water') {
 playTone(ctx, now, 0.09, 280 + p * 18, 680 + p * 28, 'sine', 0.28);
 playNoise(ctx, now, 0.035, 2200, 1200, 'highpass', 1.0, 0.12);
@@ -563,7 +567,8 @@ const f = notes[p % notes.length];
 playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
 playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
 } else if (theme === 'forest') {
-playFreshForestSfx(ctx, now, false, Math.round(p));
+const fr = 0.96 + Math.min(8, p || 0) * 0.015;
+if (!(window.KEYCAP_SFX && window.KEYCAP_SFX.play(ctx, 'forest', { vol: 0.72, rate: fr }))) playFreshForestSfx(ctx, now, false, Math.round(p));
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, false);
 } else if (theme === 'pixel') {
@@ -592,6 +597,8 @@ if (theme === 'earth') {
 playTone(ctx, now, 0.19, 130, 32, 'sine', 0.5);
 playNoise(ctx, now, 0.14, 520, 140, 'lowpass', 1.0, 0.38);
 } else if (theme === 'wind') {
+const wr = 1.0 + Math.min(0.14, (c || 0) * 0.012);
+if (!(window.KEYCAP_SFX && window.KEYCAP_SFX.play(ctx, 'wind', { vol: 0.9, rate: wr }))) {
 playNoise(ctx, now, 0.13, 460, 2900, 'bandpass', 2.2, 0.34);
 playNoise(ctx, now + 0.065, 0.14, 2400, 950, 'bandpass', 2.3, 0.30);
 playNoise(ctx, now + 0.12, 0.16, 850, 4600, 'bandpass', 2.5, 0.34);
@@ -599,6 +606,7 @@ playNoise(ctx, now + 0.20, 0.20, 4100, 760, 'bandpass', 2.2, 0.24);
 playTone(ctx, now, 0.12, 460 + c * 16, 980 + c * 20, 'sine', 0.09);
 playTone(ctx, now + 0.09, 0.15, 780 + c * 20, 1520 + c * 26, 'sine', 0.09);
 playTone(ctx, now + 0.19, 0.19, 1380 + c * 24, 620 + c * 12, 'sine', 0.07);
+}
 } else if (theme === 'water') {
 playTone(ctx, now, 0.12, 320, 860, 'sine', 0.28);
 playTone(ctx, now + 0.04, 0.12, 460, 1020, 'sine', 0.22);
@@ -608,7 +616,8 @@ const f = 523.25 + c * 18;
 playTone(ctx, now, 0.18, f, f, 'sine', 0.22);
 playTone(ctx, now + 0.045, 0.2, f * 1.25, f * 1.25, 'triangle', 0.16);
 } else if (theme === 'forest') {
-playFreshForestSfx(ctx, now, true, Math.round(c));
+const fr = 1.0 + Math.min(0.14, (c || 0) * 0.012);
+if (!(window.KEYCAP_SFX && window.KEYCAP_SFX.play(ctx, 'forest', { vol: 0.9, rate: fr }))) playFreshForestSfx(ctx, now, true, Math.round(c));
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, true);
 } else if (theme === 'pixel') {
