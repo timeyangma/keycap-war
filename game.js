@@ -1549,7 +1549,7 @@ missStreak = 0;
 typedIdx++;
 try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
 try { const pb = document.getElementById('petBuddy'); if (pb && !pb.classList.contains('lunge-atk') && !pb.classList.contains('hurt-knock') && !pb.classList.contains('micro-jolt')) { pb.classList.add('micro-jolt'); setTimeout(() => pb.classList.remove('micro-jolt'), 160); } } catch (_) {}
-try { if (theme === 'pixel' || theme === 'mecha') triggerPixelComboMotion(false); } catch (_) {}
+try { if (hasActionSheet(theme)) triggerPixelComboMotion(false); } catch (_) {}
 const block = wordRack.querySelector(`.syllable-block[data-idx="${sylIdx}"]`);
 const sylInfo = current.syllables[sylIdx];
 const ar = fxCanvas.getBoundingClientRect();
@@ -1619,7 +1619,7 @@ sayPetEmote('강타! 보스 ' + (bossWordsTotal - bossWordsCleared) + '번 더!'
 const bossBonusXp = defeatedBossNow ? 10 : 0;
 const gainedXp = (current.isSentence ? 5 : 3) + (combo >= 5 ? 2 : 0) + bossBonusXp;
 grantPetXp(theme, gainedXp);
-if (theme === 'pixel' || theme === 'mecha') { try { triggerPixelComboMotion(true); } catch (_) {} }
+if (hasActionSheet(theme)) { try { triggerPixelComboMotion(true); } catch (_) {} }
 if (defeatedBossNow) {
 try { if (activeBossImg) recordBossKill(activeBossImg); } catch (_) {}
 score += 500;
@@ -1870,22 +1870,51 @@ setTimeout(() => orb.remove(), 220);
 
 let pxActIdx = 0;
 let pxActResetTimer = null;
-const PX_ACT_SRCS = ['pixel-act-1.webp','pixel-act-2.webp','pixel-act-3.webp','pixel-act-4.webp'];
-const MECHA_ACT_SRCS = ['mecha-act-1.webp','mecha-act-2.webp','mecha-act-3.webp','mecha-act-4.webp'];
+const ACT_META = {
+pixel: { sheet: 'act-pixel.webp', arc: 'rgba(255,48,80,0.92)', ghost: '', crisp: true, labels: ['대기 (발도)','돌진 (대시)','가로 베기','X자 피니시!'] },
+mecha: { sheet: 'act-mecha.webp', arc: 'rgba(56,217,255,0.92)', ghost: ' mecha-ghost', crisp: false, labels: ['부스터 대기','고속 돌진','플라즈마 X베기','코스믹 빔 풀버스트!'] },
+fire:  { sheet: 'act-fire.webp',  arc: 'rgba(255,122,26,0.94)', ghost: ' fire-ghost', crisp: false, labels: ['화염 대기','용날개 돌진','불꽃 초승달 베기','폭염 X버스트!'] },
+water: { sheet: 'act-water.webp', arc: 'rgba(46,204,255,0.94)', ghost: ' water-ghost', crisp: false, labels: ['해류 대기','파도 활강 돌진','삼지창 수룡 베기','해일 소용돌이!'] },
+forest:{ sheet: 'act-forest.webp',arc: 'rgba(52,211,153,0.94)', ghost: ' forest-ghost', crisp: false, labels: ['정령 대기','꽃바람 돌진','에메랄드 잎사귀 베기','세계수 대광선!'] }
+};
+const _actFrameCache = {};
+function loadActionFrames(tKey, cb) {
+const meta = ACT_META[tKey];
+if (!meta) return;
+if (_actFrameCache[tKey]) { if (cb) cb(_actFrameCache[tKey]); return; }
+const im = new Image();
+im.onload = () => {
+try {
+const frames = [];
+const cv = document.createElement('canvas');
+cv.width = 320; cv.height = 320;
+const cx = cv.getContext('2d');
+[[0,0],[320,0],[0,320],[320,320]].forEach(([sx, sy]) => {
+cx.clearRect(0, 0, 320, 320);
+cx.drawImage(im, sx, sy, 320, 320, 0, 0, 320, 320);
+frames.push(cv.toDataURL('image/webp', 0.88));
+});
+_actFrameCache[tKey] = frames;
+if (cb) cb(frames);
+} catch (_) {}
+};
+im.src = meta.sheet;
+}
+function hasActionSheet(tKey) { return !!ACT_META[tKey]; }
 function triggerPixelComboMotion(isFinish = false) {
-if (theme !== 'pixel' && theme !== 'mecha') return;
+const meta = ACT_META[theme];
+if (!meta) return;
 const pImg = document.getElementById('petImg');
 const pWrap = document.getElementById('petBuddy');
 if (!pImg || !pWrap) return;
 const step = isFinish ? 3 : (pxActIdx % 4);
 pxActIdx = (pxActIdx + 1) % 4;
 const curRect = pImg.getBoundingClientRect();
-// Afterimage ghosts (2 trailing crimson silhouettes)
 if (curRect.width > 0) {
 [0, 1].forEach((g) => {
 const ghost = document.createElement('img');
 ghost.src = pImg.src;
-ghost.className = 'px-ghost-clone' + (theme === 'mecha' ? ' mecha-ghost' : '');
+ghost.className = 'px-ghost-clone' + meta.ghost;
 ghost.style.left = (curRect.left - g * 12) + 'px';
 ghost.style.top = curRect.top + 'px';
 ghost.style.width = curRect.width + 'px';
@@ -1894,25 +1923,26 @@ document.body.appendChild(ghost);
 setTimeout(() => ghost.remove(), 360);
 });
 }
-// Swap to Lv.5 action pose sprites ONLY when pixel pet reached Lv.5!
 const actStageNow = getPetStage(getPetXp(theme));
 if (actStageNow >= 5) {
-pImg.src = (theme === 'mecha' ? MECHA_ACT_SRCS : PX_ACT_SRCS)[step];
-pImg.classList.add('no-flip');
-if (theme === 'pixel') pImg.classList.add('px-crisp');
-else pImg.classList.remove('px-crisp');
+loadActionFrames(theme, (frames) => {
+const imgT = document.getElementById('petImg');
+if (!imgT || !ACT_META[theme]) return;
+imgT.src = frames[step];
+imgT.classList.add('no-flip');
+if (ACT_META[theme].crisp) imgT.classList.add('px-crisp');
+else imgT.classList.remove('px-crisp');
+});
 }
-// Big crimson arc sweep on slash/finish frames
 if (step >= 2 || isFinish) {
 const arc = document.createElement('div');
 arc.className = 'px-arc-slash';
 arc.style.left = (curRect.left + curRect.width * 0.92) + 'px';
 arc.style.top = (curRect.top + curRect.height * 0.48) + 'px';
-arc.innerHTML = '<svg viewBox="0 0 120 120" width="150" height="150"><path d="M18 96 Q84 62 96 14 Q108 66 42 108 Z" fill="' + (theme === 'mecha' ? 'rgba(56,217,255,0.92)' : 'rgba(255,48,80,0.92)') + '" stroke="#ffffff" stroke-width="3"/></svg>';
+arc.innerHTML = '<svg viewBox="0 0 120 120" width="150" height="150"><path d="M18 96 Q84 62 96 14 Q108 66 42 108 Z" fill="' + meta.arc + '" stroke="#ffffff" stroke-width="3"/></svg>';
 document.body.appendChild(arc);
 setTimeout(() => arc.remove(), 340);
 }
-// Brief 2-frame B&W anime impact flash on finisher
 if (isFinish || step === 3) {
 appEl.classList.add('px-impact-bw');
 setTimeout(() => appEl.classList.remove('px-impact-bw'), 78);
@@ -1920,7 +1950,7 @@ setTimeout(() => appEl.classList.remove('px-impact-bw'), 78);
 clearTimeout(pxActResetTimer);
 pxActResetTimer = setTimeout(() => {
 const imgNow = document.getElementById('petImg');
-if (imgNow && (theme === 'pixel' || theme === 'mecha')) {
+if (imgNow && ACT_META[theme]) {
 imgNow.src = getPetImgSrc(theme, getPetStage(getPetXp(theme)));
 imgNow.classList.remove('no-flip');
 }
@@ -2502,7 +2532,7 @@ heroImg.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
 const heroName = document.getElementById('fgHeroName');
 if (heroName) heroName.textContent = isLocked ? '??? · ' + names[st - 1] : names[st - 1];
 const fgActBtn = document.getElementById('fgActionBtn');
-if (fgActBtn) fgActBtn.classList.toggle('hidden', !((fgCurrentEl === 'pixel' || fgCurrentEl === 'mecha') && fgCurrentStage >= 5));
+if (fgActBtn) fgActBtn.classList.toggle('hidden', !(hasActionSheet(fgCurrentEl) && fgCurrentStage >= 5));
 if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
 const heroXp = document.getElementById('fgHeroXp');
 if (heroXp) {
@@ -2567,15 +2597,16 @@ stopFgActionPreview();
 const heroImg = document.getElementById('fgHeroImg');
 const heroName = document.getElementById('fgHeroName');
 if (!heroImg) return;
-const isMechaG = fgCurrentEl === 'mecha';
-const srcsG = isMechaG ? MECHA_ACT_SRCS : PX_ACT_SRCS;
-const labels = isMechaG ? ['부스터 대기','고속 돌진','플라즈마 X베기','코스믹 빔 풀버스트!'] : ['대기 (발도)','돌진 (대시)','가로 베기','X자 피니시!'];
+const metaG = ACT_META[fgCurrentEl];
+if (!metaG) return;
+loadActionFrames(fgCurrentEl, (srcsG) => {
+const labels = metaG.labels;
 let step = 0;
 const show = () => {
 heroImg.src = srcsG[step];
 heroImg.classList.remove('locked');
-if (isMechaG) heroImg.classList.remove('px-crisp');
-else heroImg.classList.add('px-crisp');
+if (metaG.crisp) heroImg.classList.add('px-crisp');
+else heroImg.classList.remove('px-crisp');
 if (heroName) heroName.textContent = '액션 ' + (step + 1) + '/4 · ' + labels[step];
 try { playClick(true, step * 4 + 4); } catch (_) {}
 };
@@ -2588,6 +2619,7 @@ return;
 }
 show();
 }, 420);
+});
 });
 }
 const closeGalEl = document.getElementById('closeGalleryBtn');
