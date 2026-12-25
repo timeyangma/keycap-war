@@ -474,3 +474,45 @@ border:1px solid rgba(56,217,255,0.45) !important;
 box-shadow:none !important;
 opacity:0.92;
 }
+
+
+/* === v3.0: 10th Theme — Forest Spirit (나무 · 여자 정령) === */
+body[data-theme="forest"]{
+--bg-grad:url('bg-forest.webp') center/cover no-repeat;
+--accent:#10b981;
+--accent-2:#34d399;
+--accent-dark:#047857;
+--accent-glow:rgba(52,211,153,0.58);
+--ink:#ecfdf5;
+--ink-soft:#a7f3d0;
+--hud-btn-bg:rgba(6,44,32,0.58);
+--hud-btn-bd:rgba(110,231,183,0.38);
+--block-grad:linear-gradient(180deg,rgba(6,52,38,0.88),rgba(4,34,24,0.92));
+--block-side:#022c22;
+--block-text:#f0fdf4;
+}
+body.bg-off[data-theme="forest"]{
+--bg-grad:radial-gradient(120% 80% at 50% 15%,#34d399 0%,#065f46 54%,#022c22 100%);
+}
+.f-theme-btn[data-theme="forest"]:not(.active),
+.theme-chip[data-theme="forest"]:not(.active){
+background:rgba(18,20,30,0.52) !important;
+color:rgba(255,255,255,0.9) !important;
+border:1px solid rgba(255,255,255,0.28) !important;
+box-shadow:none !important;
+}
+.f-theme-btn[data-theme="forest"].active,
+.theme-chip[data-theme="forest"].active,
+.m-theme-btn[data-theme="forest"].active{
+background:linear-gradient(135deg,#10b981 0%,#34d399 58%,#f9a8d4 100%) !important;
+color:#022c22 !important;
+border:1.5px solid rgba(255,255,255,0.92) !important;
+box-shadow:0 4px 14px rgba(52,211,153,0.68) !important;
+font-weight:900 !important;
+}
+.m-theme-btn[data-theme="forest"]:not(.active){
+background:linear-gradient(135deg,rgba(16,185,129,0.55) 0%,rgba(52,211,153,0.55) 58%,rgba(249,168,212,0.5) 100%) !important;
+color:#f0fdf4 !important;
+border:1px solid rgba(110,231,183,0.5) !important;
+}
+.modal-theme-grid{grid-template-columns:repeat(5,1fr) !important;gap:5px !important}

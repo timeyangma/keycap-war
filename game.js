@@ -57,6 +57,14 @@ puffColor: '#d9f6ff',
 pops: ['버스트!', '록온!', '플라즈마!', '부스트!'],
 particleKind: 'lightning'
 },
+forest: {
+label: '나무 테마 · 세계수 숲의 정령',
+colors: ['#34d399', '#a7f3d0', '#fde047', '#f9a8d4', '#10b981'],
+beamOuter: '#10b981', beamCore: '#ecfdf5', ring: '#34d399', ring2: '#f9a8d4',
+puffColor: '#d1fae5',
+pops: ['개화!', '생기!', '정령!', '만개!'],
+particleKind: 'wind'
+},
 pixel: {
 label: '픽셀 테마 · 블러드문 참격',
 colors: ['#38bdf8', '#e11d48', '#f8fafc', '#0f172a', '#fb923c'],
@@ -291,7 +299,8 @@ water:     { 'S+': '심해의 지배자', S: '해일의 군주', A: '파도 서�
 heart:     { 'S+': '마음의 치유사', S: '사랑의 연금술사', A: '온기 전달자', B: '하트 요정', C: '두근거림 입문' },
 thock:     { 'S+': '전설의 도각신', S: '청옥 장인', A: '키캡 명인', B: '조약돌 타자', C: '입문 거북' },
 pixel:     { 'S+': '블러드문 검성', S: '네온 콤보왕', A: '성채의 기사', B: '도트 검사', C: '견습 무사' },
-lightning: { 'S+': '천둥의 신',     S: '벼락의 화신', A: '플라즈마 러너', B: '스파크 헌터', C: '정전기 입문' }
+lightning: { 'S+': '천둥의 신',     S: '벼락의 화신', A: '플라즈마 러너', B: '스파크 헌터', C: '정전기 입문' },
+forest:    { 'S+': '세계수의 수호신', S: '숲의 대현자', A: '에메랄드 수호정령', B: '꽃잎 요정', C: '새싹 입문' }
 };
 function calcCpm() {
 if (!playing || !gameStartMs) return 0;
@@ -512,6 +521,9 @@ const notes = [523.25, 587.33, 659.25, 783.99, 880];
 const f = notes[p % notes.length];
 playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
 playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
+} else if (theme === 'forest') {
+playTone(ctx, now, 0.08, 580 + p * 12, 860 + p * 14, 'triangle', 0.16);
+playTone(ctx, now + 0.015, 0.12, 1080 + p * 18, 1420 + p * 18, 'sine', 0.09);
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, false);
 } else if (theme === 'pixel') {
@@ -555,6 +567,9 @@ playNoise(ctx, now, 0.13, 1900, 800, 'bandpass', 1.0, 0.22);
 const f = 523.25 + c * 18;
 playTone(ctx, now, 0.18, f, f, 'sine', 0.22);
 playTone(ctx, now + 0.045, 0.2, f * 1.25, f * 1.25, 'triangle', 0.16);
+} else if (theme === 'forest') {
+playTone(ctx, now, 0.08, 580 + c * 12, 860 + c * 14, 'triangle', 0.16);
+playTone(ctx, now + 0.015, 0.12, 1080 + c * 18, 1420 + c * 18, 'sine', 0.09);
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, true);
 } else if (theme === 'pixel') {
@@ -1677,7 +1692,8 @@ water:     ['물방울 알', '젤리 수달', '진주 물용', '각성 해일룡
 heart:     ['하트 알', '토끼 요정', '천사 유니콘', '각성 세라핌', '신화 아모르'],
 lightning: ['번개 알', '스파크 고양이', '뇌신 라이온', '각성 플라즈마', '신화 제우스'],
 thock:     ['옥돌 알', '아기 옥거북', '키캡 거북장인', '각성 현무', '신화 현무전사'],
-pixel:     ['핏빛 룬 알', '꼬마 검사', '네온 스트라이커', '각성 블레이드', '블러드문 검성']
+pixel:     ['핏빛 룬 알', '꼬마 검사', '네온 스트라이커', '각성 블레이드', '블러드문 검성'],
+forest:    ['새싹 요정', '꽃잎 요정', '에메랄드 수호정령', '숲의 대현자 정령', '신화 세계수 여신']
 };
 const PET_THRESHOLDS = [0, 60, 200, 520, 1100];
 const PET_ATK_TABLE = [12, 24, 40, 65, 100];
@@ -1737,7 +1753,8 @@ heart: '성광 해방 · 아모르 노바!',
 lightning: '천둥 강타 · 뇌신 일격!',
 thock: '현무 강림 · 만년 도각!',
 pixel: '블러드문 · 95연참 오의!',
-mecha: '코스믹 빔 · 스타 버스트!'
+mecha: '코스믹 빔 · 스타 버스트!',
+forest: '세계수 만개의 축복!'
 };
 const BOSS_ROSTER = [
 { img: 'boss-dragon.webp',   name: '암흑 드래곤' },
@@ -2067,7 +2084,7 @@ el.classList.toggle('rank-s', st >= 4 || rk === 'S' || rk === 'S+');
 if (st === 5) maxCount++;
 });
 const prog = document.getElementById('collectionProgress');
-if (prog) prog.textContent = maxCount + ' / 9 신화';
+if (prog) prog.textContent = maxCount + ' / 10 신화';
 refreshPetBuddy();
 }
 function updateGoalPill() {
@@ -2189,7 +2206,7 @@ store.set('hotkey_kr_rank_' + theme, rank);
 }
 refreshCollectionUI();
 const rankTitle = (RANK_TITLES[theme] && RANK_TITLES[theme][rank]) || '타자 마스터';
-const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀', mecha: '메카' };
+const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀', mecha: '메카', forest: '나무' };
 document.getElementById('finalRank').textContent = customReason ? '패배' : rank;
 document.getElementById('finalRankTheme').textContent = (themeLabelMap[theme] || theme) + ' 테마 · 원소 칭호';
 document.getElementById('finalRankTitle').textContent = rankTitle;
@@ -2322,8 +2339,8 @@ updateTimerBar();
 current = decomposeWord('핫키한글');
 renderWord();
 requestAnimationFrame(loop);
-const FG_THEME_ORDER = ['earth','fire','wind','water','heart','lightning','thock','pixel','mecha'];
-const FG_THEME_NAMES = { earth:'땅', fire:'불', wind:'바람', water:'물', heart:'마음', lightning:'번개', thock:'도각', pixel:'픽셀', mecha:'메카' };
+const FG_THEME_ORDER = ['earth','fire','wind','water','heart','lightning','thock','pixel','mecha','forest'];
+const FG_THEME_NAMES = { earth:'땅', fire:'불', wind:'바람', water:'물', heart:'마음', lightning:'번개', thock:'도각', pixel:'픽셀', mecha:'메카', forest:'나무' };
 let fgCurrentEl = 'fire';
 let fgCurrentStage = 1;
 function renderFigureGallery() {
@@ -2332,7 +2349,7 @@ if (!modal) return;
 let totalUnlocked = 0;
 FG_THEME_ORDER.forEach(k => { totalUnlocked += getPetStage(getPetXp(k)); });
 const totalEl = document.getElementById('fgTotalCount');
-if (totalEl) totalEl.textContent = '수집 ' + totalUnlocked + ' / 45 피규어';
+if (totalEl) totalEl.textContent = '수집 ' + totalUnlocked + ' / 50 피규어';
 const xp = getPetXp(fgCurrentEl);
 const unlocked = getPetStage(xp);
 const st = Math.max(1, Math.min(5, fgCurrentStage));
@@ -2529,7 +2546,7 @@ const FIDGET_GLYPHS = [
 'ㅍ','ㅎ','★','♪'
 ];
 const FIDGET_KEY_MAP = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
-const FIDGET_THEME_NAMES = { earth:'땅 테마', fire:'불 테마', wind:'바람 테마', water:'물 테마', heart:'마음 테마', lightning:'번개 테마', thock:'도각 테마', pixel:'픽셀 테마', mecha:'메카 테마' };
+const FIDGET_THEME_NAMES = { earth:'땅 테마', fire:'불 테마', wind:'바람 테마', water:'물 테마', heart:'마음 테마', lightning:'번개 테마', thock:'도각 테마', pixel:'픽셀 테마', mecha:'메카 테마', forest:'나무 테마' };
 let fidgetOpen = false;
 let fidgetSession = 0;
 let fidgetTotal = parseInt(store.get('hotkey_kr_fidget_total', '0'), 10) || 0;
@@ -2566,7 +2583,7 @@ function spawnFidgetThemeFx(rx, ry) {
 const t = theme || 'fire';
 const ringColors = {
 earth:'#d9a05b', fire:'#ff7a1a', wind:'#4ce0c8', water:'#42b8ff',
-heart:'#ff6ea8', lightning:'#ffe14d', thock:'#c8a986', pixel:'#5ee7ff', mecha:'#38d9ff'
+heart:'#ff6ea8', lightning:'#ffe14d', thock:'#c8a986', pixel:'#5ee7ff', mecha:'#38d9ff', forest:'#34d399'
 };
 const palettes = {
 earth:['#c89b60','#8d6b3f','#e6c58a','#5e7a48'],
@@ -2577,7 +2594,8 @@ heart:['#ff5e9e','#ff9ec7','#ffd1e6','#fff0f6'],
 lightning:['#ffe44d','#fff5a3','#59c3ff','#ffffff'],
 thock:['#5c3d28','#8a5e3c','#d4c4a8','#3e2718'],
 pixel:['#5ee7ff','#ff3b5c','#ffe14d','#ffffff'],
-mecha:['#38d9ff','#ffd147','#ffffff','#2563eb']
+mecha:['#38d9ff','#ffd147','#ffffff','#2563eb'],
+forest:['#34d399','#a7f3d0','#fde047','#f9a8d4']
 };
 const cols = palettes[t] || palettes.fire;
 

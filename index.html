@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>키캡 전쟁: 원소펫 키우기 | 무료 한글 타자 RPG</title>
-<meta name="description" content="땅·불·바람·물·마음·번개·도각·픽셀 8대 테마와 40종 원소펫, 보스 3종(드래곤·악마·흑마법사)이 함께하는 아이들용 무료 한글 타자 RPG 게임! 속담·과학·역사 교육 문장 80개와 손가락 가이드 수록.">
+<meta name="description" content="땅·불·바람·물·마음·번개·도각·픽셀·메카·나무 10대 테마와 50종 원소펫, 보스 3종(드래곤·악마·흑마법사)이 함께하는 아이들용 무료 한글 타자 RPG 게임! 속담·과학·역사 교육 문장 80개와 손가락 가이드 수록.">
 <meta name="keywords" content="키캡 전쟁, 원소펫 키우기, 한글 타자 게임, 타자 연습, 어린이 타자, 무료 웹게임, 두벌식 타자 연습, 속담 타자">
 <meta name="author" content="timeyangma">
 <meta name="theme-color" content="#1f1128">
@@ -16,16 +16,16 @@
 <meta property="og:site_name" content="키캡 전쟁: 원소펫 키우기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="키캡 전쟁: 원소펫 키우기">
-<meta property="og:description" content="8대 테마 · 40종 원소펫 · 보스 3종과 함께하는 아이들용 무료 한글 타자 RPG! 교육·속담·과학 문장 80개 수록.">
+<meta property="og:description" content="10대 테마 · 50종 원소펫 · 보스 3종과 함께하는 아이들용 무료 한글 타자 RPG! 교육·속담·과학 문장 80개 수록.">
 <meta property="og:url" content="https://timeyangma.github.io/keycap-war/">
 <meta property="og:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
-<meta name="twitter:description" content="8대 테마 · 40종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
+<meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -76,6 +76,7 @@
 <button class="theme-chip" data-theme="thock" type="button"><span>도각</span></button>
 <button class="theme-chip" data-theme="pixel" type="button"><span>픽셀</span></button>
 <button class="theme-chip" data-theme="mecha" type="button"><span>메카</span></button>
+<button class="theme-chip" data-theme="forest" type="button"><span>나무</span></button>
 </nav>
 <div class="sub-hud">
 <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
@@ -126,7 +127,7 @@
 </section>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v2.9</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v3.0</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -139,6 +140,7 @@
 <button class="m-theme-btn" data-theme="thock" type="button"><span>도각</span></button>
 <button class="m-theme-btn" data-theme="pixel" type="button"><span>픽셀</span></button>
 <button class="m-theme-btn" data-theme="mecha" type="button"><span>메카</span></button>
+<button class="m-theme-btn" data-theme="forest" type="button"><span>나무</span></button>
 </div>
 <div class="content-toggle" id="contentToggle">
 <button class="c-type-btn selected" data-content="word" type="button">단어</button>
@@ -178,9 +180,9 @@
 </div>
 <div class="collection-box">
 <div class="collection-head">
-<span>9대 테마 피규어 도감</span>
+<span>10대 테마 피규어 도감</span>
 <div style="display:flex;align-items:center;gap:6px;">
-<span id="collectionProgress">0 / 9 신화</span>
+<span id="collectionProgress">0 / 10 신화</span>
 <button type="button" id="openGalleryBtn" class="open-gallery-btn">크게 보기</button>
 </div>
 </div>
@@ -193,6 +195,8 @@
 <button type="button" class="col-badge" data-el="lightning"><img class="cb-img" src="pet-lightning-1.webp" alt="번개 펫"><span class="cb-el">번개</span><span class="cb-rk">알</span></button>
 <button type="button" class="col-badge" data-el="thock"><img class="cb-img" src="pet-thock-1.webp" alt="도각 펫"><span class="cb-el">도각</span><span class="cb-rk">알</span></button>
 <button type="button" class="col-badge" data-el="pixel"><img class="cb-img" src="pet-pixel-1.webp" alt="픽셀 펫"><span class="cb-el">픽셀</span><span class="cb-rk">알</span></button>
+<button type="button" class="col-badge" data-el="mecha"><img class="cb-img" src="pet-mecha-1.webp" alt="메카 펫"><span class="cb-el">메카</span><span class="cb-rk">알</span></button>
+<button type="button" class="col-badge" data-el="forest"><img class="cb-img" src="pet-forest-1.webp" alt="나무 펫"><span class="cb-el">나무</span><span class="cb-rk">알</span></button>
 </div>
 </div>
 <button class="start-btn" id="startBtn" type="button">게임 시작</button>
@@ -255,7 +259,7 @@
 <div class="fg-modal-head">
 <div>
 <div class="fg-title">내 피규어 도감</div>
-<div class="fg-sub" id="fgTotalCount">수집 0 / 40</div>
+<div class="fg-sub" id="fgTotalCount">수집 0 / 50 피규어</div>
 </div>
 <button type="button" class="fg-close-btn" id="closeGalleryBtn" aria-label="닫기">✕</button>
 </div>
@@ -292,6 +296,7 @@
 <button class="f-theme-btn" data-theme="thock" type="button">도각</button>
 <button class="f-theme-btn" data-theme="pixel" type="button">픽셀</button>
 <button class="f-theme-btn" data-theme="mecha" type="button">메카</button>
+<button class="f-theme-btn" data-theme="forest" type="button">나무</button>
 </nav>
 <div class="fidget-stats">
 <div class="fidget-stat-card">
@@ -316,15 +321,23 @@
 </div>
 </div>
 </div>
-<script src="game.js?v=35"></script>
+<script src="game.js?v=36"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v2.9</h2>
+<h2>패치노트 · v3.0</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v2.9 (최신) · 2026-12-25</div>
+<div class="patch-ver">v3.0 (최신) · 2026-12-25</div>
+<ul class="patch-list">
+<li><strong>10번째 신규 테마 <code>나무 (숲의 정령)</code> 풀 추가!</strong></li>
+<li>지브리풍 <strong>세계수 숲의 성소</strong> 배경 + 여자 정령 3D 피규어 5단계(<strong>새싹 요정 → 세계수 여신</strong>) &amp; 맑은 숲의 차임 타건음!</li>
+<li>10대 테마 피규어 도감 (총 <strong>50종</strong>) &amp; 4×4 키캡놀이·배경 ON/OFF 연동</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v2.9 · 2026-12-25</div>
 <ul class="patch-list">
 <li><strong>4×4 키캡놀이 &amp; 테마 바 <code>메카</code> 탭 활성화 버그 수정</strong>: 다른 테마를 선택했을 때 <code>메카</code> 버튼만 혼자 불이 켜져 있던 <code>!important</code> 스타일 충돌 해결</li>
 </ul>
