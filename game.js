@@ -1380,7 +1380,9 @@ wordTimeMax = contentType === 'sentence'
 ? Math.max(9.5, 18.0 - (level - 1) * 0.9)
 : Math.max(4.8, 10.5 - (level - 1) * 0.7);
 wordTimeLeft = wordTimeMax;
-const bossEvery = contentType === 'sentence' ? 6 : 9;
+if (nextBossAt <= 0) {
+nextBossAt = contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6));
+}
 if (!playing) {
 isBossWord = false;
 bossWordsTotal = 0;
@@ -1388,7 +1390,7 @@ bossWordsCleared = 0;
 bossMissCount = 0;
 bossHealCount = 0;
 bossHealPct = 0;
-} else if (!isBossWord && wordsCleared >= (contentType === 'sentence' ? 5 : 8) && ((wordsCleared + 1) % bossEvery === 0)) {
+} else if (!isBossWord && wordsCleared >= nextBossAt) {
 isBossWord = true;
 bossWordsTotal = contentType === 'sentence' ? 2 : 3;
 bossWordsCleared = 0;
@@ -1563,6 +1565,7 @@ bossWordsCleared = 0;
 bossMissCount = 0;
 bossHealCount = 0;
 bossHealPct = 0;
+nextBossAt = wordsCleared + (contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6)));
 updateBossUI();
 }
 if (combo >= 10 && combo % 10 === 0) {
@@ -1695,6 +1698,7 @@ let bossMissCount = 0;
 let bossHealCount = 0;
 let bossHealPct = 0;
 let missStreak = 0;
+let nextBossAt = 0;
 const ULTIMATE_NAMES = {
 earth: '대지 파쇄 · 테라 브레이크!',
 fire: '화염 일섬 · 피닉스 슬래시!',
@@ -2135,7 +2139,7 @@ const bestKey = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_bes
 targetBestScore = mode === 'free' ? 0 : (parseInt(store.get(bestKey, '0'), 10) || 0);
 stopFeverMusic();
 score = 0; combo = 0; maxCombo = 0; wordsCleared = 0; level = 1;
-totalHits = 0; totalMiss = 0; missStreak = 0; lives = 3; timeLeft = 60;
+totalHits = 0; totalMiss = 0; missStreak = 0; nextBossAt = contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6)); lives = 3; timeLeft = 60;
 shiftActive = false; nextWord = '';
 updateKeyboardLabels(); updateHud(); loadNextWord(); updateTimerBar();
 startOverlay.classList.add('hidden');
