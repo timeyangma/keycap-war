@@ -1315,7 +1315,21 @@ wordTimeMax = contentType === 'sentence'
 : Math.max(4.8, 10.5 - (level - 1) * 0.7);
 wordTimeLeft = wordTimeMax;
 const bossEvery = contentType === 'sentence' ? 3 : 5;
-isBossWord = playing && ((wordsCleared + 1) % bossEvery === 0);
+if (!playing) {
+isBossWord = false;
+bossWordsTotal = 0;
+bossWordsCleared = 0;
+bossMissCount = 0;
+bossHealCount = 0;
+bossHealPct = 0;
+} else if (!isBossWord && ((wordsCleared + 1) % bossEvery === 0)) {
+isBossWord = true;
+bossWordsTotal = contentType === 'sentence' ? 2 : 3;
+bossWordsCleared = 0;
+bossMissCount = 0;
+bossHealCount = 0;
+bossHealPct = 0;
+}
 renderWord();
 updateBossUI();
 const nextWordText = document.getElementById('nextWordText');
@@ -1449,14 +1463,28 @@ wordsCleared++;
 combo++;
 if (combo > maxCombo) maxCombo = combo;
 level = Math.min(9, 1 + Math.floor(wordsCleared / 5));
-const bossBonusXp = isBossWord ? 10 : 0;
+let defeatedBossNow = false;
+if (isBossWord) {
+bossWordsCleared++;
+if (bossWordsCleared >= bossWordsTotal) {
+defeatedBossNow = true;
+} else {
+sayPetEmote('강타! 보스 ' + (bossWordsTotal - bossWordsCleared) + '번 더!');
+}
+}
+const bossBonusXp = defeatedBossNow ? 10 : 0;
 const gainedXp = (current.isSentence ? 5 : 3) + (combo >= 5 ? 2 : 0) + bossBonusXp;
 grantPetXp(theme, gainedXp);
-if (isBossWord) {
+if (defeatedBossNow) {
 score += 500;
-if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 3);
+if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 5);
 sayPetEmote('BOSS 격파! +500');
 isBossWord = false;
+bossWordsTotal = 0;
+bossWordsCleared = 0;
+bossMissCount = 0;
+bossHealCount = 0;
+bossHealPct = 0;
 updateBossUI();
 }
 if (combo >= 10 && combo % 10 === 0) {
@@ -1503,6 +1531,15 @@ keyBtn.classList.add('wrong');
 clearTimeout(keyBtn._wrongTimer);
 keyBtn._wrongTimer = setTimeout(() => keyBtn.classList.remove('wrong'), 180);
 triggerBossCounterPet();
+if (isBossWord) {
+bossMissCount++;
+if (bossMissCount % 3 === 0 && bossHealCount < 3) {
+bossHealCount++;
+bossHealPct = Math.min(30, bossHealPct + 10);
+sayPetEmote('앗! 오타 3회 · 보스 HP +10%!');
+updateBossUI();
+}
+}
 }
 wordRack.classList.remove('miss-shake');
 void wordRack.offsetWidth;
@@ -1561,6 +1598,11 @@ const s = Math.max(1, Math.min(5, stage));
 return 'pet-' + el + '-' + s + '.webp';
 }
 let isBossWord = false;
+let bossWordsTotal = 0;
+let bossWordsCleared = 0;
+let bossMissCount = 0;
+let bossHealCount = 0;
+let bossHealPct = 0;
 const ULTIMATE_NAMES = {
 earth: '대지 파쇄 · 테라 브레이크!',
 fire: '화염 일섬 · 피닉스 슬래시!',
@@ -1676,11 +1718,14 @@ triggerPetAttackBoss();
 }
 wordRack.classList.toggle('boss-mode', activeBoss);
 if (isBossWord && current && current.flat.length > 0) {
-const pct = Math.max(0, Math.round(((current.flat.length - typedIdx) / current.flat.length) * 100));
+const totalB = Math.max(1, bossWordsTotal);
+const unitFrac = Math.min(1, typedIdx / current.flat.length);
+const progress = Math.min(1, (bossWordsCleared + unitFrac) / totalB);
+const pct = Math.max(0, Math.min(100, Math.round((1 - progress) * 100) + bossHealPct));
 if (fill) fill.style.width = pct + '%';
-if (txt) txt.textContent = 'HP ' + pct + '%';
+if (txt) txt.textContent = 'HP ' + pct + '% · ' + (totalB - bossWordsCleared) + '남음';
 if (dragonWrap) {
-const growScale = 0.85 + ((100 - pct) / 100) * 0.47;
+const growScale = 1.04 + progress * 0.32;
 dragonWrap.style.transform = 'scale(' + growScale.toFixed(2) + ')';
 }
 }
