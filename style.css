@@ -605,3 +605,6 @@ opacity:0.65;
 
 /* === v3.9: Remove overlapping CSS crown above Lv.5 figures === */
 .pet-crown{display:none !important}
+
+/* === v4.0: Clean 2-column mode selector (60초 러시 · 무제한) === */
+.mode-row{grid-template-columns:1fr 1fr !important}

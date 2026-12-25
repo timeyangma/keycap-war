@@ -2242,7 +2242,7 @@ else comboPill.classList.remove('on');
 appEl.classList.toggle('fever', playing && combo >= 5);
 syncFeverMusic();
 updateGoalPill();
-livesBar.classList.toggle('hidden', mode !== 'survival');
+livesBar.classList.add('hidden');
 livesBar.querySelectorAll('.life-dot').forEach((d, i) => d.classList.toggle('lost', i >= lives));
 }
 function updateTimerBar() {
