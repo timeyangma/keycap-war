@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -127,7 +127,7 @@
 </section>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v4.8</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.0</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -317,16 +317,23 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=54"></script>
-<script src="game.js?v=54"></script>
+<script src="sfx.js?v=55"></script>
+<script src="game.js?v=55"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v4.8</h2>
+<h2>패치노트 · v5.0</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v4.8 (최신) · 2026-12-25</div>
+<div class="patch-ver">v5.0 (최신) · 2026-12-25</div>
+<ul class="patch-list">
+<li><strong>보스 격파 3택 로그라이크 버프</strong>: 보스 처치 시 타이머 일시정지 후 강화 카드 3장 중 1장 선택 (<code>화력 폭주 ATK+40%</code> · <code>치명타 각성</code> · <code>XP 3배 버닝</code> · <code>시간 충전</code> · <code>다른 펫 XP 선물</code> · <code>황금 콤보</code>)</li>
+<li><strong>ATK 실전 데미지 &amp; 크리티컬 연동</strong>: 펫 공격력(<code>12~100</code>)이 보스 실제 HP(<code>bossHp/bossMaxHp</code>)에 적용되며 콤보 시 <code>💥 CRIT ×2!</code> 발동</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v4.8 · 2026-12-25</div>
 <ul class="patch-list">
 <li><strong>3행 오른쪽 <code>패스</code> → 비활성 <code>⌫</code> 장식 키</strong>: 오타 실수 방지 + 아이폰 두벌식 좌우 대칭 유지</li>
 </ul>
@@ -550,6 +557,13 @@
 <li>전 9대 테마 배경 ON/OFF · 보스 다단어 HP · 오타 회복 기믹</li>
 </ul>
 </div>
+</div>
+</div>
+<div id="buffOverlay" class="buff-overlay" aria-hidden="true">
+<div class="buff-card-wrap">
+<div class="buff-kicker">🎁 BOSS REWARD · 1장 선택!</div>
+<div class="buff-title">강화 카드를 고르세요</div>
+<div id="buffChoices" class="buff-choices"></div>
 </div>
 </div>
 </body>

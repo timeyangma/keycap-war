@@ -1602,7 +1602,7 @@ void appEl.offsetWidth;
 appEl.classList.add('shake-sm');
 }
 renderJamoStrip();
-if (isBossWord) updateBossUI();
+if (isBossWord) { try { applyPetHitDamage(); } catch(_){} updateBossUI(); }
 if (typedIdx >= current.flat.length) {
 wordsCleared++;
 combo++;
@@ -1611,7 +1611,7 @@ level = Math.min(9, 1 + Math.floor(wordsCleared / 5));
 let defeatedBossNow = false;
 if (isBossWord) {
 bossWordsCleared++;
-if (bossWordsCleared >= bossWordsTotal) {
+if (bossWordsCleared >= bossWordsTotal || (window.V5 && window.V5.bossMaxHp > 0 && window.V5.bossHp <= 0)) {
 defeatedBossNow = true;
 } else {
 sayPetEmote('강타! 보스 ' + (bossWordsTotal - bossWordsCleared) + '번 더!');
@@ -1634,14 +1634,16 @@ bossMissCount = 0;
 bossHealCount = 0;
 bossHealPct = 0;
 nextBossAt = wordsCleared + (contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6)));
+try { window.V5.bossHp = 0; window.V5.bossMaxHp = 0; } catch(_){}
 try { if (Math.random() < 0.65) triggerXpEvent(Math.random() < 0.4 ? 3 : 2); } catch (_) {}
 updateBossUI();
+try { openBossBuffPicker(); } catch (_) {}
 }
 if (combo >= 10 && combo % 10 === 0) {
 triggerUltimateCutin(combo);
 }
 const mult = Math.min(5, 1 + Math.floor(combo / 3));
-const pts = current.word.length * 40 * mult;
+const pts = Math.round(current.word.length * 40 * mult * (1 + ((window.V5 && window.V5.scoreBonus) || 0)));
 score += pts;
 const wr = wordRack.getBoundingClientRect();
 const wx = wr.left - ar.left + wr.width / 2;
@@ -2012,6 +2014,7 @@ if (activeBoss && !wasBossActive) {
 const curB = BOSS_ROSTER[bossIdx % BOSS_ROSTER.length];
 bossIdx++;
 activeBossImg = curB.img;
+try { const _mh = (contentType === 'sentence' ? 220 : 280) + Math.min(260, Math.max(0, bossIdx - 1) * 40); window.V5.bossMaxHp = _mh; window.V5.bossHp = _mh; } catch(_){}
 if (dragonWrap) {
 const bImg = dragonWrap.querySelector('img');
 if (bImg) { bImg.src = curB.img; bImg.alt = curB.name; }
@@ -2038,8 +2041,11 @@ const totalB = Math.max(1, bossWordsTotal);
 const unitFrac = Math.min(1, typedIdx / current.flat.length);
 const progress = Math.min(1, (bossWordsCleared + unitFrac) / totalB);
 const pct = Math.max(0, Math.min(100, Math.round((1 - progress) * 100) + bossHealPct));
-if (fill) fill.style.width = pct + '%';
-if (txt) txt.textContent = 'HP ' + pct + '% · ' + (totalB - bossWordsCleared) + '남음';
+const _hasV5Hp = window.V5 && window.V5.bossMaxHp > 0;
+const _showPct = _hasV5Hp ? Math.max(0, Math.min(100, Math.round((window.V5.bossHp / window.V5.bossMaxHp) * 100))) : pct;
+const _atkNow = Math.round(getPetAtk(getPetStage(getPetXp(theme))) * (1 + ((window.V5 && window.V5.atkBonus) || 0)));
+if (fill) fill.style.width = _showPct + '%';
+if (txt) txt.textContent = _hasV5Hp ? ('HP ' + window.V5.bossHp + '/' + window.V5.bossMaxHp + ' · ⚔' + _atkNow) : ('HP ' + pct + '% · ' + (totalB - bossWordsCleared) + '남음');
 if (dragonWrap) {
 const growScale = 1.04 + progress * 0.32;
 dragonWrap.style.transform = 'scale(' + growScale.toFixed(2) + ')';
@@ -2088,7 +2094,7 @@ const wrap = document.getElementById('petBuddy');
 if (img) img.src = getPetImgSrc(el, stage);
 const nextGoal = stage < 5 ? PET_THRESHOLDS[stage] : null;
 const xpStr = nextGoal ? ('XP ' + xp + '/' + nextGoal) : 'XP MAX';
-const atk = getPetAtk(stage);
+const atk = Math.round(getPetAtk(stage) * (1 + ((window.V5 && window.V5.atkBonus) || 0)));
 const _xm = getActiveXpMult();
 const _xLeft = _xm > 1 ? Math.max(0, Math.ceil((xpEventUntil - Date.now()) / 1000)) : 0;
 const _xTag = _xm > 1 ? ((_xm === 3 ? ' · ⚡×3(' : ' · 🔥×2(') + _xLeft + 's)') : '';
@@ -2265,7 +2271,7 @@ lastTick = ts;
 let dt = rawDt;
 if (hitstopTimer > 0) { hitstopTimer -= rawDt; dt = rawDt * 0.22; }
 try { stepParticles(dt); } catch (_) {}
-if (playing) {
+if (playing && !(window.V5 && window.V5.buffPaused)) {
 if (mode === 'rush') {
 timeLeft -= dt;
 if (timeLeft <= 0) { timeLeft = 0; endGame(); }
@@ -2294,6 +2300,8 @@ refreshCollectionUI();
 function startGame() {
 ensureAudio();
 playing = true;
+window.V5 = { atkBonus: 0, critBonus: 0, scoreBonus: 0, buffPaused: false, bossHp: 0, bossMaxHp: 0 };
+try { const _bo = document.getElementById('buffOverlay'); if (_bo) { _bo.classList.remove('show'); _bo.setAttribute('aria-hidden','true'); } } catch(_){}
 gameStartMs = performance.now();
 beatBestAnnounced = false;
 const bestKey = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_best_rush';
@@ -3027,6 +3035,83 @@ void b.offsetWidth;
 b.classList.add('ko-burst');
 triggerBattleDmgPop(b, 'K.O.!', false);
 setTimeout(() => b.classList.remove('ko-burst'), 520);
+}
+
+/* === v5.0: Roguelike Boss 3-Choice Buffs + Real ATK Damage & CRIT === */
+window.V5 = window.V5 || { atkBonus: 0, critBonus: 0, scoreBonus: 0, buffPaused: false, bossHp: 0, bossMaxHp: 0 };
+const V5_BUFF_POOL = [
+  { id:'atk', ico:'⚔️', name:'화력 폭주', desc:'공격력(ATK) +40% (이번 판 누적)', apply: function(){ window.V5.atkBonus += 0.4; sayPetEmote('ATK +40%!'); } },
+  { id:'crit', ico:'💥', name:'치명타 각성', desc:'크리티컬 확률 +25% (2배 데미지!)', apply: function(){ window.V5.critBonus += 0.25; sayPetEmote('크리티컬 UP!'); } },
+  { id:'xp3', ico:'🔥', name:'XP 버닝 ×3', desc:'30초간 경험치 3배 폭발!', apply: function(){ try { triggerXpEvent(3); } catch(_){} sayPetEmote('XP ×3 버닝!'); } },
+  { id:'time', ico:'⏳', name:'시간 충전', desc:'제한시간 +12초 (무제한은 +800점)', apply: function(){ if (mode === 'rush') { timeLeft = Math.min(99, timeLeft + 12); sayPetEmote('+12초 충전!'); } else { score += 800; sayPetEmote('+800점!'); } updateHud(); } },
+  { id:'gift', ico:'🎁', name:'펫 선물 상자', desc:'다른 원소펫 랜덤 1종 XP +50!', apply: function(){
+      const others = ['fire','water','earth','wind','heart','lightning','thock','pixel','mecha','forest'].filter(function(k){ return k !== theme; });
+      const pick = others[Math.floor(Math.random() * others.length)] || 'fire';
+      try { grantPetXp(pick, 50); } catch(_){}
+      sayPetEmote('다른 펫 XP+50!');
+  } },
+  { id:'gold', ico:'💎', name:'황금 콤보', desc:'모든 획득 점수 +50% (이번 판 누적)', apply: function(){ window.V5.scoreBonus += 0.5; sayPetEmote('점수 +50%!'); } }
+];
+function spawnCritPop(dmg, isCrit) {
+  try {
+    const target = document.getElementById('bossDragonWrap') || wordRack;
+    const r = target.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'crit-pop';
+    el.style.left = Math.round(r.left + r.width * (0.35 + Math.random() * 0.3)) + 'px';
+    el.style.top = Math.round(r.top + r.height * (0.25 + Math.random() * 0.25)) + 'px';
+    el.style.color = isCrit ? '#ffe033' : '#ffffff';
+    el.style.fontSize = isCrit ? '22px' : '15px';
+    el.textContent = (isCrit ? '💥 CRIT -' : '-') + dmg;
+    document.body.appendChild(el);
+    setTimeout(function(){ try { el.remove(); } catch(_){} }, 720);
+  } catch (_) {}
+}
+function applyPetHitDamage() {
+  try {
+    const st = getPetStage(getPetXp(theme));
+    const baseAtk = getPetAtk(st);
+    const multAtk = 1 + (window.V5.atkBonus || 0);
+    const critChance = (combo >= 5 ? 0.18 : 0.08) + (window.V5.critBonus || 0);
+    const isCrit = Math.random() < Math.min(0.95, critChance);
+    const dmg = Math.max(1, Math.round(baseAtk * multAtk * (isCrit ? 2 : 1)));
+    if (window.V5.bossMaxHp > 0) {
+      window.V5.bossHp = Math.max(0, window.V5.bossHp - dmg);
+    }
+    spawnCritPop(dmg, isCrit);
+    return { dmg: dmg, isCrit: isCrit };
+  } catch (_) { return { dmg: 0, isCrit: false }; }
+}
+function openBossBuffPicker() {
+  const ov = document.getElementById('buffOverlay');
+  const box = document.getElementById('buffChoices');
+  if (!ov || !box) return;
+  window.V5.buffPaused = true;
+  const pool = V5_BUFF_POOL.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  const picks = pool.slice(0, 3);
+  box.innerHTML = '';
+  picks.forEach(function(b) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'buff-choice-btn';
+    btn.innerHTML = '<div class="buff-ico">' + b.ico + '</div><div class="buff-meta"><div class="buff-name">' + b.name + '</div><div class="buff-desc">' + b.desc + '</div></div>';
+    btn.addEventListener('click', function() {
+      try { b.apply(); } catch (_) {}
+      ov.classList.remove('show');
+      ov.setAttribute('aria-hidden', 'true');
+      window.V5.buffPaused = false;
+      try { refreshPetBuddy(); } catch (_) {}
+      try { updateHud(); } catch (_) {}
+      try { playClick(true, 4); } catch (_) {}
+    });
+    box.appendChild(btn);
+  });
+  ov.classList.add('show');
+  ov.setAttribute('aria-hidden', 'false');
 }
 
 })();
