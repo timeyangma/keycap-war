@@ -137,3 +137,8 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 .px-arc-slash{position:fixed;pointer-events:none;z-index:26;width:150px;height:150px;transform:translate(-50%,-50%) rotate(-12deg) scale(0.55);animation:pxArcSweep 320ms cubic-bezier(0.18,0.86,0.3,1) forwards}
 @keyframes pxArcSweep{0%{opacity:0;transform:translate(-50%,-50%) rotate(-45deg) scale(0.45)}30%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1.12)}100%{opacity:0;transform:translate(-50%,-50%) rotate(24deg) scale(1.32)}}
 .app.px-impact-bw{filter:contrast(2.6) grayscale(1) brightness(1.22) !important}
+
+
+.fg-action-btn{margin:10px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,90,120,0.65);background:linear-gradient(135deg,#ff2e55,#ff7a1a);color:#fff;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(255,46,85,0.4);cursor:pointer}
+.fg-action-btn:active{transform:scale(0.95)}
+.fg-action-btn.hidden{display:none !important}

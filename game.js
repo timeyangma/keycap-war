@@ -1724,7 +1724,7 @@ const imgNow = document.getElementById('petImg');
 if (imgNow && theme === 'pixel') {
 imgNow.src = getPetImgSrc(theme, getPetStage(getPetXp(theme)));
 }
-}, 680);
+}, 1250);
 }
 function triggerPetAttackBoss() {
 const pEl = document.getElementById('petBuddy');
@@ -2241,6 +2241,9 @@ heroImg.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
 }
 const heroName = document.getElementById('fgHeroName');
 if (heroName) heroName.textContent = isLocked ? '??? · ' + names[st - 1] : names[st - 1];
+const fgActBtn = document.getElementById('fgActionBtn');
+if (fgActBtn) fgActBtn.classList.toggle('hidden', fgCurrentEl !== 'pixel');
+if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
 const heroXp = document.getElementById('fgHeroXp');
 if (heroXp) {
 const need = PET_THRESHOLDS[st - 1] || 0;
@@ -2281,6 +2284,41 @@ strip.appendChild(p);
 });
 }
 }
+
+let fgActTimer = null;
+function stopFgActionPreview() {
+if (fgActTimer) { clearInterval(fgActTimer); fgActTimer = null; }
+}
+const fgActionBtnEl = document.getElementById('fgActionBtn');
+if (fgActionBtnEl) {
+fgActionBtnEl.addEventListener('click', () => {
+stopFgActionPreview();
+const heroImg = document.getElementById('fgHeroImg');
+const heroName = document.getElementById('fgHeroName');
+if (!heroImg) return;
+const labels = ['대기 (발도)','돌진 (대시)','가로 베기','X자 피니시!'];
+let step = 0;
+const show = () => {
+heroImg.src = PX_ACT_SRCS[step];
+heroImg.classList.remove('locked');
+heroImg.classList.add('px-crisp');
+if (heroName) heroName.textContent = '액션 ' + (step + 1) + '/4 · ' + labels[step];
+try { playClick(true, step * 4 + 4); } catch (_) {}
+};
+show();
+fgActTimer = setInterval(() => {
+step++;
+if (step >= 4) {
+stopFgActionPreview();
+return;
+}
+show();
+}, 420);
+});
+}
+const closeGalEl = document.getElementById('closeGalleryBtn');
+if (closeGalEl) closeGalEl.addEventListener('click', stopFgActionPreview);
+
 function openFigureGallery(elKey) {
 fgCurrentEl = elKey && FG_THEME_ORDER.includes(elKey) ? elKey : (FG_THEME_ORDER.includes(theme) ? theme : 'fire');
 fgCurrentStage = getPetStage(getPetXp(fgCurrentEl));
