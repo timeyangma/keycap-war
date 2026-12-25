@@ -458,6 +458,18 @@ playTone(ctx, now + 0.015, 0.065, 380, 590, 'sine', 0.05);
 }
 } catch (_) {}
 }
+function playMechaSfx(ctx, now, heavy = false) {
+// #1 Mechanical armor latch / hydraulic clack
+playNoise(ctx, now, heavy ? 0.032 : 0.022, 1800, 4400, 'bandpass', 2.8, heavy ? 0.24 : 0.16);
+playTone(ctx, now, 0.05, heavy ? 190 : 240, 88, 'square', heavy ? 0.12 : 0.08);
+// #2 Sci-fi plasma beam ping / laser sweep
+playTone(ctx, now + 0.012, heavy ? 0.16 : 0.095, heavy ? 1680 : 1240, heavy ? 320 : 540, 'sawtooth', heavy ? 0.095 : 0.065);
+playTone(ctx, now + 0.012, heavy ? 0.15 : 0.085, heavy ? 980 : 780, heavy ? 190 : 340, 'triangle', heavy ? 0.11 : 0.07);
+if (heavy) {
+// #3 Sub energy thump on syllable/word completion
+playTone(ctx, now + 0.02, 0.18, 140, 48, 'sine', 0.22);
+}
+}
 function playClick(ok = true, pitchBoost = 0) {
 if (!ok) { playMiss(); return; }
 const ctx = ensureAudio();
@@ -482,9 +494,7 @@ const f = notes[p % notes.length];
 playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
 playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
 } else if (theme === 'mecha') {
-playNoise(ctx, now, 0.025, 2200, 4800, 'bandpass', 3.0, 0.11);
-playTone(ctx, now, 0.045, isWordHit ? 920 : 760, 420, 'square', isWordHit ? 0.075 : 0.05);
-playTone(ctx, now + 0.018, 0.075, isWordHit ? 1480 : 1220, 680, 'triangle', isWordHit ? 0.065 : 0.045);
+playMechaSfx(ctx, now, false);
 } else if (theme === 'pixel') {
 playGreatswordFoley(ctx, now, false);
 } else if (theme === 'thock') {
@@ -526,6 +536,8 @@ playNoise(ctx, now, 0.13, 1900, 800, 'bandpass', 1.0, 0.22);
 const f = 523.25 + c * 18;
 playTone(ctx, now, 0.18, f, f, 'sine', 0.22);
 playTone(ctx, now + 0.045, 0.2, f * 1.25, f * 1.25, 'triangle', 0.16);
+} else if (theme === 'mecha') {
+playMechaSfx(ctx, now, true);
 } else if (theme === 'pixel') {
 playGreatswordFoley(ctx, now, true);
 } else if (theme === 'thock') {
@@ -764,6 +776,10 @@ setTimeout(() => el.remove(), 200);
 }
 }
 function spawnBeam(x1, y1, x2, y2, hot = false) {
+if (theme === 'mecha') {
+spawnRing(x2, y2, hot ? 108 : 74, '#38d9ff', 6);
+spawnRing(x2, y2, hot ? 76 : 48, '#ffd147', 4);
+}
 if (theme === 'pixel') {
 const baseAng = (Math.random() > 0.5 ? -36 : 36) + (Math.random() - 0.5) * 14;
 spawnKatanaSlash(x2, y2, baseAng, hot ? 168 : 118, false);
@@ -2468,6 +2484,9 @@ el.className = 'fidget-fx fidget-fx-heart';
 el.textContent = (i % 2 === 0) ? '♥' : '✿';
 el.style.color = col;
 el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 60) + 'deg');
+} else if (t === 'mecha') {
+el.className = 'fidget-fx fidget-fx-beam';
+el.style.setProperty('--rot', Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90) + 'deg');
 } else if (t === 'lightning') {
 el.className = 'fidget-fx fidget-fx-bolt';
 el.style.background = col;
