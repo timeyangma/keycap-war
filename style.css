@@ -84,3 +84,37 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 @keyframes fidgetEnter{0%{opacity:0;transform:scale(0.965) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 .fidget-overlay.is-entering .fidget-inner{animation:fidgetEnter 240ms cubic-bezier(0.22,1,0.36,1) both}
 .fidget-key{transition:transform 65ms cubic-bezier(0.22,1,0.36,1),box-shadow 65ms ease-out,filter 90ms ease-out}
+
+
+/* === 4x4 Strong Tactile Punch & Recoil === */
+@keyframes fDeckPunch{
+0%{transform:translate(0,0) rotate(0deg) scale(1)}
+22%{transform:translate(var(--px,0px),var(--py,6px)) rotate(var(--pr,0deg)) scale(0.968)}
+52%{transform:translate(calc(var(--px,0px) * -0.45),calc(var(--py,6px) * -0.35)) rotate(calc(var(--pr,0deg) * -0.4)) scale(1.015)}
+78%{transform:translate(calc(var(--px,0px) * 0.2),calc(var(--py,6px) * 0.15)) rotate(0deg) scale(0.996)}
+100%{transform:translate(0,0) rotate(0deg) scale(1)}
+}
+.fidget-deck.f-punch{animation:fDeckPunch 210ms cubic-bezier(0.22,1,0.36,1)}
+@keyframes fInnerRecoil{
+0%{transform:translateY(0) scale(1)}
+24%{transform:translateY(4px) scale(0.985)}
+62%{transform:translateY(-1.5px) scale(1.006)}
+100%{transform:translateY(0) scale(1)}
+}
+.fidget-inner.f-recoil{animation:fInnerRecoil 190ms cubic-bezier(0.22,1,0.36,1)}
+@keyframes fKeySpring{
+0%{transform:translateY(0) scale(1)}
+25%{transform:translateY(9px) scale(0.87)}
+60%{transform:translateY(-3px) scale(1.06)}
+82%{transform:translateY(1px) scale(0.98)}
+100%{transform:translateY(0) scale(1)}
+}
+.fidget-key.spring-hit{animation:fKeySpring 220ms cubic-bezier(0.22,1,0.36,1)}
+@keyframes fKeyNeighbor{
+0%{transform:translateY(0) scale(1)}
+35%{transform:translateY(3.5px) scale(0.94)}
+75%{transform:translateY(-1px) scale(1.02)}
+100%{transform:translateY(0) scale(1)}
+}
+.fidget-key.f-neighbor{animation:fKeyNeighbor 185ms ease-out}
+.fidget-key.pressed{transform:translateY(9px) scale(0.90) !important;box-shadow:0 0 0 var(--key-side),0 2px 6px rgba(0,0,0,0.36),0 0 22px var(--accent-glow),inset 0 4px 8px rgba(0,0,0,0.34) !important;filter:brightness(1.2) !important}

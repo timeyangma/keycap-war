@@ -2383,7 +2383,45 @@ clearTimeout(btnEl._fTimer);
 btnEl._fTimer = setTimeout(() => btnEl.classList.remove('pressed'), 105);
 const pitchBoost = (idx % 4) * 3 + Math.floor(idx / 4) * 2;
 try { playClick(true, pitchBoost); } catch (_) {}
-try { haptic(12); } catch (_) {}
+try { haptic(26); } catch (_) {}
+// Strong directional board punch + screen recoil + spring hit + neighbor ripple
+const col = idx % 4;
+const row = Math.floor(idx / 4);
+const px = (col - 1.5) * 4.8;
+const py = 5.2 + (row - 1.5) * 2.2;
+const pr = (col - 1.5) * 1.15;
+const deckEl = document.getElementById('fidgetDeck');
+if (deckEl) {
+deckEl.style.setProperty('--px', px.toFixed(1) + 'px');
+deckEl.style.setProperty('--py', py.toFixed(1) + 'px');
+deckEl.style.setProperty('--pr', pr.toFixed(2) + 'deg');
+deckEl.classList.remove('f-punch');
+void deckEl.offsetWidth;
+deckEl.classList.add('f-punch');
+}
+const innerEl = fidgetOverlay ? fidgetOverlay.querySelector('.fidget-inner') : null;
+if (innerEl) {
+innerEl.classList.remove('f-recoil');
+void innerEl.offsetWidth;
+innerEl.classList.add('f-recoil');
+}
+btnEl.classList.remove('spring-hit');
+void btnEl.offsetWidth;
+btnEl.classList.add('spring-hit');
+if (fidgetGrid) {
+const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+dirs.forEach(([dc, dr]) => {
+const nc = col + dc, nr = row + dr;
+if (nc >= 0 && nc < 4 && nr >= 0 && nr < 4) {
+const nb = fidgetGrid.children[nr * 4 + nc];
+if (nb) {
+nb.classList.remove('f-neighbor');
+void nb.offsetWidth;
+nb.classList.add('f-neighbor');
+}
+}
+});
+}
 fidgetSession++;
 fidgetTotal++;
 fidgetTimestamps.push(performance.now());
