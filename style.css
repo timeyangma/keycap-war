@@ -142,3 +142,29 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 .fg-action-btn{margin:10px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,90,120,0.65);background:linear-gradient(135deg,#ff2e55,#ff7a1a);color:#fff;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(255,46,85,0.4);cursor:pointer}
 .fg-action-btn:active{transform:scale(0.95)}
 .fg-action-btn.hidden{display:none !important}
+
+
+/* === 9th Theme: Mecha (Original Orbital SD Robot) === */
+body[data-theme="mecha"]{
+--bg-grad:url('bg-mecha.webp') center/cover no-repeat;
+--accent:#38d9ff;
+--accent2:#ffd147;
+--accent-glow:rgba(56,217,255,0.55);
+--key-top:#eef4ff;
+--key-mid:#c9daf6;
+--key-bot:#89a7d6;
+--key-side:#34517a;
+--key-text:#11233f;
+--panel-bg:rgba(9,18,38,0.82);
+--panel-border:rgba(56,217,255,0.42);
+--pill-bg:rgba(14,28,58,0.88);
+--text:#f0f8ff;
+--muted:#9ec2eb;
+--rack-bg:rgba(7,15,32,0.86);
+--board-bg:linear-gradient(180deg,rgba(16,32,64,0.92),rgba(8,16,36,0.96));
+}
+body.bg-off[data-theme="mecha"]{
+--bg-grad:radial-gradient(circle at 50% 18%,#1b3c70 0%,#0b1a36 52%,#040914 100%);
+}
+.t-btn.t-mecha::before{background:linear-gradient(135deg,#38d9ff,#2563eb 55%,#ffd147)}
+.t-btn.t-mecha.active{border-color:#38d9ff;box-shadow:0 0 12px rgba(56,217,255,0.65)}

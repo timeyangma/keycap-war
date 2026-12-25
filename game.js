@@ -49,6 +49,15 @@ puffColor: '#dceeff',
 pops: ['찌릿!', '우르릉!', '뇌격!', '번쩍!'],
 particleKind: 'lightning'
 },
+mecha: {
+label: '메카 테마 · 우주 정거장 SD 로봇',
+accent: '#38d9ff',
+accent2: '#ffd147',
+beam: ['#38d9ff', '#ffffff', '#ffd147'],
+ring: '#38d9ff',
+ring2: '#ffd147',
+spark: ['#38d9ff', '#ffd147', '#ffffff', '#60a5fa']
+},
 pixel: {
 label: '픽셀 테마 · 블러드문 참격',
 colors: ['#38bdf8', '#e11d48', '#f8fafc', '#0f172a', '#fb923c'],
@@ -255,6 +264,7 @@ let gameStartMs = 0;
 let feverTimer = null;
 let feverStep = 0;
 const RANK_TITLES = {
+mecha:     { 'S+': '코스믹 가디언', S: '에이스 어설트', A: '나이트 메카', B: '스카우트봇', C: '정비 드론' },
 earth:     { 'S+': '대지의 지배자', S: '지진 파쇄자', A: '바위 수호자', B: '돌멩이 장인', C: '모래 수련생' },
 fire:      { 'S+': '화염의 제왕',   S: '태양의 폭군', A: '불꽃 검사',   B: '화덕 기사',   C: '불씨 견습생' },
 wind:      { 'S+': '태풍의 신',     S: '질풍의 칼날', A: '돌풍 주자',   B: '산들바람꾼',  C: '미풍 여행자' },
@@ -471,6 +481,10 @@ const notes = [523.25, 587.33, 659.25, 783.99, 880];
 const f = notes[p % notes.length];
 playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
 playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
+} else if (theme === 'mecha') {
+playNoise(ctx, now, 0.025, 2200, 4800, 'bandpass', 3.0, 0.11);
+playTone(ctx, now, 0.045, isWordHit ? 920 : 760, 420, 'square', isWordHit ? 0.075 : 0.05);
+playTone(ctx, now + 0.018, 0.075, isWordHit ? 1480 : 1220, 680, 'triangle', isWordHit ? 0.065 : 0.045);
 } else if (theme === 'pixel') {
 playGreatswordFoley(ctx, now, false);
 } else if (theme === 'thock') {
@@ -1598,6 +1612,7 @@ const RANK_ORDER = { '': 0, C: 1, B: 2, A: 3, S: 4, 'S+': 5 };
 let targetBestScore = 0;
 let beatBestAnnounced = false;
 const PET_NAMES = {
+mecha:     ['꼬마 정비 드론', '정찰 제트 메카', '나이트 메카', '에이스 어설트', '황금 코스믹 가디언'],
 earth:     ['이끼 알', '수정 거북', '에메랄드 드래곤', '각성 대지룡', '신화 테라로드'],
 fire:      ['용암 알', '불꽃 여우', '화염 드래곤', '각성 태양룡', '신화 피닉스'],
 wind:      ['구름 알', '민트 부엉이', '천공 그리핀', '각성 폭풍익', '신화 실피드'],
@@ -1636,7 +1651,8 @@ water: '해일 강림 · 리바이어던!',
 heart: '성광 해방 · 아모르 노바!',
 lightning: '천둥 강타 · 뇌신 일격!',
 thock: '현무 강림 · 만년 도각!',
-pixel: '블러드문 · 95연참 오의!'
+pixel: '블러드문 · 95연참 오의!',
+mecha: '코스믹 빔 · 스타 버스트!'
 };
 const BOSS_ROSTER = [
 { img: 'boss-dragon.webp', name: '암흑 드래곤' },
@@ -2081,7 +2097,7 @@ store.set('hotkey_kr_rank_' + theme, rank);
 }
 refreshCollectionUI();
 const rankTitle = (RANK_TITLES[theme] && RANK_TITLES[theme][rank]) || '타자 마스터';
-const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀' };
+const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀', mecha: '메카' };
 document.getElementById('finalRank').textContent = rank;
 document.getElementById('finalRankTheme').textContent = (themeLabelMap[theme] || theme) + ' 테마 · 원소 칭호';
 document.getElementById('finalRankTitle').textContent = rankTitle;
@@ -2214,8 +2230,8 @@ updateTimerBar();
 current = decomposeWord('핫키한글');
 renderWord();
 requestAnimationFrame(loop);
-const FG_THEME_ORDER = ['earth','fire','wind','water','heart','lightning','thock','pixel'];
-const FG_THEME_NAMES = { earth:'땅', fire:'불', wind:'바람', water:'물', heart:'마음', lightning:'번개', thock:'도각', pixel:'픽셀' };
+const FG_THEME_ORDER = ['earth','fire','wind','water','heart','lightning','thock','pixel','mecha'];
+const FG_THEME_NAMES = { earth:'땅', fire:'불', wind:'바람', water:'물', heart:'마음', lightning:'번개', thock:'도각', pixel:'픽셀', mecha:'메카' };
 let fgCurrentEl = 'fire';
 let fgCurrentStage = 1;
 function renderFigureGallery() {
@@ -2224,7 +2240,7 @@ if (!modal) return;
 let totalUnlocked = 0;
 FG_THEME_ORDER.forEach(k => { totalUnlocked += getPetStage(getPetXp(k)); });
 const totalEl = document.getElementById('fgTotalCount');
-if (totalEl) totalEl.textContent = '수집 ' + totalUnlocked + ' / 40 피규어';
+if (totalEl) totalEl.textContent = '수집 ' + totalUnlocked + ' / 45 피규어';
 const xp = getPetXp(fgCurrentEl);
 const unlocked = getPetStage(xp);
 const st = Math.max(1, Math.min(5, fgCurrentStage));
@@ -2353,7 +2369,7 @@ const FIDGET_GLYPHS = [
 'ㅍ','ㅎ','★','♪'
 ];
 const FIDGET_KEY_MAP = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
-const FIDGET_THEME_NAMES = { earth:'땅 테마', fire:'불 테마', wind:'바람 테마', water:'물 테마', heart:'마음 테마', lightning:'번개 테마', thock:'도각 테마', pixel:'픽셀 테마' };
+const FIDGET_THEME_NAMES = { earth:'땅 테마', fire:'불 테마', wind:'바람 테마', water:'물 테마', heart:'마음 테마', lightning:'번개 테마', thock:'도각 테마', pixel:'픽셀 테마', mecha:'메카 테마' };
 let fidgetOpen = false;
 let fidgetSession = 0;
 let fidgetTotal = parseInt(store.get('hotkey_kr_fidget_total', '0'), 10) || 0;
@@ -2390,7 +2406,7 @@ function spawnFidgetThemeFx(rx, ry) {
 const t = theme || 'fire';
 const ringColors = {
 earth:'#d9a05b', fire:'#ff7a1a', wind:'#4ce0c8', water:'#42b8ff',
-heart:'#ff6ea8', lightning:'#ffe14d', thock:'#c8a986', pixel:'#5ee7ff'
+heart:'#ff6ea8', lightning:'#ffe14d', thock:'#c8a986', pixel:'#5ee7ff', mecha:'#38d9ff'
 };
 const palettes = {
 earth:['#c89b60','#8d6b3f','#e6c58a','#5e7a48'],
@@ -2400,7 +2416,8 @@ water:['#38b6ff','#8ce0ff','#0e7cd6','#e0f8ff'],
 heart:['#ff5e9e','#ff9ec7','#ffd1e6','#fff0f6'],
 lightning:['#ffe44d','#fff5a3','#59c3ff','#ffffff'],
 thock:['#5c3d28','#8a5e3c','#d4c4a8','#3e2718'],
-pixel:['#5ee7ff','#ff3b5c','#ffe14d','#ffffff']
+pixel:['#5ee7ff','#ff3b5c','#ffe14d','#ffffff'],
+mecha:['#38d9ff','#ffd147','#ffffff','#2563eb']
 };
 const cols = palettes[t] || palettes.fire;
 
