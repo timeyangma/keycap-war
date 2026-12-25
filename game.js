@@ -1871,25 +1871,33 @@ setTimeout(() => orb.remove(), 220);
 let pxActIdx = 0;
 let pxActResetTimer = null;
 const ACT_META = {
-pixel: { sheet: 'act-pixel.webp', arc: 'rgba(255,48,80,0.92)', ghost: '', crisp: true, labels: ['대기 (발도)','돌진 (대시)','가로 베기','X자 피니시!'] },
-mecha: { sheet: 'act-mecha.webp', arc: 'rgba(56,217,255,0.92)', ghost: ' mecha-ghost', crisp: false, labels: ['부스터 대기','고속 돌진','플라즈마 X베기','코스믹 빔 풀버스트!'] },
-fire:  { sheet: 'act-fire.webp',  arc: 'rgba(255,122,26,0.94)', ghost: ' fire-ghost', crisp: false, labels: ['화염 대기','용날개 돌진','불꽃 초승달 베기','폭염 X버스트!'] },
-water: { sheet: 'act-water.webp', arc: 'rgba(46,204,255,0.94)', ghost: ' water-ghost', crisp: false, labels: ['해류 대기','파도 활강 돌진','삼지창 수룡 베기','해일 소용돌이!'] },
-forest:{ sheet: 'act-forest.webp',arc: 'rgba(52,211,153,0.94)', ghost: ' forest-ghost', crisp: false, labels: ['정령 대기','꽃바람 돌진','에메랄드 잎사귀 베기','세계수 대광선!'] }
+pixel:     { sheet: 'act-pixel.webp',  arc: 'rgba(255,48,80,0.92)',   ghost: '',                crisp: true,  labels: ['대기 (발도)','돌진 (대시)','가로 베기','X자 피니시!'] },
+mecha:     { sheet: 'act-mecha.webp',  arc: 'rgba(56,217,255,0.92)',  ghost: ' mecha-ghost',    crisp: false, labels: ['부스터 대기','고속 돌진','플라즈마 X베기','코스믹 빔 풀버스트!'] },
+fire:      { sheet: 'act-fire.webp',   arc: 'rgba(255,122,26,0.94)',  ghost: ' fire-ghost',     crisp: false, labels: ['화염 대기','용날개 돌진','불꽃 초승달 베기','폭염 X버스트!'] },
+water:     { sheet: 'act-water.webp',  arc: 'rgba(46,204,255,0.94)',  ghost: ' water-ghost',    crisp: false, labels: ['해류 대기','파도 활강 돌진','삼지창 수룡 베기','해일 소용돌이!'] },
+forest:    { sheet: 'act-forest.webp', arc: 'rgba(52,211,153,0.94)',  ghost: ' forest-ghost',   crisp: false, labels: ['정령 대기','꽃바람 돌진','에메랄드 잎사귀 베기','세계수 대광선!'] },
+earth:     { sheet: 'act-rest.webp', row: 0, arc: 'rgba(52,211,153,0.92)',  ghost: ' earth-ghost',     crisp: false, labels: ['대지 대기','돌격 돌진','에메랄드 해머 강타','비취 대지 파쇄!'] },
+wind:      { sheet: 'act-rest.webp', row: 1, arc: 'rgba(110,231,183,0.92)', ghost: ' wind-ghost',      crisp: false, labels: ['미풍 대기','천공 활강','질풍 초승달 베기','민트 토네이도!'] },
+heart:     { sheet: 'act-rest.webp', row: 2, arc: 'rgba(244,114,182,0.94)', ghost: ' heart-ghost',     crisp: false, labels: ['하트 대기','꽃바람 비행','사랑의 초승달 베기','로즈골드 하트 빔!'] },
+lightning: { sheet: 'act-rest.webp', row: 3, arc: 'rgba(96,165,250,0.94)',  ghost: ' lightning-ghost', crisp: false, labels: ['전격 대기','뇌전 돌진','청색 번개 창격','천둥 대방전!'] },
+thock:     { sheet: 'act-rest.webp', row: 4, arc: 'rgba(45,212,191,0.94)',  ghost: ' thock-ghost',     crisp: false, labels: ['현무 대기','비룡 돌진','청룡 옥망치 강타','현무 신룡파!'] }
 };
 const _actFrameCache = {};
+const _actSheetImgCache = {};
 function loadActionFrames(tKey, cb) {
 const meta = ACT_META[tKey];
 if (!meta) return;
 if (_actFrameCache[tKey]) { if (cb) cb(_actFrameCache[tKey]); return; }
-const im = new Image();
-im.onload = () => {
+const sliceFrom = (im) => {
 try {
 const frames = [];
 const cv = document.createElement('canvas');
 cv.width = 320; cv.height = 320;
 const cx = cv.getContext('2d');
-[[0,0],[320,0],[0,320],[320,320]].forEach(([sx, sy]) => {
+const coords = (typeof meta.row === 'number')
+? [[0, meta.row*320], [320, meta.row*320], [640, meta.row*320], [960, meta.row*320]]
+: [[0,0], [320,0], [0,320], [320,320]];
+coords.forEach(([sx, sy]) => {
 cx.clearRect(0, 0, 320, 320);
 cx.drawImage(im, sx, sy, 320, 320, 0, 0, 320, 320);
 frames.push(cv.toDataURL('image/webp', 0.88));
@@ -1898,6 +1906,13 @@ _actFrameCache[tKey] = frames;
 if (cb) cb(frames);
 } catch (_) {}
 };
+if (_actSheetImgCache[meta.sheet] && _actSheetImgCache[meta.sheet].complete) {
+sliceFrom(_actSheetImgCache[meta.sheet]);
+return;
+}
+const im = new Image();
+_actSheetImgCache[meta.sheet] = im;
+im.onload = () => sliceFrom(im);
 im.src = meta.sheet;
 }
 function hasActionSheet(tKey) { return !!ACT_META[tKey]; }

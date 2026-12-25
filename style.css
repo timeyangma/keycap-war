@@ -594,3 +594,11 @@ opacity:0.65;
 .px-ghost-clone.fire-ghost{filter:sepia(1) saturate(5) hue-rotate(-15deg) brightness(1.05) !important;}
 .px-ghost-clone.water-ghost{filter:sepia(1) saturate(4) hue-rotate(155deg) brightness(1.08) !important;}
 .px-ghost-clone.forest-ghost{filter:sepia(1) saturate(4) hue-rotate(85deg) brightness(1.05) !important;}
+
+
+/* === v3.7: ALL 10-theme Lv.5 action sprite sheet ghosts === */
+.px-ghost-clone.earth-ghost{filter:sepia(1) saturate(3.5) hue-rotate(55deg) brightness(1.0) !important;}
+.px-ghost-clone.wind-ghost{filter:sepia(1) saturate(3.5) hue-rotate(120deg) brightness(1.1) !important;}
+.px-ghost-clone.heart-ghost{filter:sepia(1) saturate(4.5) hue-rotate(285deg) brightness(1.12) !important;}
+.px-ghost-clone.lightning-ghost{filter:sepia(1) saturate(5) hue-rotate(185deg) brightness(1.1) !important;}
+.px-ghost-clone.thock-ghost{filter:sepia(1) saturate(4) hue-rotate(130deg) brightness(1.02) !important;}
