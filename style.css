@@ -50,3 +50,21 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 .fidget-key.pressed .fidget-key-img.locked{filter:brightness(0.45) saturate(0.55) opacity(0.85)}
 .fidget-key-badge{position:absolute;top:4px;right:5px;font-size:8px;font-weight:800;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,0.48);color:rgba(255,255,255,0.88);pointer-events:none;z-index:2}
 .fidget-tip{font-size:11px;font-weight:600;color:rgba(255,255,255,0.88);text-shadow:0 1px 4px rgba(0,0,0,0.6)}
+
+
+/* === 4x4 Theme-Specific Hit Effects === */
+.fidget-fx{position:fixed;pointer-events:none;z-index:12060;left:0;top:0;transform:translate(-50%,-50%)}
+.fidget-fx-dot{width:10px;height:10px;border-radius:50%;animation:fFxFly var(--dur,460ms) cubic-bezier(0.16,0.84,0.32,1) forwards}
+.fidget-fx-tile{width:11px;height:11px;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,0.32);animation:fFxFlySpin var(--dur,520ms) cubic-bezier(0.18,0.82,0.32,1) forwards}
+.fidget-fx-heart{font-size:15px;line-height:1;animation:fFxFloat var(--dur,620ms) ease-out forwards;text-shadow:0 2px 6px rgba(255,60,130,0.5)}
+.fidget-fx-bolt{width:4px;height:20px;border-radius:2px;box-shadow:0 0 10px currentColor;animation:fFxBolt var(--dur,280ms) ease-out forwards}
+.fidget-fx-slash{width:92px;height:5px;border-radius:999px;background:linear-gradient(90deg,transparent 0%,#a8f0ff 30%,#ffffff 50%,#ff3b5c 75%,transparent 100%);box-shadow:0 0 12px #5ee7ff,0 0 22px #ff3b5c;animation:fFxSlash 260ms ease-out forwards}
+.fidget-fx-ring{width:26px;height:26px;border-radius:50%;border:3px solid currentColor;animation:fFxRing 380ms ease-out forwards}
+@keyframes fFxFly{0%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(0.2)}}
+@keyframes fFxFlySpin{0%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot,220deg)) scale(0.35)}}
+@keyframes fFxFloat{0%{opacity:1;transform:translate(-50%,-50%) scale(0.75) rotate(0deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) - 24px)) scale(1.25) rotate(var(--rot,30deg))}}
+@keyframes fFxBolt{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,25deg)) scaleY(1.2)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot,25deg)) scaleY(0.2)}}
+@keyframes fFxSlash{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,-42deg)) scaleX(0.35)}45%{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,-42deg)) scaleX(1.18)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot,-42deg)) scaleX(1.45) scaleY(0.2)}}
+@keyframes fFxRing{0%{opacity:0.95;transform:translate(-50%,-50%) scale(0.45)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.1)}}
+.fidget-deck.f-shake{animation:fDeckShake 140ms ease-out}
+@keyframes fDeckShake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}55%{transform:translate(3px,-2px)}100%{transform:translate(0,0)}}

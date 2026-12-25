@@ -2268,6 +2268,90 @@ const isOff = document.body.classList.contains('bg-off');
 fidgetBgBtn.textContent = isOff ? '배경OFF' : '배경ON';
 }
 }
+function spawnFidgetThemeFx(rx, ry) {
+const t = theme || 'fire';
+const ringColors = {
+earth:'#d9a05b', fire:'#ff7a1a', wind:'#4ce0c8', water:'#42b8ff',
+heart:'#ff6ea8', lightning:'#ffe14d', thock:'#c8a986', pixel:'#5ee7ff'
+};
+const palettes = {
+earth:['#c89b60','#8d6b3f','#e6c58a','#5e7a48'],
+fire:['#ff3b1f','#ff8c1a','#ffd147','#ff5a36'],
+wind:['#6ef2d6','#b8fff0','#38b8a8','#e8fff9'],
+water:['#38b6ff','#8ce0ff','#0e7cd6','#e0f8ff'],
+heart:['#ff5e9e','#ff9ec7','#ffd1e6','#fff0f6'],
+lightning:['#ffe44d','#fff5a3','#59c3ff','#ffffff'],
+thock:['#5c3d28','#8a5e3c','#d4c4a8','#3e2718'],
+pixel:['#5ee7ff','#ff3b5c','#ffe14d','#ffffff']
+};
+const cols = palettes[t] || palettes.fire;
+
+// Ring burst
+const ring = document.createElement('div');
+ring.className = 'fidget-fx fidget-fx-ring';
+ring.style.left = rx + 'px';
+ring.style.top = ry + 'px';
+ring.style.color = ringColors[t] || '#ff7a1a';
+document.body.appendChild(ring);
+setTimeout(() => ring.remove(), 410);
+
+if (t === 'pixel') {
+[-42, 42].forEach((deg) => {
+const sl = document.createElement('div');
+sl.className = 'fidget-fx fidget-fx-slash';
+sl.style.left = rx + 'px';
+sl.style.top = ry + 'px';
+sl.style.setProperty('--rot', deg + 'deg');
+document.body.appendChild(sl);
+setTimeout(() => sl.remove(), 290);
+});
+const deck = document.getElementById('fidgetDeck');
+if (deck) { deck.classList.remove('f-shake'); void deck.offsetWidth; deck.classList.add('f-shake'); }
+}
+
+const count = t === 'thock' ? 12 : (t === 'heart' ? 7 : 10);
+for (let i = 0; i < count; i++) {
+const el = document.createElement('div');
+const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+const dist = 34 + Math.random() * 54;
+const dx = Math.cos(angle) * dist;
+const dy = Math.sin(angle) * dist - (t === 'fire' || t === 'heart' ? 18 : 0);
+const col = cols[i % cols.length];
+el.style.left = rx + 'px';
+el.style.top = ry + 'px';
+el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+el.style.setProperty('--dy', dy.toFixed(1) + 'px');
+el.style.setProperty('--dur', (360 + Math.floor(Math.random() * 200)) + 'ms');
+
+if (t === 'heart') {
+el.className = 'fidget-fx fidget-fx-heart';
+el.textContent = (i % 2 === 0) ? '♥' : '✿';
+el.style.color = col;
+el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 60) + 'deg');
+} else if (t === 'lightning') {
+el.className = 'fidget-fx fidget-fx-bolt';
+el.style.background = col;
+el.style.color = col;
+el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 140) + 'deg');
+} else if (t === 'thock' || t === 'earth' || t === 'pixel') {
+el.className = 'fidget-fx fidget-fx-tile';
+el.style.background = col;
+el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 320) + 'deg');
+const sz = (t === 'thock' ? 9 : 7) + Math.floor(Math.random() * 6);
+el.style.width = sz + 'px';
+el.style.height = sz + 'px';
+} else {
+el.className = 'fidget-fx fidget-fx-dot';
+el.style.background = col;
+el.style.boxShadow = '0 0 8px ' + col;
+const sz = 7 + Math.floor(Math.random() * 6);
+el.style.width = sz + 'px';
+el.style.height = sz + 'px';
+}
+document.body.appendChild(el);
+setTimeout(() => el.remove(), 650);
+}
+}
 function fireFidgetKey(idx, btnEl, clientX, clientY) {
 if (!btnEl) return;
 ensureAudio();
@@ -2287,12 +2371,7 @@ updateFidgetStats();
 const rect = btnEl.getBoundingClientRect();
 const rx = clientX || (rect.left + rect.width / 2);
 const ry = clientY || (rect.top + rect.height / 2);
-const rip = document.createElement('div');
-rip.className = 'fidget-ripple';
-rip.style.left = rx + 'px';
-rip.style.top = ry + 'px';
-document.body.appendChild(rip);
-setTimeout(() => rip.remove(), 380);
+spawnFidgetThemeFx(rx, ry);
 try {
 if (typeof triggerPixelJuice === 'function' && theme === 'pixel') {
 triggerPixelJuice('small');
