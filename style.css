@@ -168,3 +168,6 @@ body.bg-off[data-theme="mecha"]{
 }
 .t-btn.t-mecha::before{background:linear-gradient(135deg,#38d9ff,#2563eb 55%,#ffd147)}
 .t-btn.t-mecha.active{border-color:#38d9ff;box-shadow:0 0 12px rgba(56,217,255,0.65)}
+
+
+.px-ghost-clone.mecha-ghost{image-rendering:auto;filter:brightness(1.35) sepia(1) hue-rotate(150deg) saturate(4) drop-shadow(0 0 12px rgba(56,217,255,0.9))}
