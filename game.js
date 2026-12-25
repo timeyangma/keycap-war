@@ -3192,3 +3192,16 @@ if (_menuBtnEl) _menuBtnEl.addEventListener('click', _closeToolsMenu);
 const _startBtnEl = document.getElementById('startBtn');
 if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
 }
+
+/* === v5.3: Fullscreen Title Poster Splash Dismiss === */
+(function initTitleSplash() {
+  const sp = document.getElementById('titleSplash');
+  const btn = document.getElementById('tsStartBtn');
+  if (!sp) return;
+  const dismiss = function() {
+    sp.classList.add('hide');
+    setTimeout(function(){ try { sp.style.display = 'none'; } catch(_){} }, 300);
+  };
+  if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); dismiss(); });
+  sp.addEventListener('click', dismiss);
+})();

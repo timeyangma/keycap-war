@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -125,9 +125,20 @@
 </div>
 </div>
 </section>
+<div id="titleSplash" class="title-splash" role="dialog" aria-label="키캡 전쟁 타이틀">
+  <div class="ts-top">
+    <div class="ts-badge">ELEMENTAL TYPING RPG</div>
+    <h1 class="ts-logo">키캡 <span>전쟁</span></h1>
+    <p class="ts-sub">원소펫을 키워 8대 보스를 물리치자!</p>
+  </div>
+  <div class="ts-bottom">
+    <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
+    <div class="ts-ver">v5.3 · 10대 원소펫 · 8대 보스</div>
+  </div>
+</div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.2</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.3</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -317,16 +328,22 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=57"></script>
-<script src="game.js?v=57"></script>
+<script src="sfx.js?v=58"></script>
+<script src="game.js?v=58"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v5.2</h2>
+<h2>패치노트 · v5.3</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v5.2 (최신) · 2026-12-25</div>
+<div class="patch-ver">v5.3 (최신) · 2026-12-25</div>
+<ul class="patch-list">
+<li><strong>풀화면 RPG 타이틀 오프닝 추가</strong>: 앱 실행 시 포스터 일러스트 100% 풀화면 + 상단 로고 + 하단 <code>▶ GAME START</code> 버튼만 깔끔하게 표시 (터치 시 설정 모달 진입)</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v5.2 · 2026-12-25</div>
 <ul class="patch-list">
 <li><strong>보스 8종 피격 리액션 포즈 풀 적용</strong>: 통합 아틀라스(<code>boss-hit-sheet.webp</code>)로 타격 시마다 보스가 뒤로 밀리며 스파크 튀는 실제 피격 포즈 전환!</li>
 <li>시작 화면 <code>.modal</code> 글래스모피즘 CSS 셀렉터 보정 완료 (포스터 선명도 업!)</li>
