@@ -516,3 +516,65 @@ color:#f0fdf4 !important;
 border:1px solid rgba(110,231,183,0.5) !important;
 }
 .modal-theme-grid{grid-template-columns:repeat(5,1fr) !important;gap:5px !important}
+
+
+/* === v3.1: Fresh forest fluttering green leaves FX === */
+.forest-leaf-fx{
+position:fixed;
+pointer-events:none;
+z-index:12080;
+line-height:1;
+filter:drop-shadow(0 2px 6px rgba(16,185,129,0.55));
+transform:translate(-50%,-50%) scale(0.6) rotate(0deg);
+animation:forestLeafDrift 720ms cubic-bezier(.16,.84,.36,1) forwards;
+}
+@keyframes forestLeafDrift{
+0%{opacity:1;transform:translate(-50%,-50%) scale(0.65) rotate(0deg)}
+35%{opacity:1;transform:translate(calc(-50% + var(--ldx) * 0.55),calc(-50% + var(--ldy) * 0.65)) scale(1.12) rotate(calc(var(--lrot) * 0.45))}
+100%{opacity:0;transform:translate(calc(-50% + var(--ldx)),calc(-50% + var(--ldy) + 28px)) scale(0.75) rotate(var(--lrot))}
+}
+
+
+/* === v3.2: High-contrast deep forest ink on light modal cards === */
+body[data-theme="forest"]{
+--ink:#063b2a !important;
+--ink-soft:#0f6b4b !important;
+--hud-btn-bg:rgba(255,255,255,0.86) !important;
+--hud-btn-bd:rgba(6,95,70,0.35) !important;
+--block-grad:linear-gradient(180deg,rgba(6,52,38,0.92),rgba(4,34,24,0.96)) !important;
+--block-side:#022c22 !important;
+--block-text:#f0fdf4 !important;
+}
+body[data-theme="forest"] .modal-title,
+body[data-theme="forest"] .rec-val,
+body[data-theme="forest"] .mode-btn.active .mode-main,
+body[data-theme="forest"] .mode-btn.active .mode-sub,
+body[data-theme="forest"] #fidgetOpenBtn .mode-main,
+body[data-theme="forest"] #fidgetOpenBtn .mode-sub{
+color:#063b2a !important;
+}
+body[data-theme="forest"] .rec-lbl{
+color:#0f6b4b !important;
+font-weight:800 !important;
+}
+body[data-theme="forest"] .modal-sub{
+color:#047857 !important;
+font-weight:700 !important;
+}
+body[data-theme="forest"] .collection-box{
+background:rgba(6,59,42,0.86) !important;
+color:#ecfdf5 !important;
+}
+body[data-theme="forest"] .collection-box .col-head,
+body[data-theme="forest"] .collection-box .col-title,
+body[data-theme="forest"] .collection-box .col-count,
+body[data-theme="forest"] .collection-box .col-name,
+body[data-theme="forest"] .collection-box .col-lv{
+color:#ecfdf5 !important;
+}
+body[data-theme="forest"] .hud-label,
+body[data-theme="forest"] .hud-val,
+body[data-theme="forest"] .cpm-pill,
+body[data-theme="forest"] .pet-buddy-name{
+color:#063b2a !important;
+}

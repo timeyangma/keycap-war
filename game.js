@@ -486,6 +486,43 @@ playTone(ctx, now + 0.015, 0.065, 380, 590, 'sine', 0.05);
 }
 } catch (_) {}
 }
+function playFreshForestSfx(ctx, now, heavy, idx) {
+const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+const root = scale[(idx || 0) % scale.length];
+// Crisp dewy kalimba / marimba pluck
+playTone(ctx, now, 0.095, root, root * 1.01, 'sine', heavy ? 0.2 : 0.16);
+playTone(ctx, now, 0.065, root * 2.0, root * 2.01, 'triangle', heavy ? 0.09 : 0.065);
+// Tiny shimmering leaf-chime sparkle
+playTone(ctx, now + 0.022, 0.14, root * 1.5, root * 1.515, 'sine', heavy ? 0.1 : 0.055);
+if (heavy) {
+playTone(ctx, now + 0.048, 0.18, root * 2.0, root * 2.01, 'sine', 0.12);
+playTone(ctx, now + 0.082, 0.22, root * 2.5, root * 2.52, 'triangle', 0.08);
+}
+}
+function spawnForestLeaves(x, y, count) {
+try {
+const glyphs = ['🍃', '🌿', '🍀', '🍃'];
+const n = count || 5;
+for (let i = 0; i < n; i++) {
+const el = document.createElement('div');
+el.className = 'forest-leaf-fx';
+el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.6;
+const dist = 34 + Math.random() * 58;
+const dx = Math.cos(ang) * dist;
+const dy = Math.sin(ang) * dist - 22;
+const rot = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 140);
+el.style.left = x + 'px';
+el.style.top = y + 'px';
+el.style.setProperty('--ldx', dx.toFixed(1) + 'px');
+el.style.setProperty('--ldy', dy.toFixed(1) + 'px');
+el.style.setProperty('--lrot', rot.toFixed(0) + 'deg');
+el.style.fontSize = (15 + Math.floor(Math.random() * 9)) + 'px';
+document.body.appendChild(el);
+setTimeout(() => el.remove(), 760);
+}
+} catch (_) {}
+}
 function playMechaSfx(ctx, now, heavy = false) {
 // #1 Mechanical armor latch / hydraulic clack
 playNoise(ctx, now, heavy ? 0.032 : 0.022, 1800, 4400, 'bandpass', 2.8, heavy ? 0.24 : 0.16);
@@ -522,8 +559,7 @@ const f = notes[p % notes.length];
 playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
 playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
 } else if (theme === 'forest') {
-playTone(ctx, now, 0.08, 580 + p * 12, 860 + p * 14, 'triangle', 0.16);
-playTone(ctx, now + 0.015, 0.12, 1080 + p * 18, 1420 + p * 18, 'sine', 0.09);
+playFreshForestSfx(ctx, now, false, Math.round(p));
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, false);
 } else if (theme === 'pixel') {
@@ -568,8 +604,7 @@ const f = 523.25 + c * 18;
 playTone(ctx, now, 0.18, f, f, 'sine', 0.22);
 playTone(ctx, now + 0.045, 0.2, f * 1.25, f * 1.25, 'triangle', 0.16);
 } else if (theme === 'forest') {
-playTone(ctx, now, 0.08, 580 + c * 12, 860 + c * 14, 'triangle', 0.16);
-playTone(ctx, now + 0.015, 0.12, 1080 + c * 18, 1420 + c * 18, 'sine', 0.09);
+playFreshForestSfx(ctx, now, true, Math.round(c));
 } else if (theme === 'mecha') {
 playMechaSfx(ctx, now, true);
 } else if (theme === 'pixel') {
@@ -1515,6 +1550,7 @@ if (keyBtn) {
 const kr = keyBtn.getBoundingClientRect();
 spawnBeam(kr.left - ar.left + kr.width / 2, kr.top - ar.top + kr.height / 2, tx, ty, typedIdx >= sylInfo.end);
 }
+try { if (theme === 'forest') spawnForestLeaves(ar.left + tx, ar.top + ty, 3); } catch (_) {}
 const t = THEMES[theme];
 if (typedIdx >= sylInfo.end) {
 haptic(28);
@@ -1534,6 +1570,7 @@ while (nextIdx < current.syllables.length && current.syllables[nextIdx].isSpace)
 const nextBlock = wordRack.querySelector(`.syllable-block[data-idx="${nextIdx}"]`);
 if (nextBlock) nextBlock.classList.add('current');
 try { playSyllableHit(combo); } catch (_) {}
+try { if (theme === 'forest') spawnForestLeaves(ar.left + tx, ar.top + ty, 7); } catch (_) {}
 try { triggerPetAttackMotion(80 + Math.min(200, combo * 15)); } catch (_) {}
 } else {
 haptic(14);
@@ -2580,6 +2617,7 @@ fidgetBgBtn.textContent = isOff ? '배경OFF' : '배경ON';
 }
 }
 function spawnFidgetThemeFx(rx, ry) {
+if (theme === 'forest') { spawnForestLeaves(rx, ry, 6); return; }
 const t = theme || 'fire';
 const ringColors = {
 earth:'#d9a05b', fire:'#ff7a1a', wind:'#4ce0c8', water:'#42b8ff',
