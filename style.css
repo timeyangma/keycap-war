@@ -578,3 +578,13 @@ body[data-theme="forest"] .cpm-pill,
 body[data-theme="forest"] .pet-buddy-name{
 color:#063b2a !important;
 }
+
+
+/* === v3.5: Boss gallery silhouette & unlocked count === */
+.fg-stage-tile img.locked,
+#fgHeroImg.locked{
+filter:brightness(0) saturate(0) opacity(0.32) !important;
+}
+.fg-stage-tile.is-locked span{
+opacity:0.65;
+}

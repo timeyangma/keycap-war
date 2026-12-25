@@ -1621,6 +1621,7 @@ const gainedXp = (current.isSentence ? 5 : 3) + (combo >= 5 ? 2 : 0) + bossBonus
 grantPetXp(theme, gainedXp);
 if (theme === 'pixel' || theme === 'mecha') { try { triggerPixelComboMotion(true); } catch (_) {} }
 if (defeatedBossNow) {
+try { if (activeBossImg) recordBossKill(activeBossImg); } catch (_) {}
 score += 500;
 if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 5);
 sayPetEmote('BOSS 격파! +500');
@@ -1816,8 +1817,27 @@ const BOSS_ROSTER = [
 { img: 'boss-pumpkin.webp',  name: '호박 로드' },
 { img: 'boss-scorpion.webp', name: '크리스탈 전갈' }
 ];
+const BOSS_KILLS_KEY = 'hotkey_kr_boss_kills';
+function getBossKillsMap() {
+try { return JSON.parse(localStorage.getItem(BOSS_KILLS_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+function recordBossKill(img) {
+try {
+const m = getBossKillsMap();
+m[img] = (m[img] || 0) + 1;
+localStorage.setItem(BOSS_KILLS_KEY, JSON.stringify(m));
+} catch (_) {}
+}
+function getBossKillCount(img) {
+return getBossKillsMap()[img] || 0;
+}
+function getBossUnlockedCount() {
+const m = getBossKillsMap();
+return BOSS_ROSTER.filter(b => (m[b.img] || 0) > 0).length;
+}
 let bossIdx = 0;
 let wasBossActive = false;
+let activeBossImg = '';
 function fireDuelOrb(fromEl, toEl, color) {
 if (!fromEl || !toEl) return;
 const r1 = fromEl.getBoundingClientRect();
@@ -1945,6 +1965,7 @@ const dragonWrap = document.getElementById('bossDragonWrap');
 if (activeBoss && !wasBossActive) {
 const curB = BOSS_ROSTER[bossIdx % BOSS_ROSTER.length];
 bossIdx++;
+activeBossImg = curB.img;
 if (dragonWrap) {
 const bImg = dragonWrap.querySelector('img');
 if (bImg) { bImg.src = curB.img; bImg.alt = curB.name; }
@@ -2414,27 +2435,34 @@ if (badge) badge.textContent = 'Lv.' + st + ' · ' + (FG_THEME_NAMES[fgCurrentEl
 if (fgCurrentEl === 'boss') {
 const bIdx = Math.max(0, Math.min(BOSS_ROSTER.length - 1, fgCurrentStage - 1));
 const bInfo = BOSS_ROSTER[bIdx];
+const bKills = getBossKillCount(bInfo.img);
+const bLocked = bKills === 0;
 const heroImgB = document.getElementById('fgHeroImg');
 if (heroImgB) {
 heroImgB.src = bInfo.img;
-heroImgB.classList.remove('locked', 'px-crisp');
+heroImgB.classList.remove('px-crisp');
+heroImgB.classList.toggle('locked', bLocked);
 }
 const heroNameB = document.getElementById('fgHeroName');
-if (heroNameB) heroNameB.textContent = 'BOSS · ' + bInfo.name;
+if (heroNameB) heroNameB.textContent = bLocked ? '??? (미격파 보스)' : ('BOSS · ' + bInfo.name);
 const fgActBtnB = document.getElementById('fgActionBtn');
 if (fgActBtnB) fgActBtnB.classList.add('hidden');
 if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
 const heroXpB = document.getElementById('fgHeroXp');
-if (heroXpB) heroXpB.textContent = '8대 보스 도감 · #' + (bIdx + 1) + ' / ' + BOSS_ROSTER.length;
+if (heroXpB) heroXpB.textContent = bLocked
+? ('미격파 · #' + (bIdx + 1) + ' / ' + BOSS_ROSTER.length + ' · 잡으면 해금!')
+: ('처치 ×' + bKills + ' · 해금 ' + getBossUnlockedCount() + ' / ' + BOSS_ROSTER.length);
 const rowB = document.getElementById('fgStagesRow');
 if (rowB) {
 rowB.innerHTML = '';
 rowB.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
 BOSS_ROSTER.forEach((bi, idx) => {
+const k = getBossKillCount(bi.img);
+const lk = k === 0;
 const b = document.createElement('button');
 b.type = 'button';
-b.className = 'fg-stage-tile' + (idx === bIdx ? ' active' : '');
-b.innerHTML = '<img src="' + bi.img + '" alt="' + bi.name + '"><span>' + bi.name.split(' ').pop() + '</span>';
+b.className = 'fg-stage-tile' + (idx === bIdx ? ' active' : '') + (lk ? ' is-locked' : '');
+b.innerHTML = '<img class="' + (lk ? 'locked' : '') + '" src="' + bi.img + '" alt="' + (lk ? '???' : bi.name) + '"><span>' + (lk ? '???' : (bi.name.split(' ').pop() + ' ×' + k)) + '</span>';
 b.addEventListener('click', () => {
 fgCurrentStage = idx + 1;
 renderFigureGallery();
@@ -2460,7 +2488,7 @@ stripB.appendChild(p);
 const bp = document.createElement('button');
 bp.type = 'button';
 bp.className = 'fg-theme-pill active';
-bp.textContent = '악당 8/8';
+bp.textContent = '악당 ' + getBossUnlockedCount() + '/' + BOSS_ROSTER.length;
 stripB.appendChild(bp);
 }
 return;
@@ -2518,7 +2546,7 @@ strip.appendChild(p);
 const bp = document.createElement('button');
 bp.type = 'button';
 bp.className = 'fg-theme-pill' + (fgCurrentEl === 'boss' ? ' active' : '');
-bp.textContent = '악당 8/8';
+bp.textContent = '악당 ' + getBossUnlockedCount() + '/' + BOSS_ROSTER.length;
 bp.addEventListener('click', () => {
 fgCurrentEl = 'boss';
 fgCurrentStage = 1;
