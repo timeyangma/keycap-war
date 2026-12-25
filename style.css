@@ -41,3 +41,12 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 .fidget-tip{font-size:11px;font-weight:600;color:rgba(255,255,255,0.88);text-shadow:0 1px 4px rgba(0,0,0,0.6)}
 .fidget-reset-btn{height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(16,18,28,0.56);color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fidget-reset-btn:active{transform:scale(0.95)}
+
+
+.fidget-key-img{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.42)) drop-shadow(0 0 2px rgba(255,255,255,0.65));transition:transform 90ms cubic-bezier(0.22,1,0.36,1),filter 120ms ease-out;position:relative;z-index:1}
+.fidget-key-img.px-crisp{image-rendering:pixelated}
+.fidget-key-img.locked{filter:brightness(0.18) saturate(0.25) opacity(0.62) drop-shadow(0 2px 3px rgba(0,0,0,0.5))}
+.fidget-key.pressed .fidget-key-img{transform:scale(0.84) translateY(2px)}
+.fidget-key.pressed .fidget-key-img.locked{filter:brightness(0.45) saturate(0.55) opacity(0.85)}
+.fidget-key-badge{position:absolute;top:4px;right:5px;font-size:8px;font-weight:800;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,0.48);color:rgba(255,255,255,0.88);pointer-events:none;z-index:2}
+.fidget-tip{font-size:11px;font-weight:600;color:rgba(255,255,255,0.88);text-shadow:0 1px 4px rgba(0,0,0,0.6)}

@@ -2254,14 +2254,45 @@ triggerPixelJuice('small');
 }
 } catch (_) {}
 }
+function getFidgetSlots() {
+const order = [theme, ...FG_THEME_ORDER.filter(t => t !== theme)];
+const slots = [];
+// First 5: current theme Lv.1 ~ Lv.5 figures
+const curXp = getPetXp(theme);
+const curStage = getPetStage(curXp);
+for (let st = 1; st <= 5; st++) {
+slots.push({ src: getPetImgSrc(theme, st), el: theme, st, locked: st > curStage, isBoss: false });
+}
+// Next 8: highest unlocked (or Lv.1) figure from each of the 7 other themes + Lv.5 mythic highlight
+for (let i = 1; i < order.length; i++) {
+const t = order[i];
+const st = getPetStage(getPetXp(t));
+slots.push({ src: getPetImgSrc(t, st), el: t, st, locked: false, isBoss: false });
+}
+// Last 4 (total 16): Boss 3 figures + current theme Lv.5 showcase (actually 5 + 7 + 3 = 15, add 1 more!)
+const secondT = order[1] || 'earth';
+const secondSt = Math.min(5, Math.max(1, getPetStage(getPetXp(secondT))));
+slots.push({ src: getPetImgSrc(secondT, 5), el: secondT, st: 5, locked: getPetStage(getPetXp(secondT)) < 5, isBoss: false });
+slots.push({ src: 'boss-dragon.webp', el: 'boss', st: 0, locked: false, isBoss: true });
+slots.push({ src: 'boss-demon.webp', el: 'boss', st: 0, locked: false, isBoss: true });
+slots.push({ src: 'boss-mage.webp', el: 'boss', st: 0, locked: false, isBoss: true });
+return slots.slice(0, 16);
+}
 function buildFidgetGrid() {
-if (!fidgetGrid || fidgetGrid.children.length > 0) return;
-FIDGET_GLYPHS.forEach((g, idx) => {
+if (!fidgetGrid) return;
+fidgetGrid.innerHTML = '';
+const slots = getFidgetSlots();
+slots.forEach((slot, idx) => {
 const btn = document.createElement('button');
 btn.type = 'button';
 btn.className = 'fidget-key';
 btn.dataset.idx = String(idx);
-btn.innerHTML = '<span class="fidget-key-glyph">' + g + '</span><span class="fidget-key-sub">' + FIDGET_KEY_MAP[idx].toUpperCase() + '</span>';
+const img = document.createElement('img');
+img.className = 'fidget-key-img' + (slot.el === 'pixel' ? ' px-crisp' : '') + (slot.locked ? ' locked' : '');
+img.src = slot.src;
+img.alt = slot.isBoss ? '보스 피규어' : (slot.el + ' Lv.' + slot.st);
+img.draggable = false;
+btn.appendChild(img);
 btn.addEventListener('pointerdown', (e) => {
 e.preventDefault();
 fireFidgetKey(idx, btn, e.clientX, e.clientY);
@@ -2309,6 +2340,7 @@ document.querySelectorAll('#fidgetThemes .f-theme-btn').forEach(b => {
 b.addEventListener('click', () => {
 applyTheme(b.dataset.theme, true);
 syncFidgetThemeUI();
+buildFidgetGrid();
 });
 });
 document.addEventListener('keydown', (e) => {
