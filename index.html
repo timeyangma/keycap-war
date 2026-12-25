@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="8대 테마 · 40종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -153,6 +153,10 @@
 자유 연습
 <small>무제한</small>
 </button>
+<button class="mode-btn fidget-launch-btn" id="openFidgetBtn" type="button">
+4×4 놀이
+<small>무한 클릭</small>
+</button>
 </div>
 <div class="records-row">
 <div>
@@ -261,6 +265,50 @@
 <div class="fg-themes-strip" id="fgThemesStrip"></div>
 </div>
 </div>
-<script src="game.js"></script>
+<div class="fidget-overlay hidden" id="fidgetOverlay" aria-label="4×4 키캡 놀이">
+<div class="fidget-backdrop"></div>
+<div class="fidget-inner">
+<header class="fidget-head">
+<button class="fidget-pill-btn" id="fidgetBackBtn" type="button">← 돌아가기</button>
+<div class="fidget-title-wrap">
+<span class="fidget-title">4×4 키캡 놀이</span>
+<span class="fidget-sub" id="fidgetThemeSub">불 테마</span>
+</div>
+<button class="fidget-pill-btn" id="fidgetBgBtn" type="button">배경ON</button>
+</header>
+<nav class="fidget-themes" id="fidgetThemes" aria-label="테마 선택">
+<button class="f-theme-btn" data-theme="earth" type="button">땅</button>
+<button class="f-theme-btn active" data-theme="fire" type="button">불</button>
+<button class="f-theme-btn" data-theme="wind" type="button">바람</button>
+<button class="f-theme-btn" data-theme="water" type="button">물</button>
+<button class="f-theme-btn" data-theme="heart" type="button">마음</button>
+<button class="f-theme-btn" data-theme="lightning" type="button">번개</button>
+<button class="f-theme-btn" data-theme="thock" type="button">도각</button>
+<button class="f-theme-btn" data-theme="pixel" type="button">픽셀</button>
+</nav>
+<div class="fidget-stats">
+<div class="fidget-stat-card">
+<small>이번 놀이</small>
+<strong id="fidgetSessionCount">0</strong>
+</div>
+<div class="fidget-stat-card">
+<small>초당 타수</small>
+<strong id="fidgetCps">0.0</strong>
+</div>
+<div class="fidget-stat-card">
+<small>누적 클릭</small>
+<strong id="fidgetTotalCount">0</strong>
+</div>
+</div>
+<div class="fidget-deck" id="fidgetDeck">
+<div class="fidget-grid" id="fidgetGrid"></div>
+</div>
+<div class="fidget-foot">
+<span class="fidget-tip">터치·연타·멀티터치 OK · PC는 1234 / QWER / ASDF / ZXCV</span>
+<button class="fidget-reset-btn" id="fidgetResetBtn" type="button">초기화</button>
+</div>
+</div>
+</div>
+<script src="game.js?v=3"></script>
 </body>
 </html>

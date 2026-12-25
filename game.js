@@ -2181,6 +2181,147 @@ if (e.target === fgModalBackdrop) { fgModalBackdrop.hidden = true; fgModalBackdr
 document.querySelectorAll('#collectionGrid .col-badge').forEach(b => {
 b.addEventListener('click', () => openFigureGallery(b.dataset.el));
 });
+
+// === 4x4 Keycap Fidget Mode ===
+const FIDGET_GLYPHS = [
+'ㄱ','ㄴ','ㄷ','ㄹ',
+'ㅁ','ㅂ','ㅅ','ㅇ',
+'ㅈ','ㅊ','ㅋ','ㅌ',
+'ㅍ','ㅎ','★','♪'
+];
+const FIDGET_KEY_MAP = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
+const FIDGET_THEME_NAMES = { earth:'땅 테마', fire:'불 테마', wind:'바람 테마', water:'물 테마', heart:'마음 테마', lightning:'번개 테마', thock:'도각 테마', pixel:'픽셀 테마' };
+let fidgetOpen = false;
+let fidgetSession = 0;
+let fidgetTotal = parseInt(store.get('hotkey_kr_fidget_total', '0'), 10) || 0;
+let fidgetTimestamps = [];
+let fidgetCpsTimer = null;
+
+const fidgetOverlay = document.getElementById('fidgetOverlay');
+const fidgetGrid = document.getElementById('fidgetGrid');
+const fidgetSessionEl = document.getElementById('fidgetSessionCount');
+const fidgetCpsEl = document.getElementById('fidgetCps');
+const fidgetTotalEl = document.getElementById('fidgetTotalCount');
+const fidgetThemeSub = document.getElementById('fidgetThemeSub');
+const fidgetBgBtn = document.getElementById('fidgetBgBtn');
+
+function updateFidgetStats() {
+if (fidgetSessionEl) fidgetSessionEl.textContent = String(fidgetSession);
+if (fidgetTotalEl) fidgetTotalEl.textContent = String(fidgetTotal);
+const now = performance.now();
+fidgetTimestamps = fidgetTimestamps.filter(t => now - t < 1500);
+const cps = fidgetTimestamps.length / 1.5;
+if (fidgetCpsEl) fidgetCpsEl.textContent = cps.toFixed(1);
+}
+function syncFidgetThemeUI() {
+if (fidgetThemeSub) fidgetThemeSub.textContent = FIDGET_THEME_NAMES[theme] || theme;
+document.querySelectorAll('#fidgetThemes .f-theme-btn').forEach(b => {
+b.classList.toggle('active', b.dataset.theme === theme);
+});
+if (fidgetBgBtn) {
+const isOff = document.body.classList.contains('bg-off');
+fidgetBgBtn.textContent = isOff ? '배경OFF' : '배경ON';
+}
+}
+function fireFidgetKey(idx, btnEl, clientX, clientY) {
+if (!btnEl) return;
+ensureAudio();
+btnEl.classList.add('pressed');
+clearTimeout(btnEl._fTimer);
+btnEl._fTimer = setTimeout(() => btnEl.classList.remove('pressed'), 105);
+const pitchBoost = (idx % 4) * 3 + Math.floor(idx / 4) * 2;
+try { playClick(true, pitchBoost); } catch (_) {}
+try { haptic(12); } catch (_) {}
+fidgetSession++;
+fidgetTotal++;
+fidgetTimestamps.push(performance.now());
+if (fidgetTotal % 5 === 0 || fidgetSession <= 10) {
+store.set('hotkey_kr_fidget_total', String(fidgetTotal));
+}
+updateFidgetStats();
+const rect = btnEl.getBoundingClientRect();
+const rx = clientX || (rect.left + rect.width / 2);
+const ry = clientY || (rect.top + rect.height / 2);
+const rip = document.createElement('div');
+rip.className = 'fidget-ripple';
+rip.style.left = rx + 'px';
+rip.style.top = ry + 'px';
+document.body.appendChild(rip);
+setTimeout(() => rip.remove(), 380);
+try {
+if (typeof triggerPixelJuice === 'function' && theme === 'pixel') {
+triggerPixelJuice('small');
+}
+} catch (_) {}
+}
+function buildFidgetGrid() {
+if (!fidgetGrid || fidgetGrid.children.length > 0) return;
+FIDGET_GLYPHS.forEach((g, idx) => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'fidget-key';
+btn.dataset.idx = String(idx);
+btn.innerHTML = '<span class="fidget-key-glyph">' + g + '</span><span class="fidget-key-sub">' + FIDGET_KEY_MAP[idx].toUpperCase() + '</span>';
+btn.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+fireFidgetKey(idx, btn, e.clientX, e.clientY);
+});
+fidgetGrid.appendChild(btn);
+});
+}
+function openFidgetMode() {
+buildFidgetGrid();
+fidgetOpen = true;
+fidgetSession = 0;
+fidgetTimestamps = [];
+syncFidgetThemeUI();
+updateFidgetStats();
+if (fidgetOverlay) fidgetOverlay.classList.remove('hidden');
+ensureAudio();
+if (!fidgetCpsTimer) {
+fidgetCpsTimer = setInterval(() => { if (fidgetOpen) updateFidgetStats(); }, 250);
+}
+}
+function closeFidgetMode() {
+fidgetOpen = false;
+if (fidgetOverlay) fidgetOverlay.classList.add('hidden');
+store.set('hotkey_kr_fidget_total', String(fidgetTotal));
+if (fidgetCpsTimer) { clearInterval(fidgetCpsTimer); fidgetCpsTimer = null; }
+}
+const openFidgetBtn = document.getElementById('openFidgetBtn');
+if (openFidgetBtn) openFidgetBtn.addEventListener('click', openFidgetMode);
+const fidgetBackBtn = document.getElementById('fidgetBackBtn');
+if (fidgetBackBtn) fidgetBackBtn.addEventListener('click', closeFidgetMode);
+const fidgetResetBtn = document.getElementById('fidgetResetBtn');
+if (fidgetResetBtn) fidgetResetBtn.addEventListener('click', () => {
+fidgetSession = 0;
+fidgetTimestamps = [];
+updateFidgetStats();
+try { playClick(true, 10); } catch (_) {}
+});
+if (fidgetBgBtn) fidgetBgBtn.addEventListener('click', () => {
+const mainBgBtn = document.getElementById('bgBtn');
+if (mainBgBtn) mainBgBtn.click();
+else document.body.classList.toggle('bg-off');
+syncFidgetThemeUI();
+});
+document.querySelectorAll('#fidgetThemes .f-theme-btn').forEach(b => {
+b.addEventListener('click', () => {
+applyTheme(b.dataset.theme, true);
+syncFidgetThemeUI();
+});
+});
+document.addEventListener('keydown', (e) => {
+if (!fidgetOpen || e.repeat) return;
+if (e.key === 'Escape') { closeFidgetMode(); return; }
+const k = e.key.toLowerCase();
+const idx = FIDGET_KEY_MAP.indexOf(k);
+if (idx >= 0 && fidgetGrid) {
+const btn = fidgetGrid.children[idx];
+if (btn) fireFidgetKey(idx, btn, 0, 0);
+}
+});
+
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
 const _toolsToggle = document.getElementById('toolsToggleBtn');
