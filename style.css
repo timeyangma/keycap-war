@@ -439,3 +439,13 @@ padding:6px 14px !important;
 40%{transform:translateX(-12px) translateY(-3px) scale(1.04)}
 100%{transform:translateX(0) translateY(0) scale(1)}
 }
+
+
+/* === v2.8: Zero-teleport grounded battle anchor === */
+#petBuddy.micro-jolt{animation:none !important}
+#petBuddy.micro-jolt #petBuddyImg{animation:petJoltScale 140ms ease-out !important}
+@keyframes petJoltScale{
+0%{transform:scale(1)}
+45%{transform:scale(1.045)}
+100%{transform:scale(1)}
+}

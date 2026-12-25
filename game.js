@@ -2045,7 +2045,7 @@ petWrap.classList.toggle('facing-left', petDir < 0);
 petX = 12;
 petWrap.classList.remove('facing-left');
 }
-petWrap.style.transform = 'translateX(' + petX.toFixed(1) + 'px)';
+if (playing) { petX = 12; petDir = 1; petWrap.classList.remove('facing-left'); petWrap.style.transform = ''; } else { petWrap.style.transform = 'translateX(' + petX.toFixed(1) + 'px)'; }
 }
 requestAnimationFrame(roamPet);
 }
