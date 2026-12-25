@@ -51,12 +51,11 @@ particleKind: 'lightning'
 },
 mecha: {
 label: '메카 테마 · 우주 정거장 SD 로봇',
-accent: '#38d9ff',
-accent2: '#ffd147',
-beam: ['#38d9ff', '#ffffff', '#ffd147'],
-ring: '#38d9ff',
-ring2: '#ffd147',
-spark: ['#38d9ff', '#ffd147', '#ffffff', '#60a5fa']
+colors: ['#38d9ff', '#ffd147', '#ffffff', '#2563eb', '#60a5fa'],
+beamOuter: '#38d9ff', beamCore: '#ffffff', ring: '#38d9ff', ring2: '#ffd147',
+puffColor: '#d9f6ff',
+pops: ['버스트!', '록온!', '플라즈마!', '부스트!'],
+particleKind: 'lightning'
 },
 pixel: {
 label: '픽셀 테마 · 블러드문 참격',
@@ -1568,7 +1567,7 @@ const isMilestone = (combo === 3 || (combo >= 5 && combo % 5 === 0));
 if (isMilestone) {
 triggerComboMilestone(combo, ar);
 }
-triggerWordPop(t.pops[combo % t.pops.length], '+' + pts);
+const popList = (t && t.pops && t.pops.length) ? t.pops : ['나이스!']; triggerWordPop(popList[combo % popList.length], '+' + pts);
 try { playSlam(); } catch (_) {}
 updateHud();
 setTimeout(() => { if (playing) loadNextWord(); }, 175);
