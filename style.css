@@ -608,3 +608,12 @@ opacity:0.65;
 
 /* === v4.0: Clean 2-column mode selector (60초 러시 · 무제한) === */
 .mode-row{grid-template-columns:1fr 1fr !important}
+
+
+/* === v4.1: Consistent character size during typing & action poses === */
+.pet-avatar-box{width:84px !important;height:84px !important;overflow:visible !important}
+#petBuddyImg{width:100% !important;height:100% !important;object-fit:contain !important;object-position:bottom center !important;transform-origin:bottom center !important}
+#petBuddyImg:not(.no-flip){transform:scaleX(-1) scale(1) !important}
+#petBuddyImg.no-flip{transform:scaleX(1) scale(1.18) !important}
+#petBuddy.micro-jolt #petBuddyImg:not(.no-flip){animation:none !important;filter:drop-shadow(0 0 12px var(--accent-glow)) drop-shadow(0 6px 8px rgba(0,0,0,0.24)) !important}
+#petBuddy.micro-jolt #petBuddyImg.no-flip{animation:none !important;filter:drop-shadow(0 0 14px var(--accent-glow)) drop-shadow(0 6px 8px rgba(0,0,0,0.26)) !important}
