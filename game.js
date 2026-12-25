@@ -1567,6 +1567,7 @@ bossMissCount = 0;
 bossHealCount = 0;
 bossHealPct = 0;
 nextBossAt = wordsCleared + (contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6)));
+try { if (Math.random() < 0.65) triggerXpEvent(Math.random() < 0.4 ? 3 : 2); } catch (_) {}
 updateBossUI();
 }
 if (combo >= 10 && combo % 10 === 0) {
@@ -1598,6 +1599,7 @@ triggerComboMilestone(combo, ar);
 const popList = (t && t.pops && t.pops.length) ? t.pops : ['나이스!']; triggerWordPop(popList[combo % popList.length], '+' + pts);
 try { playSlam(); } catch (_) {}
 updateHud();
+try { if (getActiveXpMult() === 1 && Math.random() < 0.14) triggerXpEvent(); } catch (_) {}
 setTimeout(() => { if (playing) loadNextWord(); }, 175);
 return;
 }
@@ -1702,6 +1704,30 @@ let bossHealCount = 0;
 let bossHealPct = 0;
 let missStreak = 0;
 let nextBossAt = 0;
+let xpEventMult = 1;
+let xpEventUntil = 0;
+let xpEventTimerId = null;
+function getActiveXpMult() {
+if (Date.now() < xpEventUntil && xpEventMult > 1) return xpEventMult;
+xpEventMult = 1;
+return 1;
+}
+function triggerXpEvent(forceMult) {
+const mult = forceMult || (Math.random() < 0.35 ? 3 : 2);
+xpEventMult = mult;
+xpEventUntil = Date.now() + 30000;
+try { sayPetEmote(mult === 3 ? '⚡ XP 3배 대박 타임! (30초)' : '🔥 XP 2배 버닝 타임! (30초)'); } catch (_) {}
+try { refreshPetBuddy(); } catch (_) {}
+if (xpEventTimerId) clearInterval(xpEventTimerId);
+xpEventTimerId = setInterval(() => {
+if (Date.now() >= xpEventUntil) {
+xpEventMult = 1;
+clearInterval(xpEventTimerId);
+xpEventTimerId = null;
+}
+try { refreshPetBuddy(); } catch (_) {}
+}, 1000);
+}
 const ULTIMATE_NAMES = {
 earth: '대지 파쇄 · 테라 브레이크!',
 fire: '화염 일섬 · 피닉스 슬래시!',
@@ -1937,7 +1963,10 @@ if (img) img.src = getPetImgSrc(el, stage);
 const nextGoal = stage < 5 ? PET_THRESHOLDS[stage] : null;
 const xpStr = nextGoal ? ('XP ' + xp + '/' + nextGoal) : 'XP MAX';
 const atk = getPetAtk(stage);
-if (nameEl) nameEl.textContent = 'Lv.' + stage + ' ' + ((PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫') + ' · ⚔' + atk + ' · ' + xpStr;
+const _xm = getActiveXpMult();
+const _xLeft = _xm > 1 ? Math.max(0, Math.ceil((xpEventUntil - Date.now()) / 1000)) : 0;
+const _xTag = _xm > 1 ? ((_xm === 3 ? ' · ⚡×3(' : ' · 🔥×2(') + _xLeft + 's)') : '';
+if (nameEl) nameEl.textContent = 'Lv.' + stage + ' ' + ((PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫') + ' · ⚔' + atk + ' · ' + xpStr + _xTag;
 if (fill) fill.style.width = pct + '%';
 if (wrap) {
 wrap.classList.remove('stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5');
@@ -1947,7 +1976,9 @@ wrap.classList.add('stage-' + stage);
 function grantPetXp(el, amount) {
 const prevXp = getPetXp(el);
 const prevStage = getPetStage(prevXp);
-const nextXp = prevXp + amount;
+const _xpMult = getActiveXpMult();
+const realAmt = Math.round(amount * _xpMult);
+const nextXp = prevXp + realAmt;
 const nextStage = getPetStage(nextXp);
 store.set('hotkey_kr_pet_xp_' + el, String(nextXp));
 refreshPetBuddy();
@@ -1957,7 +1988,7 @@ wrap.classList.remove('hop');
 void wrap.offsetWidth;
 wrap.classList.add('hop');
 }
-if (Math.random() < 0.45) sayPetEmote('+' + amount + ' XP!');
+if (Math.random() < 0.45) sayPetEmote(_xpMult > 1 ? ('+' + realAmt + ' XP! (×' + _xpMult + ')') : ('+' + realAmt + ' XP!'));
 if (nextStage > prevStage) {
 showEvolutionModal(el, nextStage);
 }
