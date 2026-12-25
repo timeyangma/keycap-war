@@ -3414,3 +3414,14 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
   if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); dismiss(); });
   sp.addEventListener('click', dismiss);
 })();
+
+/* === v5.7: Event delegation fallback for showcase button === */
+document.addEventListener('click', function(e) {
+  const b = e.target && e.target.closest ? e.target.closest('#openShowcaseBtn') : null;
+  if (!b) return;
+  const ov = document.getElementById('showcaseOverlay');
+  if (ov && !ov.classList.contains('show')) {
+    ov.classList.add('show');
+    ov.setAttribute('aria-hidden', 'false');
+  }
+});

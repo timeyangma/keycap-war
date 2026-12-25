@@ -815,3 +815,7 @@ body[data-theme="lightning"] #startOverlay .modal .mode-btn.selected small{
 .sc-pick-item:active{transform:scale(0.95);}
 .sc-pick-item img{width:48px;height:48px;object-fit:contain;}
 .sc-pick-item span{font-size:9.5px;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+
+/* v5.7: Force showcase overlay above startOverlay/all modals */
+#showcaseOverlay{z-index:15000 !important;}
+#showcaseOverlay.show{display:flex !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;}
