@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -133,12 +133,12 @@
   </div>
   <div class="ts-bottom">
     <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
-    <div class="ts-ver">v5.5 · 10대 원소펫 · 8대 보스</div>
+    <div class="ts-ver">v5.6 · 10대 원소펫 · 8대 보스</div>
   </div>
 </div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.5</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.6</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -190,7 +190,7 @@
 <span>10대 테마 피규어 도감</span>
 <div style="display:flex;align-items:center;gap:6px;">
 <span id="collectionProgress">0 / 10 신화</span>
-<button type="button" id="openGalleryBtn" class="open-gallery-btn">크게 보기</button>
+<div class="col-head-btns"><button class="open-gallery-btn" id="openShowcaseBtn" type="button">🏠 진열장</button><button type="button" id="openGalleryBtn" class="open-gallery-btn">크게 보기</button></div>
 </div>
 </div>
 <div class="collection-grid" id="collectionGrid">
@@ -328,16 +328,23 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=60"></script>
-<script src="game.js?v=60"></script>
+<script src="sfx.js?v=61"></script>
+<script src="game.js?v=61"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v5.5</h2>
+<h2>패치노트 · v5.6</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v5.5 (최신) · 2026-12-25</div>
+<div class="patch-ver">v5.6 (최신) · 2026-12-25</div>
+<ul class="patch-list">
+<li><strong>내 피규어 진열장(9칸 쇼케이스) 추가</strong>: 해금한 50종 원소펫과 격파한 8대 보스를 3단 LED 원목 선반에 자유 배치 (<code>localStorage</code> 영구 저장)</li>
+<li>구경 모드 터치 시 점프·말풍선 리액션, <code>✏️ 배치</code> 모드로 슬롯 자유 교체/비우기</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v5.5 · 2026-12-25</div>
 <ul class="patch-list">
 <li><strong>세계관 &amp; 꿀잼 단어 48개 + 문장 25개 대폭 추가</strong>: <code>독수리타법</code> · <code>보스님이웁니다</code> · <code>암흑 드래곤이 오타를 기다리며 웃고 있어요</code> 등 총 125문장!</li>
 </ul>
@@ -608,6 +615,30 @@
 <div class="buff-title">강화 카드를 고르세요</div>
 <div id="buffChoices" class="buff-choices"></div>
 </div>
+</div>
+<div id="showcaseOverlay" class="sc-overlay" aria-hidden="true">
+  <div class="sc-panel">
+    <div class="sc-header">
+      <div class="sc-title">🏠 내 피규어 진열장</div>
+      <div class="sc-hbtns">
+        <button type="button" id="scModeBtn" class="sc-mode-btn">✏️ 배치</button>
+        <button type="button" id="scCloseBtn" class="sc-close-btn">닫기</button>
+      </div>
+    </div>
+    <div class="sc-sub" id="scSubHint">피규어를 톡 눌러 보세요! 점프하고 말을 걸어요</div>
+    <div class="sc-case" id="scCase">
+      <div class="sc-shelf" id="scShelf0"></div>
+      <div class="sc-shelf" id="scShelf1"></div>
+      <div class="sc-shelf" id="scShelf2"></div>
+    </div>
+    <div id="scPicker" class="sc-picker" aria-hidden="true">
+      <div class="sc-picker-head">
+        <span id="scPickerTitle">슬롯에 올릴 피규어 선택</span>
+        <button type="button" id="scClearSlotBtn" class="sc-clear-btn">비우기</button>
+      </div>
+      <div id="scPickerGrid" class="sc-picker-grid"></div>
+    </div>
+  </div>
 </div>
 </body>
 </html>

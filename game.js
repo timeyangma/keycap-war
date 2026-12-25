@@ -3116,6 +3116,166 @@ function flashBossHitPose() {
   } catch (_) {}
 }
 
+
+/* === v5.6: Figure Showcase Display Case === */
+(function initFigureShowcase() {
+  const SC_KEY = 'hotkey_kr_showcase_slots';
+  const openBtn = document.getElementById('openShowcaseBtn');
+  const ov = document.getElementById('showcaseOverlay');
+  const closeBtn = document.getElementById('scCloseBtn');
+  const modeBtn = document.getElementById('scModeBtn');
+  const subHint = document.getElementById('scSubHint');
+  const picker = document.getElementById('scPicker');
+  const pickerGrid = document.getElementById('scPickerGrid');
+  const clearBtn = document.getElementById('scClearSlotBtn');
+  if (!openBtn || !ov) return;
+
+  const QUOTES = [
+    '오늘도 타자 한 판!', '내가 이 진열장 대장이야!', '오타 조심하자!',
+    '다음 보스도 내가 잡을게!', '반짝반짝 기분 좋아!', '손가락 워밍업 완료!'
+  ];
+  let editing = false;
+  let activeSlot = -1;
+
+  function loadSlots() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SC_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length === 9) return raw;
+    } catch (_) {}
+    // Sensible non-empty default showcase (3 starter pets)
+    return [
+      { img: 'pet-fire-1.webp', name: '불꽃 아기여우' },
+      { img: 'pet-water-1.webp', name: '물방울 요정' },
+      { img: 'pet-forest-1.webp', name: '새싹 요정' },
+      null, null, null, null, null, null
+    ];
+  }
+  function saveSlots(arr) {
+    try { localStorage.setItem(SC_KEY, JSON.stringify(arr)); } catch (_) {}
+  }
+  function getUnlockedFigures() {
+    const out = [];
+    const themes = ['fire','water','earth','wind','heart','lightning','thock','pixel','mecha','forest'];
+    themes.forEach(function(el) {
+      const xp = getPetXp(el);
+      const maxSt = getPetStage(xp);
+      for (let st = 1; st <= maxSt; st++) {
+        out.push({
+          img: 'pet-' + el + '-' + st + '.webp',
+          name: (PET_NAMES[el] && PET_NAMES[el][st - 1]) || (el + ' Lv.' + st)
+        });
+      }
+    });
+    try {
+      const bk = getBossKillsMap();
+      BOSS_ROSTER.forEach(function(b) {
+        if ((bk[b.img] || 0) > 0) out.push({ img: b.img, name: b.name });
+      });
+    } catch (_) {}
+    return out;
+  }
+  function renderPicker() {
+    if (!pickerGrid) return;
+    pickerGrid.innerHTML = '';
+    const figs = getUnlockedFigures();
+    figs.forEach(function(f) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'sc-pick-item';
+      item.innerHTML = '<img src="' + f.img + '" alt=""><span>' + f.name + '</span>';
+      item.addEventListener('click', function() {
+        if (activeSlot < 0) return;
+        const arr = loadSlots();
+        arr[activeSlot] = f;
+        saveSlots(arr);
+        renderShelves();
+        try { playClick(true, 3); } catch (_) {}
+      });
+      pickerGrid.appendChild(item);
+    });
+  }
+  function renderShelves() {
+    const arr = loadSlots();
+    for (let s = 0; s < 3; s++) {
+      const sh = document.getElementById('scShelf' + s);
+      if (!sh) continue;
+      sh.innerHTML = '';
+      for (let c = 0; c < 3; c++) {
+        const idx = s * 3 + c;
+        const f = arr[idx];
+        const slot = document.createElement('div');
+        slot.className = 'sc-slot' + (f ? '' : ' empty') + (editing && activeSlot === idx ? ' editing-active' : '');
+        if (f) {
+          slot.innerHTML = '<img src="' + f.img + '" alt=""><div class="sc-slot-name">' + f.name + '</div>';
+        }
+        slot.addEventListener('click', function() {
+          if (editing) {
+            activeSlot = idx;
+            renderShelves();
+            renderPicker();
+            if (picker) picker.classList.add('show');
+            return;
+          }
+          if (!f) {
+            editing = true;
+            activeSlot = idx;
+            if (modeBtn) { modeBtn.classList.add('editing'); modeBtn.textContent = '✅ 완료'; }
+            if (subHint) subHint.textContent = '빈 칸을 골라 아래에서 피규어를 올려 보세요!';
+            renderShelves();
+            renderPicker();
+            if (picker) picker.classList.add('show');
+            return;
+          }
+          slot.classList.remove('hop');
+          void slot.offsetWidth;
+          slot.classList.add('hop');
+          const oldB = slot.querySelector('.sc-bubble');
+          if (oldB) oldB.remove();
+          const b = document.createElement('div');
+          b.className = 'sc-bubble';
+          b.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+          slot.appendChild(b);
+          setTimeout(function(){ try { b.remove(); } catch(_){} }, 1650);
+          try { playClick(true, 4); } catch (_) {}
+        });
+        sh.appendChild(slot);
+      }
+    }
+  }
+  openBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    editing = false;
+    activeSlot = -1;
+    if (modeBtn) { modeBtn.classList.remove('editing'); modeBtn.textContent = '✏️ 배치'; }
+    if (subHint) subHint.textContent = '피규어를 톡 눌러 보세요! 점프하고 말을 걸어요';
+    if (picker) picker.classList.remove('show');
+    renderShelves();
+    ov.classList.add('show');
+    ov.setAttribute('aria-hidden', 'false');
+  });
+  if (closeBtn) closeBtn.addEventListener('click', function() {
+    ov.classList.remove('show');
+    ov.setAttribute('aria-hidden', 'true');
+  });
+  if (modeBtn) modeBtn.addEventListener('click', function() {
+    editing = !editing;
+    activeSlot = editing ? 0 : -1;
+    modeBtn.classList.toggle('editing', editing);
+    modeBtn.textContent = editing ? '✅ 완료' : '✏️ 배치';
+    if (subHint) subHint.textContent = editing ? '바꿀 칸을 탭하고 아래에서 피규어를 고르세요!' : '피규어를 톡 눌러 보세요! 점프하고 말을 걸어요';
+    if (picker) picker.classList.toggle('show', editing);
+    if (editing) renderPicker();
+    renderShelves();
+  });
+  if (clearBtn) clearBtn.addEventListener('click', function() {
+    if (activeSlot < 0) return;
+    const arr = loadSlots();
+    arr[activeSlot] = null;
+    saveSlots(arr);
+    renderShelves();
+  });
+})();
+
 /* === v5.0: Roguelike Boss 3-Choice Buffs + Real ATK Damage & CRIT === */
 window.V5 = window.V5 || { atkBonus: 0, critBonus: 0, scoreBonus: 0, buffPaused: false, bossHp: 0, bossMaxHp: 0 };
 const V5_BUFF_POOL = [
