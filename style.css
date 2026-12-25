@@ -344,3 +344,26 @@ color:#ffe14d;text-shadow:0 2px 0 #000,0 0 10px rgba(255,60,60,0.9);
 animation:dmgFloatPop 620ms ease-out forwards;
 }
 .battle-dmg-pop.enemy-hit{color:#ff5e7e}
+
+
+/* === v1.8: Bigger, easy-to-read typing font & syllable blocks (words + sentences + next preview) === */
+.word-rack{gap:6px !important;padding:0 6px !important}
+.syllable-block{
+font-size:clamp(32px,8.8vw,44px) !important;
+min-width:clamp(50px,13.5vw,66px) !important;
+height:clamp(58px,15vw,72px) !important;
+padding:0 8px !important;
+line-height:1 !important;
+}
+.word-rack.is-sentence{gap:4px !important;row-gap:6px !important}
+.word-rack.is-sentence .syllable-block{
+font-size:clamp(20px,5.4vw,26px) !important;
+min-width:clamp(30px,7.8vw,38px) !important;
+height:clamp(38px,9.6vw,46px) !important;
+padding:0 4px !important;
+border-radius:10px !important;
+}
+.next-preview,.next-word-pill{
+font-size:15px !important;
+padding:5px 12px !important;
+}
