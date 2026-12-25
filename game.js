@@ -1,0 +1,2210 @@
+(() => {
+'use strict';
+const THEMES = {
+earth: {
+label: '땅 테마 · 암석 파쇄',
+colors: ['#c87424', '#8b5e34', '#6fa33c', '#3d3325', '#d9cdb8'],
+beamOuter: '#c87424', beamCore: '#f2e4c4', ring: '#c87424', ring2: '#6fa33c',
+puffColor: '#d4c3a3',
+pops: ['쿵!', '파쇄!', '지진!', '바위!'],
+particleKind: 'rock'
+},
+fire: {
+label: '불 테마 · 화염 작렬',
+colors: ['#ff3b1f', '#ff8c1a', '#ffd166', '#2b2622', '#fff7e8'],
+beamOuter: '#ff3b1f', beamCore: '#fff6dc', ring: '#ff3b1f', ring2: '#ffd166',
+puffColor: '#fff5e6',
+pops: ['쾅!', '화염!', '폭발!', '작렬!'],
+particleKind: 'fire'
+},
+wind: {
+label: '바람 테마 · 질풍 연타',
+colors: ['#0fa3b1', '#6ee7d8', '#b8f2ec', '#1e4b54', '#ffffff'],
+beamOuter: '#0fa3b1', beamCore: '#e8fffe', ring: '#0fa3b1', ring2: '#6ee7d8',
+puffColor: '#f0fbfc',
+pops: ['휙!', '질풍!', '돌풍!', '슈욱!'],
+particleKind: 'wind'
+},
+water: {
+label: '물 테마 · 파동 스플래시',
+colors: ['#0084ff', '#35d6ff', '#a8ebff', '#164b75', '#f2fbff'],
+beamOuter: '#0084ff', beamCore: '#e6f8ff', ring: '#0084ff', ring2: '#35d6ff',
+puffColor: '#e0f4ff',
+pops: ['퐁당!', '철썩!', '파도!', '스플래시!'],
+particleKind: 'water'
+},
+heart: {
+label: '마음 테마 · 하트 하모니',
+colors: ['#ff3e86', '#ff8fb8', '#ffd1e3', '#ffbd59', '#ffffff'],
+beamOuter: '#ff3e86', beamCore: '#fff0f6', ring: '#ff3e86', ring2: '#ff8fb8',
+puffColor: '#ffe6ef',
+pops: ['두근!', '사랑!', '하트!', '심쿵!'],
+particleKind: 'heart'
+},
+lightning: {
+label: '번개 테마 · 초고속 뇌격',
+colors: ['#ffd400', '#5ce1ff', '#ffffff', '#ff9f1c', '#9eeaff'],
+beamOuter: '#ffd400', beamCore: '#ffffff', ring: '#ffd400', ring2: '#5ce1ff',
+puffColor: '#dceeff',
+pops: ['찌릿!', '우르릉!', '뇌격!', '번쩍!'],
+particleKind: 'lightning'
+},
+pixel: {
+label: '픽셀 테마 · 블러드문 참격',
+colors: ['#38bdf8', '#e11d48', '#f8fafc', '#0f172a', '#fb923c'],
+beamOuter: '#38bdf8', beamCore: '#ffffff', ring: '#e11d48', ring2: '#38bdf8',
+puffColor: '#e0f2fe',
+pops: ['참격!', '크리티컬!', '연참!', '섬광!'],
+particleKind: 'wind'
+},
+thock: {
+label: '도각 테마 · 초콜릿 타일',
+colors: ['#1e7a62', '#52c4a4', '#f4f1e6', '#2d3e38', '#8c826e'],
+beamOuter: '#1e7a62', beamCore: '#f4f1e6', ring: '#1e7a62', ring2: '#52c4a4',
+puffColor: '#e5efe9',
+pops: ['도각!', '타건!', '회목!', '명품!'],
+particleKind: 'rock'
+}
+};
+const CHO  = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const SPLIT_JUNG = {
+'ㅘ':['ㅗ','ㅏ'], 'ㅙ':['ㅗ','ㅐ'], 'ㅚ':['ㅗ','ㅣ'],
+'ㅝ':['ㅜ','ㅓ'], 'ㅞ':['ㅜ','ㅔ'], 'ㅟ':['ㅜ','ㅣ'],
+'ㅢ':['ㅡ','ㅣ']
+};
+const SPLIT_JONG = {
+'ㄳ':['ㄱ','ㅅ'], 'ㄵ':['ㄴ','ㅈ'], 'ㄶ':['ㄴ','ㅎ'],
+'ㄺ':['ㄹ','ㄱ'], 'ㄻ':['ㄹ','ㅁ'], 'ㄼ':['ㄹ','ㅂ'],
+'ㄽ':['ㄹ','ㅅ'], 'ㄾ':['ㄹ','ㅌ'], 'ㄿ':['ㄹ','ㅍ'],
+'ㅀ':['ㄹ','ㅎ'], 'ㅄ':['ㅂ','ㅅ']
+};
+function decomposeSyllable(ch) {
+const code = ch.charCodeAt(0) - 0xAC00;
+if (code < 0 || code > 11171) return [ch];
+const choIdx  = Math.floor(code / 588);
+const jungIdx = Math.floor((code % 588) / 28);
+const jongIdx = code % 28;
+const out = [CHO[choIdx]];
+const jv = JUNG[jungIdx];
+if (SPLIT_JUNG[jv]) out.push(...SPLIT_JUNG[jv]);
+else out.push(jv);
+if (jongIdx > 0) {
+const jf = JONG[jongIdx];
+if (SPLIT_JONG[jf]) out.push(...SPLIT_JONG[jf]);
+else out.push(jf);
+}
+return out;
+}
+function decomposeWord(word) {
+const syllables = [];
+const flat = [];
+for (let i = 0; i < word.length; i++) {
+const ch = word[i];
+if (ch === ' ') {
+syllables.push({ ch: ' ', isSpace: true, start: flat.length, end: flat.length });
+continue;
+}
+const seq = decomposeSyllable(ch);
+const start = flat.length;
+seq.forEach(k => flat.push({ jamo: k, sylIdx: i }));
+syllables.push({ ch, isSpace: false, start, end: flat.length });
+}
+return { word, isSentence: word.includes(' '), syllables, flat };
+}
+const CODE_TO_JAMO = {
+KeyQ:'ㅂ', KeyW:'ㅈ', KeyE:'ㄷ', KeyR:'ㄱ', KeyT:'ㅅ',
+KeyY:'ㅛ', KeyU:'ㅕ', KeyI:'ㅑ', KeyO:'ㅐ', KeyP:'ㅔ',
+KeyA:'ㅁ', KeyS:'ㄴ', KeyD:'ㅇ', KeyF:'ㄹ', KeyG:'ㅎ',
+KeyH:'ㅗ', KeyJ:'ㅓ', KeyK:'ㅏ', KeyL:'ㅣ',
+KeyZ:'ㅋ', KeyX:'ㅌ', KeyC:'ㅊ', KeyV:'ㅍ', KeyB:'ㅠ',
+KeyN:'ㅜ', KeyM:'ㅡ'
+};
+const CODE_TO_SHIFT_JAMO = {
+KeyQ:'ㅃ', KeyW:'ㅉ', KeyE:'ㄸ', KeyR:'ㄲ', KeyT:'ㅆ',
+KeyO:'ㅒ', KeyP:'ㅖ'
+};
+const DOUBLE_BASE = {
+'ㅃ':'ㅂ', 'ㅉ':'ㅈ', 'ㄸ':'ㄷ', 'ㄲ':'ㄱ', 'ㅆ':'ㅅ',
+'ㅒ':'ㅐ', 'ㅖ':'ㅔ'
+};
+const WORDS_EASY = [
+'사과','바나나','딸기','포도','수박','토끼','고양이','강아지','하늘','바다',
+'구름','바람','햇빛','노을','코코아','우유','라면','김밥','초밥','피자',
+'치킨','케이크','빵집','모자','양말','신발','가방','안경','우산','시계',
+'노트','연필','지우개','책상','의자','창문','침대','이불','베개','수건',
+'비누','거울','호랑이','사자','기린','여우','늑대','곰돌이','펭귄','오리',
+'참새','나무','꽃잎','단풍','겨울','여름','가을','봄날','친구','가족',
+'여행','공항','지도','카메라','사진','음악','노래','영화','게임','선물',
+'미소','웃음','기분','마음','소리','불빛','달빛','별빛','눈꽃','파도'
+];
+const WORDS_MED = [
+'떡볶이','김치찌개','된장찌개','비빔밥','삼겹살','아이스크림','붕어빵','호떡','타코야끼','마라탕',
+'스마트폰','노트북','키보드','마우스','이어폰','충전기','모니터','에어컨','냉장고','세탁기',
+'지하철','버스정류장','자전거','택시','비행기','기차역','놀이공원','동물원','수족관','영화관',
+'미술관','박물관','도서관','편의점','백화점','카페라떼','아메리카노','레몬에이드','딸기우유','오렌지',
+'해바라기','무지개','소나기','함박눈','첫눈','크리스마스','산타','루돌프','불꽃놀이','캠핑장',
+'은하수','별자리','솜사탕','달팽이','민들레','개나리','다람쥐','무당벌레'
+];
+const WORDS_HARD = [
+'기억력','초스피드','타자연습','콤보성공','하트비트','밤하늘','별똥별','새벽감성','주말여행','맛집탐방',
+'우주탐험','무지개다리','반짝이는별','깜짝선물','분위기','리듬감','도전정신','집중력',
+'빠른손놀림','완벽한타이밍','오늘도화이팅','기분전환','행복한하루','바닷바람','시원한파도','따뜻한우유'
+];
+const SENTENCES = [
+'오늘도 반짝이는 하루',
+'천천히 가도 괜찮아',
+'바람이 참 시원하다',
+'웃으면 복이 와요',
+'따뜻한 코코아 한 잔',
+'할 수 있어 화이팅',
+'지금이 제일 좋은 때',
+'행복은 가까이 있어',
+'맛있는 간식 먹자',
+'기분 좋은 하루 보내',
+'시작이 반이다',
+'꿈은 반드시 이루어진다',
+'작은 것부터 하나씩',
+'밤하늘의 별이 빛나',
+'친구와 함께 웃자',
+'조금만 더 힘내자',
+'따뜻한 우유 한 잔 어때',
+'오늘 하늘 정말 맑다',
+'끝까지 가면 이긴다',
+'좋은 일이 생길 거야',
+'마음이 편안한 저녁',
+'음악 들으며 산책하자',
+'네가 제일 멋져',
+'잠시 쉬어가도 좋아',
+'가볍게 웃고 넘기자',
+'반짝이는 내일이 와',
+'생각보다 잘하고 있어',
+'오늘도 즐겁게 시작해',
+'무지개 다리를 건너자',
+'별똥별에 소원을 빌어',
+'아기 고양이의 낮잠',
+'노란 해바라기가 활짝',
+'도토리를 모으는 다람쥐',
+'구름 위로 날아오르자',
+'신나는 모험이 시작돼',
+'고마워 덕분에 웃었어',
+'사과처럼 빨간 볼',
+'바닷가에 조개껍질 줍기',
+'작은 씨앗이 크게 자라',
+'우리 함께 놀러 가자',
+'실수해도 다시 해보면 돼',
+'오늘도 멋진 하루 만들자',
+'책 속에 신기한 세상이 있어',
+'반딧불이가 반짝반짝 빛나',
+'달콤한 딸기 케이크 먹자',
+'따뜻한 햇살이 기분 좋다',
+'착한 말은 마음이 예뻐져',
+'힘내 너는 정말 대단해',
+'눈사람에 모자를 씌워 줘',
+'강아지가 꼬리를 흔들어요',
+'우주선을 타고 별나라로',
+'솔직하고 씩씩하게 자라자',
+'오늘은 내가 타자 왕이다',
+'모두 함께 박수 짝짝짝',
+'내일은 더 재미있을 거야',
+'천 리 길도 한 걸음부터',
+'티끌 모아 태산이 된다',
+'백지장도 맞들면 낫다',
+'낮말은 새가 듣고 밤말은 쥐가 듣는다',
+'고생 끝에 낙이 온다',
+'세 살 버릇 여든까지 간다',
+'가는 말이 고와야 오는 말이 곱다',
+'콩 심은 데 콩 나고 팥 심은 데 팥 난다',
+'물은 백 도에서 보글보글 끓어요',
+'지구는 태양 주위를 일 년에 한 바퀴 돌아요',
+'식물은 햇빛을 받아 광합성을 해요',
+'고래는 물속에 사는 포유류 동물이에요',
+'거북이는 등껍질로 몸을 안전하게 지켜요',
+'달은 지구의 하나뿐인 자연 위성이에요',
+'벌은 꽃가루를 옮겨 열매를 맺게 해요',
+'무지개는 빨주노초파남보 일곱 빛깔이에요',
+'한글은 세종대왕이 만든 훌륭한 글자예요',
+'이순신 장군은 거북선으로 나라를 지켰어요',
+'신사임당은 그림과 글이 뛰어난 인물이에요',
+'고맙습니다와 미안합니다를 자주 말해요',
+'친구의 이야기를 끝까지 잘 들어 줘요',
+'쓰레기는 꼭 분리배출 통에 버려요',
+'횡단보도에서는 좌우를 살피고 건너요',
+'식사 전에는 비누로 손을 깨끗이 씻어요',
+'되와 돼를 헷갈리지 않고 바르게 써요'
+];
+const store = {
+get(k, d = '') { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+set(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
+};
+let theme = store.get('hotkey_kr_theme', 'fire');
+if (!THEMES[theme]) theme = 'fire';
+let contentType = store.get('hotkey_kr_content', 'word');
+if (contentType !== 'word' && contentType !== 'sentence') contentType = 'word';
+let mode = 'rush';
+let playing = false;
+let score = 0;
+let combo = 0;
+let maxCombo = 0;
+let wordsCleared = 0;
+let level = 1;
+let totalHits = 0;
+let totalMiss = 0;
+let gameStartMs = 0;
+let feverTimer = null;
+let feverStep = 0;
+const RANK_TITLES = {
+earth:     { 'S+': '대지의 지배자', S: '지진 파쇄자', A: '바위 수호자', B: '돌멩이 장인', C: '모래 수련생' },
+fire:      { 'S+': '화염의 제왕',   S: '태양의 폭군', A: '불꽃 검사',   B: '화덕 기사',   C: '불씨 견습생' },
+wind:      { 'S+': '태풍의 신',     S: '질풍의 칼날', A: '돌풍 주자',   B: '산들바람꾼',  C: '미풍 여행자' },
+water:     { 'S+': '심해의 지배자', S: '해일의 군주', A: '파도 서퍼',   B: '물결 술사',   C: '물방울 입문' },
+heart:     { 'S+': '마음의 치유사', S: '사랑의 연금술사', A: '온기 전달자', B: '하트 요정', C: '두근거림 입문' },
+thock:     { 'S+': '전설의 도각신', S: '청옥 장인', A: '키캡 명인', B: '조약돌 타자', C: '입문 거북' },
+pixel:     { 'S+': '블러드문 검성', S: '네온 콤보왕', A: '성채의 기사', B: '도트 검사', C: '견습 무사' },
+lightning: { 'S+': '천둥의 신',     S: '벼락의 화신', A: '플라즈마 러너', B: '스파크 헌터', C: '정전기 입문' }
+};
+function calcCpm() {
+if (!playing || !gameStartMs) return 0;
+const sec = Math.max(1.2, (performance.now() - gameStartMs) / 1000);
+return Math.round((totalHits / sec) * 60);
+}
+function calcRank(cpm, acc, bestC) {
+const scoreIdx = cpm * (acc / 100) + bestC * 12;
+if (scoreIdx >= 420) return 'S+';
+if (scoreIdx >= 310) return 'S';
+if (scoreIdx >= 220) return 'A';
+if (scoreIdx >= 130) return 'B';
+return 'C';
+}
+function stopFeverMusic() {
+if (feverTimer) { clearInterval(feverTimer); feverTimer = null; }
+}
+function playFeverBeatStep() {
+if (!soundOn || !playing || combo < 5) { stopFeverMusic(); return; }
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+const s = feverStep++ % 8;
+if (theme === 'earth') {
+if (s % 2 === 0) playTone(ctx, now, 0.14, 98, 42, 'sine', 0.16);
+if (s === 4 || s === 7) playNoise(ctx, now, 0.06, 400, 180, 'lowpass', 0.9, 0.08);
+} else if (theme === 'fire') {
+if (s === 0 || s === 4 || s === 6) playTone(ctx, now, 0.11, 130, 44, 'sine', 0.16);
+if (s === 2 || s === 6) playNoise(ctx, now, 0.07, 1400, 600, 'bandpass', 0.9, 0.09);
+const bass = [110, 110, 130.8, 110, 146.8, 146.8, 130.8, 98][s];
+playTone(ctx, now, 0.12, bass, bass, 'sawtooth', 0.045);
+} else if (theme === 'wind') {
+const notes = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+playTone(ctx, now, 0.16, notes[s], notes[s] * 1.005, 'triangle', 0.06);
+if (s % 2 === 1) playNoise(ctx, now, 0.03, 5200, 2600, 'highpass', 0.8, 0.04);
+} else if (theme === 'water') {
+const notes = [392, 493.88, 587.33, 493.88, 659.25, 587.33, 493.88, 440];
+playTone(ctx, now, 0.22, notes[s], notes[s] * 0.985, 'sine', 0.07);
+if (s % 4 === 0) playTone(ctx, now, 0.18, 196, 160, 'sine', 0.09);
+} else if (theme === 'heart') {
+const notes = [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33];
+playTone(ctx, now, 0.15, notes[s], notes[s] * 1.01, 'sine', 0.065);
+if (s === 0 || s === 4) playTone(ctx, now, 0.1, 261.63, 261.63, 'triangle', 0.06);
+} else {
+const arp = [220, 329.6, 440, 659.2, 587.3, 440, 329.6, 261.6];
+playTone(ctx, now, 0.09, arp[s], arp[s], 'sawtooth', 0.05);
+if (s % 2 === 0) playTone(ctx, now, 0.08, 120, 38, 'sine', 0.14);
+if (s % 2 === 1) playNoise(ctx, now, 0.03, 6000, 3000, 'highpass', 0.9, 0.05);
+}
+}
+function syncFeverMusic() {
+const active = playing && combo >= 5 && soundOn;
+if (active && !feverTimer) {
+feverStep = 0;
+const ms = theme === 'lightning' ? 145 : theme === 'fire' ? 165 : theme === 'earth' ? 210 : 185;
+playFeverBeatStep();
+feverTimer = setInterval(playFeverBeatStep, ms);
+} else if (!active && feverTimer) {
+stopFeverMusic();
+}
+}
+let lives = 3;
+let timeLeft = 60;
+let wordTimeLeft = 10;
+let wordTimeMax = 10;
+let lastTick = 0;
+let current = null;
+let nextWord = '';
+let typedIdx = 0;
+let shiftActive = false;
+let hintOn = store.get('hotkey_kr_hint', '0') === '1';
+const FINGER_LEVELS = [0, 0.25, 0.45, 0.7];
+let fingerOpacity = parseFloat(store.get('hotkey_kr_finger', '0'));
+if (!FINGER_LEVELS.includes(fingerOpacity)) fingerOpacity = 0.45;
+const LEFT_JAMOS = new Set(['ㅂ','ㅃ','ㅈ','ㅉ','ㄷ','ㄸ','ㄱ','ㄲ','ㅅ','ㅆ','ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅋ','ㅌ','ㅊ','ㅍ']);
+let soundOn = store.get('hotkey_kr_sound', '1') === '1';
+let lastUsedWord = '';
+let audioCtx = null;
+let noiseBuf = null;
+function haptic(ms) {
+try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+}
+function ensureAudio() {
+if (!soundOn) return null;
+try {
+if (!audioCtx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return null;
+audioCtx = new AC();
+}
+if (audioCtx.state === 'suspended') audioCtx.resume();
+if (!noiseBuf) {
+const len = Math.floor(audioCtx.sampleRate * 1.2);
+noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+const data = noiseBuf.getChannelData(0);
+for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+}
+return audioCtx;
+} catch (_) {
+return null;
+}
+}
+function playTone(ctx, time, dur, fStart, fEnd, type, vol) {
+try {
+if (!ctx || dur <= 0 || vol <= 0) return;
+const fs = Math.max(25, Number(fStart) || 220);
+const fe = Math.max(25, Number(fEnd) || fs);
+const osc = ctx.createOscillator();
+const g = ctx.createGain();
+osc.type = type || 'sine';
+osc.frequency.setValueAtTime(fs, time);
+if (fe !== fs) osc.frequency.exponentialRampToValueAtTime(fe, time + dur);
+g.gain.setValueAtTime(0.0001, time);
+g.gain.linearRampToValueAtTime(vol, time + Math.min(0.008, dur * 0.25));
+g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+osc.connect(g);
+g.connect(ctx.destination);
+osc.start(time);
+osc.stop(time + dur + 0.02);
+} catch (_) {}
+}
+function playNoise(ctx, time, dur, fStart, fEnd, filterType, q, vol) {
+try {
+if (!ctx || !noiseBuf || dur <= 0 || vol <= 0) return;
+const fs = Math.max(40, Number(fStart) || 1000);
+const fe = Math.max(40, Number(fEnd) || fs);
+const src = ctx.createBufferSource();
+src.buffer = noiseBuf;
+const maxOff = Math.max(0, noiseBuf.duration - dur - 0.05);
+const offset = Math.random() * maxOff;
+const flt = ctx.createBiquadFilter();
+flt.type = filterType || 'bandpass';
+flt.Q.value = Math.max(0.2, Number(q) || 1.2);
+flt.frequency.setValueAtTime(fs, time);
+if (fe !== fs) flt.frequency.exponentialRampToValueAtTime(fe, time + dur);
+const g = ctx.createGain();
+g.gain.setValueAtTime(0.0001, time);
+g.gain.linearRampToValueAtTime(vol, time + Math.min(0.006, dur * 0.22));
+g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+src.connect(flt);
+flt.connect(g);
+g.connect(ctx.destination);
+src.start(time, offset, dur + 0.02);
+src.stop(time + dur + 0.03);
+} catch (_) {}
+}
+function playGreatswordFoley(ctx, now, isHeavy) {
+try {
+const fireSlash = (t0, pitchMul, gainMul, dur) => {
+const j = (Math.random() - 0.5) * 0.14;
+const pm = pitchMul + j;
+playNoise(ctx, t0, dur, Math.round(3650 * pm), Math.round(720 * pm), 'bandpass', 1.7, 0.58 * gainMul);
+playNoise(ctx, t0 + 0.008, dur * 0.52, Math.round(5800 * pm), Math.round(2400 * pm), 'highpass', 1.2, 0.34 * gainMul);
+playTone(ctx, t0, 0.055, Math.round(190 * pm), Math.round(64 * pm), 'triangle', 0.24 * gainMul);
+};
+fireSlash(now, 1.0, isHeavy ? 1.05 : 0.88, isHeavy ? 0.095 : 0.075);
+if (isHeavy) {
+fireSlash(now + 0.042, 1.22, 0.96, 0.092);
+}
+} catch (e) {}
+}
+function playMiss() {
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+playNoise(ctx, now, 0.07, 420, 220, 'bandpass', 1.2, 0.14);
+playTone(ctx, now, 0.13, 165, 86, 'sawtooth', 0.15);
+}
+function playClick(ok = true, pitchBoost = 0) {
+if (!ok) { playMiss(); return; }
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+const p = pitchBoost;
+if (theme === 'earth') {
+playTone(ctx, now, 0.11, 150 + p * 4, 46, 'sine', 0.42);
+playNoise(ctx, now, 0.045, 780 + p * 20, 320, 'bandpass', 1.1, 0.28);
+} else if (theme === 'wind') {
+playNoise(ctx, now, 0.09, 540 + p * 30, 3200, 'bandpass', 2.5, 0.30);
+playNoise(ctx, now + 0.055, 0.12, 2400, 4400, 'bandpass', 2.8, 0.26);
+playNoise(ctx, now + 0.11, 0.11, 3600, 950, 'bandpass', 2.4, 0.20);
+playTone(ctx, now, 0.10, 580 + p * 20, 1180, 'sine', 0.06);
+playTone(ctx, now + 0.06, 0.12, 920 + p * 25, 1680, 'sine', 0.06);
+} else if (theme === 'water') {
+playTone(ctx, now, 0.09, 280 + p * 18, 680 + p * 28, 'sine', 0.28);
+playNoise(ctx, now, 0.035, 2200, 1200, 'highpass', 1.0, 0.12);
+} else if (theme === 'heart') {
+const notes = [523.25, 587.33, 659.25, 783.99, 880];
+const f = notes[p % notes.length];
+playTone(ctx, now, 0.13, f, f * 1.02, 'sine', 0.22);
+playTone(ctx, now, 0.08, f * 2, f * 2, 'triangle', 0.08);
+} else if (theme === 'pixel') {
+playGreatswordFoley(ctx, now, false);
+} else if (theme === 'thock') {
+const j = (Math.random() - 0.5) * 64;
+playNoise(ctx, now, 0.010, 2650 + j * 8, 1180, 'bandpass', 4.2, 0.56);
+playTone(ctx, now, 0.028, 465 + j + p * 9, 158 + j * 0.3, 'triangle', 0.42);
+playNoise(ctx, now + 0.003, 0.018, 940 + j * 5, 390, 'bandpass', 3.4, 0.30);
+playNoise(ctx, now + 0.020, 0.011, 2180 + j * 8, 1260, 'bandpass', 3.2, 0.16);
+} else if (theme === 'lightning') {
+playTone(ctx, now, 0.065, 1650 + p * 40, 260, 'sawtooth', 0.18);
+playNoise(ctx, now, 0.045, 4200, 1600, 'highpass', 1.8, 0.28);
+} else {
+playNoise(ctx, now, 0.16, 220 + p * 10, 1750 + p * 40, 'bandpass', 0.85, 0.38);
+playNoise(ctx, now + 0.045, 0.14, 1550, 360, 'bandpass', 1.0, 0.28);
+playNoise(ctx, now + 0.09, 0.09, 2600, 900, 'highpass', 1.3, 0.14);
+}
+}
+function playSyllableHit(comboCount) {
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+const c = Math.min(14, comboCount);
+if (theme === 'earth') {
+playTone(ctx, now, 0.19, 130, 32, 'sine', 0.5);
+playNoise(ctx, now, 0.14, 520, 140, 'lowpass', 1.0, 0.38);
+} else if (theme === 'wind') {
+playNoise(ctx, now, 0.13, 460, 2900, 'bandpass', 2.2, 0.34);
+playNoise(ctx, now + 0.065, 0.14, 2400, 950, 'bandpass', 2.3, 0.30);
+playNoise(ctx, now + 0.12, 0.16, 850, 4600, 'bandpass', 2.5, 0.34);
+playNoise(ctx, now + 0.20, 0.20, 4100, 760, 'bandpass', 2.2, 0.24);
+playTone(ctx, now, 0.12, 460 + c * 16, 980 + c * 20, 'sine', 0.09);
+playTone(ctx, now + 0.09, 0.15, 780 + c * 20, 1520 + c * 26, 'sine', 0.09);
+playTone(ctx, now + 0.19, 0.19, 1380 + c * 24, 620 + c * 12, 'sine', 0.07);
+} else if (theme === 'water') {
+playTone(ctx, now, 0.12, 320, 860, 'sine', 0.28);
+playTone(ctx, now + 0.04, 0.12, 460, 1020, 'sine', 0.22);
+playNoise(ctx, now, 0.13, 1900, 800, 'bandpass', 1.0, 0.22);
+} else if (theme === 'heart') {
+const f = 523.25 + c * 18;
+playTone(ctx, now, 0.18, f, f, 'sine', 0.22);
+playTone(ctx, now + 0.045, 0.2, f * 1.25, f * 1.25, 'triangle', 0.16);
+} else if (theme === 'pixel') {
+playGreatswordFoley(ctx, now, true);
+} else if (theme === 'thock') {
+const j = (Math.random() - 0.5) * 48;
+playNoise(ctx, now, 0.011, 2750 + j * 8, 1200, 'bandpass', 4.4, 0.58);
+playTone(ctx, now, 0.028, 450 + j, 150, 'triangle', 0.44);
+playNoise(ctx, now + 0.003, 0.018, 920 + j * 4, 380, 'bandpass', 3.4, 0.32);
+playNoise(ctx, now + 0.044, 0.011, 2950 + j * 8, 1320, 'bandpass', 4.2, 0.52);
+playTone(ctx, now + 0.044, 0.026, 510 + j, 175, 'triangle', 0.36);
+} else if (theme === 'lightning') {
+playTone(ctx, now, 0.11, 2100, 190, 'sawtooth', 0.22);
+playNoise(ctx, now, 0.14, 3800, 600, 'highpass', 0.9, 0.36);
+playTone(ctx, now, 0.16, 150, 44, 'sine', 0.32);
+} else {
+playNoise(ctx, now, 0.26, 180, 1950, 'bandpass', 0.78, 0.44);
+playNoise(ctx, now + 0.07, 0.28, 1750, 280, 'bandpass', 0.85, 0.36);
+playNoise(ctx, now + 0.14, 0.22, 2600, 620, 'highpass', 1.2, 0.18);
+playNoise(ctx, now + 0.03, 0.12, 420, 1100, 'lowpass', 0.7, 0.28);
+}
+}
+function playComboFanfare(c) {
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+const big = c >= 10;
+const chord = big ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
+chord.forEach((f, i) => {
+playTone(ctx, now + i * 0.045, big ? 0.36 : 0.28, f, f * 1.01, theme === 'lightning' ? 'sawtooth' : 'triangle', big ? 0.14 : 0.12);
+});
+playNoise(ctx, now, 0.24, 900, 2600, 'bandpass', 0.9, 0.32);
+playTone(ctx, now, 0.34, 150, 28, 'sine', 0.56);
+}
+function triggerComboMilestone(c, ar) {
+const banner = document.getElementById('comboBanner');
+const numEl = document.getElementById('comboBannerNum');
+const subEl = document.getElementById('comboBannerSub');
+let sub = '기세 상승!';
+if (c >= 20) sub = '전설의 타자왕!!';
+else if (c >= 15) sub = '신의 손!!';
+else if (c >= 10) sub = '초대형 피버!!';
+else if (c >= 5) sub = '피버 폭발!';
+else if (c >= 3) sub = '연타 시작!';
+numEl.textContent = c + ' COMBO!';
+subEl.textContent = sub;
+banner.classList.remove('show');
+void banner.offsetWidth;
+banner.classList.add('show');
+const t = THEMES[theme];
+const cx = ar.width / 2, cy = ar.height * 0.4;
+spawnRing(cx, cy, Math.min(ar.width, 320), t.ring, 14);
+setTimeout(() => spawnRing(cx, cy, Math.min(ar.width, 250), t.ring2, 9), 55);
+setTimeout(() => spawnRing(cx, cy, Math.min(ar.width, 190), '#ffffff', 6), 110);
+const burstCount = c >= 10 ? 34 : 24;
+spawnBurst(cx, cy, burstCount, true);
+spawnBurst(ar.width * 0.12, ar.height * 0.48, Math.floor(burstCount * 0.65), true);
+spawnBurst(ar.width * 0.88, ar.height * 0.48, Math.floor(burstCount * 0.65), true);
+playComboFanfare(c);
+haptic([35, 25, 55, 25, 65]);
+}
+function playSlam() {
+const ctx = ensureAudio();
+if (!ctx) return;
+const now = ctx.currentTime;
+if (theme === 'earth') {
+playTone(ctx, now, 0.38, 120, 26, 'sine', 0.62);
+playNoise(ctx, now, 0.32, 460, 90, 'lowpass', 0.9, 0.48);
+playNoise(ctx, now + 0.04, 0.22, 1200, 320, 'bandpass', 1.2, 0.24);
+} else if (theme === 'wind') {
+playNoise(ctx, now, 0.34, 600, 5000, 'bandpass', 1.4, 0.44);
+playTone(ctx, now, 0.26, 440, 1320, 'sine', 0.16);
+[587.33, 880, 1174.66].forEach((f, i) => playTone(ctx, now + i * 0.035, 0.24, f, f * 1.05, 'triangle', 0.1));
+} else if (theme === 'water') {
+playNoise(ctx, now, 0.32, 2400, 520, 'bandpass', 0.75, 0.38);
+playTone(ctx, now, 0.16, 260, 740, 'sine', 0.3);
+playTone(ctx, now + 0.05, 0.18, 390, 1080, 'sine', 0.26);
+playTone(ctx, now + 0.1, 0.24, 523.25, 1046.5, 'sine', 0.2);
+} else if (theme === 'heart') {
+[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+playTone(ctx, now + i * 0.04, 0.32, f, f, 'sine', 0.2);
+playTone(ctx, now + i * 0.04, 0.24, f * 2, f * 2, 'triangle', 0.06);
+});
+} else if (theme === 'lightning') {
+playNoise(ctx, now, 0.09, 5200, 1200, 'highpass', 0.8, 0.48);
+playTone(ctx, now, 0.12, 2400, 140, 'sawtooth', 0.24);
+playNoise(ctx, now + 0.05, 0.35, 380, 70, 'lowpass', 0.8, 0.52);
+playTone(ctx, now + 0.02, 0.36, 160, 28, 'sine', 0.52);
+} else {
+playNoise(ctx, now, 0.24, 680, 220, 'bandpass', 0.55, 0.44);
+playTone(ctx, now, 0.32, 190, 30, 'sine', 0.56);
+[523.25, 659.25, 783.99].forEach((f, i) => playTone(ctx, now + i * 0.03, 0.26, f, f, 'triangle', 0.12));
+}
+}
+const fxCanvas = document.getElementById('fxCanvas');
+const fxCtx = fxCanvas.getContext('2d');
+let particles = [];
+let beams = [];
+let rings = [];
+let hitstopTimer = 0;
+function resizeFx() {
+const rect = fxCanvas.getBoundingClientRect();
+const w = Math.max(1, rect.width || window.innerWidth || 390);
+const h = Math.max(1, rect.height || window.innerHeight || 844);
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+if (fxCanvas.width !== Math.round(w * dpr) || fxCanvas.height !== Math.round(h * dpr)) {
+fxCanvas.width = Math.round(w * dpr);
+fxCanvas.height = Math.round(h * dpr);
+}
+fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeFx);
+resizeFx();
+let pxTrauma = 0;
+let pxShakeRaf = 0;
+let pxLastTime = 0;
+let pxClock = 0;
+let pxZoom = 1;
+function tickPixelTrauma(now) {
+if (!pxLastTime) pxLastTime = now;
+const dt = Math.min(0.05, Math.max(0.001, (now - pxLastTime) / 1000));
+pxLastTime = now;
+if (theme !== 'pixel' || pxTrauma <= 0.002) {
+pxTrauma = 0;
+pxZoom = 1;
+pxShakeRaf = 0;
+pxLastTime = 0;
+if (appEl) appEl.style.transform = '';
+return;
+}
+pxTrauma = Math.max(0, pxTrauma - 2.35 * dt);
+pxZoom = pxZoom + (1 - pxZoom) * Math.min(1, dt * 14);
+const shake = pxTrauma * pxTrauma;
+pxClock += dt * 42;
+const ox = Math.sin(pxClock * 1.7) * 11 * shake;
+const oy = Math.sin(pxClock * 2.3) * 8 * shake;
+const rot = Math.sin(pxClock * 1.1) * 1.35 * shake;
+if (appEl) {
+appEl.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${pxZoom.toFixed(4)})`;
+}
+pxShakeRaf = requestAnimationFrame(tickPixelTrauma);
+}
+function triggerPixelJuice(tier) {
+if (theme !== 'pixel') return;
+try {
+const add = tier === 'large' ? 0.85 : (tier === 'medium' ? 0.42 : 0.18);
+pxTrauma = Math.min(1, pxTrauma + add);
+if (tier === 'large') pxZoom = 1.028;
+else if (tier === 'medium') pxZoom = Math.max(pxZoom, 1.012);
+if (!pxShakeRaf) {
+pxLastTime = 0;
+pxShakeRaf = requestAnimationFrame(tickPixelTrauma);
+}
+const targets = [];
+const pet = document.getElementById('petAvatar');
+if (pet) targets.push(pet);
+if (tier !== 'small') {
+const boss = document.getElementById('bossDragonWrap');
+if (boss) targets.push(boss);
+}
+for (const el of targets) {
+el.classList.remove('px-squash');
+void el.offsetWidth;
+el.classList.add('px-squash');
+}
+if (tier === 'medium' || tier === 'large') {
+appEl.classList.remove('px-flash');
+void appEl.offsetWidth;
+appEl.classList.add('px-flash');
+}
+} catch (e) {}
+}
+function spawnKeyboardXSlash(isMega, charX, charY) {
+if (theme !== 'pixel') return;
+try {
+const appRect = appEl.getBoundingClientRect();
+const fireAtCoords = (cx, cy, slashLen) => {
+const jitter = (Math.random() - 0.5) * 10;
+const a1 = 36 + jitter;
+const a2 = -36 + jitter;
+const mk = (ang, crimson) => {
+const el = document.createElement('div');
+el.className = 'px-xslash' + (crimson ? ' crimson' : '');
+el.style.width = slashLen + 'px';
+el.style.left = cx + 'px';
+el.style.top = cy + 'px';
+el.style.setProperty('--ang', ang + 'deg');
+appEl.appendChild(el);
+setTimeout(() => el.remove(), 340);
+};
+mk(a1, false);
+mk(a2, isMega);
+if (isMega) {
+const core = document.createElement('div');
+core.className = 'px-xcore';
+core.style.left = cx + 'px';
+core.style.top = cy + 'px';
+appEl.appendChild(core);
+setTimeout(() => core.remove(), 300);
+}
+};
+const deck = document.getElementById('deck') || document.querySelector('.keyboard-deck') || document.querySelector('.keys-wrap');
+let kx = appRect.width * 0.5;
+let ky = appRect.height * 0.72;
+let kLen = Math.min(440, appRect.width * (isMega ? 1.16 : 0.78));
+if (deck) {
+const r = deck.getBoundingClientRect();
+if (r.width > 10 && r.height > 10) {
+kx = (r.left - appRect.left) + r.width * 0.5;
+ky = (r.top - appRect.top) + r.height * 0.5;
+kLen = Math.hypot(r.width, r.height) * (isMega ? 1.16 : 0.76);
+}
+}
+fireAtCoords(kx, ky, kLen);
+if (typeof charX === 'number' && typeof charY === 'number') {
+const relX = charX - appRect.left;
+const relY = charY - appRect.top;
+fireAtCoords(relX, relY, isMega ? 112 : 76);
+}
+} catch (e) {}
+}
+function spawnKatanaSlash(x, y, angDeg, len, isCrimson) {
+const el = document.createElement('div');
+el.className = 'katana-slash' + (isCrimson ? ' crimson' : '');
+el.style.width = len + 'px';
+el.style.left = (x - len / 2) + 'px';
+el.style.top = (y - 3) + 'px';
+document.body.appendChild(el);
+if (el.animate) {
+const a = el.animate([
+{ transform: 'rotate(' + angDeg + 'deg) scaleX(0.15) scaleY(1.6)', opacity: 1 },
+{ transform: 'rotate(' + angDeg + 'deg) scaleX(1.18) scaleY(0.9)', opacity: 1, offset: 0.35 },
+{ transform: 'rotate(' + angDeg + 'deg) scaleX(1.32) scaleY(0.15)', opacity: 0 }
+], { duration: 190, easing: 'cubic-bezier(.16,.9,.28,1)' });
+a.onfinish = () => el.remove();
+} else {
+setTimeout(() => el.remove(), 200);
+}
+}
+function spawnBeam(x1, y1, x2, y2, hot = false) {
+if (theme === 'pixel') {
+const baseAng = (Math.random() > 0.5 ? -36 : 36) + (Math.random() - 0.5) * 14;
+spawnKatanaSlash(x2, y2, baseAng, hot ? 168 : 118, false);
+if (hot) {
+spawnKatanaSlash(x2, y2, -baseAng, 168, true);
+spawnKeyboardXSlash(true, x2, y2);
+triggerPixelJuice('medium');
+} else {
+spawnKeyboardXSlash(false, x2, y2);
+triggerPixelJuice('small');
+}
+const pCnt = hot ? 14 : 8;
+for (let i = 0; i < pCnt; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = 140 + Math.random() * 220;
+particles.push({
+x: x2, y: y2,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd,
+size: 2.5 + Math.random() * 3.5,
+color: i % 3 === 0 ? '#e11d48' : (i % 2 === 0 ? '#38bdf8' : '#ffffff'),
+rot: 0, vr: 0, life: 0,
+maxLife: 0.22 + Math.random() * 0.14,
+gravity: 120,
+kind: 'spark'
+});
+}
+return;
+}
+if (theme === 'thock') {
+const cnt = hot ? 26 : 14;
+for (let i = 0; i < cnt; i++) {
+const side = (i % 2 === 0 ? 1 : -1);
+const ang = (side > 0 ? (Math.random() - 0.5) * 1.15 : Math.PI + (Math.random() - 0.5) * 1.15);
+const spd = 110 + Math.random() * (hot ? 240 : 165);
+particles.push({
+x: x2 + (Math.random() - 0.5) * 18,
+y: y2 + (Math.random() - 0.5) * 14,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - (55 + Math.random() * 80),
+size: 6 + Math.random() * (hot ? 10 : 6.5),
+color: i % 4 === 0 ? '#6b3e22' : (i % 4 === 1 ? '#3b1f0e' : (i % 4 === 2 ? '#c49060' : '#f4e8d8')),
+rot: Math.random() * Math.PI * 2,
+vr: (Math.random() - 0.5) * 18,
+life: 0,
+maxLife: 0.34 + Math.random() * 0.24,
+gravity: 560,
+kind: 'rock'
+});
+}
+return;
+}
+const t = THEMES[theme];
+const pts = [];
+const branches = [];
+if (theme === 'lightning') {
+const topX = x2 + (Math.random() - 0.5) * 90;
+const topY = -10;
+const segs = 9;
+for (let i = 0; i <= segs; i++) {
+const f = i / segs;
+const jx = (i === 0 || i === segs) ? 0 : (Math.random() - 0.5) * 44;
+const jy = (i === 0 || i === segs) ? 0 : (Math.random() - 0.5) * 16;
+pts.push({ x: topX + (x2 - topX) * f + jx, y: topY + (y2 - topY) * f + jy });
+}
+for (let b = 0; b < 2; b++) {
+const base = pts[2 + b * 3];
+if (!base) continue;
+const dir = b % 2 === 0 ? -1 : 1;
+branches.push([
+base,
+{ x: base.x + dir * (28 + Math.random() * 22), y: base.y + 34 },
+{ x: base.x + dir * (52 + Math.random() * 26), y: base.y + 72 }
+]);
+}
+} else if (theme === 'earth') {
+const segs = 5;
+for (let i = 0; i <= segs; i++) {
+const f = i / segs;
+pts.push({
+x: x2 + (i === 0 || i === segs ? 0 : (Math.random() - 0.5) * 32),
+y: y1 - (y1 - y2) * f
+});
+}
+}
+beams.push({
+x1, y1, x2, y2, pts, branches,
+outer: t.beamOuter, core: t.beamCore,
+life: 0, maxLife: hot ? 0.24 : 0.16, hot,
+kind: theme
+});
+}
+function spawnRing(x, y, maxR = 80, color = null, width = 6) {
+const t = THEMES[theme];
+rings.push({ x, y, r: 8, maxR, color: color || t.ring, width, life: 0, maxLife: theme === 'water' ? 0.42 : 0.28, kind: theme });
+}
+function drawHeart(ctx, x, y, size) {
+ctx.beginPath();
+ctx.moveTo(x, y + size * 0.35);
+ctx.bezierCurveTo(x - size, y - size * 0.35, x - size * 0.55, y - size * 1.1, x, y - size * 0.4);
+ctx.bezierCurveTo(x + size * 0.55, y - size * 1.1, x + size, y - size * 0.35, x, y + size * 0.35);
+ctx.fill();
+}
+function drawSparkle(ctx, x, y, size) {
+ctx.beginPath();
+for (let i = 0; i < 8; i++) {
+const r = i % 2 === 0 ? size : size * 0.32;
+const a = (Math.PI * i) / 4;
+const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+}
+ctx.closePath();
+ctx.fill();
+}
+function spawnBurst(x, y, count = 18, big = false) {
+const t = THEMES[theme];
+for (let i = 0; i < count; i++) {
+const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+const spd = (big ? 380 : 210) * (0.4 + Math.random() * 0.9);
+const isPuff = (i % 4 === 0);
+particles.push({
+x, y,
+vx: Math.cos(ang) * spd * (theme === 'wind' ? 1.35 : 1),
+vy: Math.sin(ang) * spd - (theme === 'heart' ? 230 : (big ? 190 : 110)),
+size: isPuff ? ((big ? 16 : 9) + Math.random() * 10) : ((big ? 9 : 6) + Math.random() * (big ? 8 : 4)),
+rot: Math.random() * Math.PI * 2,
+vrot: (Math.random() - 0.5) * 16,
+color: t.colors[i % t.colors.length],
+puffColor: t.puffColor,
+life: 0,
+maxLife: (isPuff ? 0.46 : (theme === 'heart' ? 0.62 : 0.38)) + Math.random() * 0.28,
+kind: isPuff ? 'puff' : t.particleKind
+});
+}
+}
+function stepParticles(dt) {
+const rect = fxCanvas.getBoundingClientRect();
+fxCtx.clearRect(0, 0, rect.width, rect.height);
+for (let i = beams.length - 1; i >= 0; i--) {
+const b = beams[i];
+b.life += dt;
+if (b.life >= b.maxLife) { beams.splice(i, 1); continue; }
+const t = b.life / b.maxLife;
+fxCtx.save();
+fxCtx.globalAlpha = 1 - t;
+fxCtx.lineCap = 'round';
+fxCtx.lineJoin = 'round';
+if (b.kind === 'wind') {
+const r = (b.hot ? 96 : 62) + t * 28;
+fxCtx.strokeStyle = b.outer;
+fxCtx.lineWidth = (b.hot ? 14 : 9) * (1 - t);
+fxCtx.beginPath();
+fxCtx.arc(b.x2, b.y2 + 12, r, Math.PI * 1.08, Math.PI * 1.92);
+fxCtx.stroke();
+fxCtx.strokeStyle = b.core;
+fxCtx.lineWidth = (b.hot ? 5 : 3) * (1 - t);
+fxCtx.beginPath();
+fxCtx.arc(b.x2, b.y2 + 12, r - 3, Math.PI * 1.14, Math.PI * 1.86);
+fxCtx.stroke();
+} else if (b.kind === 'water') {
+const px = b.x1 + (b.x2 - b.x1) * Math.min(1, t * 2.2);
+const py = b.y1 + (b.y2 - b.y1) * Math.min(1, t * 2.2);
+fxCtx.fillStyle = b.outer;
+fxCtx.beginPath();
+fxCtx.arc(px, py, (b.hot ? 18 : 12) * (1 - t * 0.5), 0, Math.PI * 2);
+fxCtx.fill();
+fxCtx.fillStyle = b.core;
+fxCtx.beginPath();
+fxCtx.arc(px - 3, py - 3, (b.hot ? 7 : 5) * (1 - t * 0.5), 0, Math.PI * 2);
+fxCtx.fill();
+} else if (b.kind === 'heart') {
+const px = b.x1 + (b.x2 - b.x1) * Math.min(1, t * 1.8);
+const py = b.y1 + (b.y2 - b.y1) * Math.min(1, t * 1.8);
+fxCtx.fillStyle = b.outer;
+drawHeart(fxCtx, px, py, (b.hot ? 22 : 14) * (0.9 + t * 0.4));
+fxCtx.fillStyle = b.core;
+drawSparkle(fxCtx, b.x2, b.y2, (b.hot ? 24 : 15) * (1 - t * 0.4));
+} else if (b.kind === 'lightning') {
+const drawPts = (arr, color, w) => {
+fxCtx.strokeStyle = color;
+fxCtx.lineWidth = w;
+fxCtx.beginPath();
+fxCtx.moveTo(arr[0].x, arr[0].y);
+for (let k = 1; k < arr.length; k++) fxCtx.lineTo(arr[k].x, arr[k].y);
+fxCtx.stroke();
+};
+if (b.pts.length) {
+drawPts(b.pts, b.outer, (b.hot ? 18 : 12) * (1 - t * 0.65));
+drawPts(b.pts, b.core, (b.hot ? 7 : 4.5) * (1 - t * 0.65));
+}
+if (b.branches) {
+b.branches.forEach(br => {
+drawPts(br, b.outer, 5 * (1 - t * 0.7));
+drawPts(br, b.core, 2 * (1 - t * 0.7));
+});
+}
+} else {
+const path = () => {
+fxCtx.beginPath();
+if (b.pts && b.pts.length) {
+fxCtx.moveTo(b.pts[0].x, b.pts[0].y);
+for (let k = 1; k < b.pts.length; k++) fxCtx.lineTo(b.pts[k].x, b.pts[k].y);
+} else {
+fxCtx.moveTo(b.x1, b.y1);
+fxCtx.lineTo(b.x2, b.y2);
+}
+};
+fxCtx.strokeStyle = b.outer;
+fxCtx.lineWidth = (b.kind === 'earth' ? (b.hot ? 22 : 14) : (b.hot ? 16 : 10)) * (1 - t * 0.7);
+path(); fxCtx.stroke();
+fxCtx.strokeStyle = b.core;
+fxCtx.lineWidth = (b.hot ? 6 : 3.5) * (1 - t * 0.7);
+path(); fxCtx.stroke();
+}
+fxCtx.restore();
+}
+for (let i = rings.length - 1; i >= 0; i--) {
+const rg = rings[i];
+rg.life += dt;
+if (rg.life >= rg.maxLife) { rings.splice(i, 1); continue; }
+const t = rg.life / rg.maxLife;
+const r = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - t, 3));
+fxCtx.save();
+fxCtx.globalAlpha = (1 - t) * 0.9;
+fxCtx.strokeStyle = rg.color;
+fxCtx.lineWidth = rg.width * (1 - t);
+fxCtx.beginPath();
+if (rg.kind === 'water') {
+fxCtx.ellipse(rg.x, rg.y + 22, r * 1.15, r * 0.42, 0, 0, Math.PI * 2);
+} else if (rg.kind === 'earth') {
+fxCtx.ellipse(rg.x, rg.y + 28, r * 1.3, r * 0.34, 0, 0, Math.PI * 2);
+} else {
+fxCtx.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+}
+fxCtx.stroke();
+fxCtx.restore();
+}
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+p.life += dt;
+if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+const t = p.life / p.maxLife;
+p.x += p.vx * dt;
+p.y += p.vy * dt;
+fxCtx.save();
+fxCtx.globalAlpha = p.kind === 'puff' ? (1 - t) * 0.68 : (1 - t);
+if (p.kind === 'puff') {
+p.vx *= 0.92; p.vy *= 0.92;
+fxCtx.fillStyle = p.puffColor;
+fxCtx.beginPath();
+fxCtx.arc(p.x, p.y, p.size * (0.9 + t * 1.25), 0, Math.PI * 2);
+fxCtx.fill();
+} else if (p.kind === 'heart') {
+p.vy += 260 * dt;
+p.vx += Math.sin(t * 10) * 18 * dt;
+fxCtx.fillStyle = p.color;
+drawHeart(fxCtx, p.x, p.y, p.size * (1 - t * 0.25));
+} else if (p.kind === 'water') {
+p.vy += 680 * dt;
+fxCtx.fillStyle = p.color;
+fxCtx.beginPath();
+fxCtx.ellipse(p.x, p.y, p.size * 0.55, p.size * 0.85, Math.atan2(p.vy, p.vx) + Math.PI / 2, 0, Math.PI * 2);
+fxCtx.fill();
+} else if (p.kind === 'wind') {
+p.vx *= 0.96; p.vy += 120 * dt;
+fxCtx.translate(p.x, p.y);
+fxCtx.rotate(Math.atan2(p.vy, p.vx));
+fxCtx.fillStyle = p.color;
+fxCtx.fillRect(-p.size * 1.9, -2, p.size * 3.8, 4);
+} else if (p.kind === 'lightning') {
+p.vy += 220 * dt;
+fxCtx.translate(p.x, p.y);
+fxCtx.rotate(Math.atan2(p.vy, p.vx));
+fxCtx.fillStyle = p.color;
+fxCtx.fillRect(-p.size * 1.6, -2.5, p.size * 3.2, 5);
+} else if (p.kind === 'rock') {
+p.vy += 980 * dt;
+p.rot += p.vrot * dt;
+fxCtx.translate(p.x, p.y);
+fxCtx.rotate(p.rot);
+fxCtx.fillStyle = p.color;
+fxCtx.beginPath();
+fxCtx.moveTo(-p.size * 0.6, -p.size * 0.3);
+fxCtx.lineTo(0, -p.size * 0.7);
+fxCtx.lineTo(p.size * 0.7, -p.size * 0.1);
+fxCtx.lineTo(p.size * 0.3, p.size * 0.6);
+fxCtx.lineTo(-p.size * 0.5, p.size * 0.5);
+fxCtx.closePath();
+fxCtx.fill();
+} else {
+p.vy += 740 * dt;
+p.rot += p.vrot * dt;
+fxCtx.translate(p.x, p.y);
+fxCtx.rotate(p.rot);
+fxCtx.fillStyle = p.color;
+fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
+}
+fxCtx.restore();
+}
+}
+const themeStatus = document.getElementById('themeStatus');
+function applyTheme(nextTheme, playPreview = false) {
+if (!THEMES[nextTheme]) return;
+theme = nextTheme;
+stopFeverMusic();
+syncFeverMusic();
+document.body.dataset.theme = theme;
+store.set('hotkey_kr_theme', theme);
+themeStatus.textContent = (THEMES[theme] || THEMES.fire).label;
+if (typeof refreshPetBuddy === 'function') refreshPetBuddy();
+document.querySelectorAll('.theme-chip, .m-theme-btn').forEach(btn => {
+const on = btn.dataset.theme === theme;
+btn.classList.toggle('active', on);
+btn.classList.toggle('selected', on);
+});
+if (playPreview) {
+ensureAudio();
+playClick(true, 4);
+const rect = fxCanvas.getBoundingClientRect();
+spawnBurst(rect.width / 2, rect.height * 0.42, 16, false);
+spawnRing(rect.width / 2, rect.height * 0.42, 74, (THEMES[theme] || THEMES.fire).ring, 5);
+}
+}
+const ROWS = [
+[
+{ j:'ㅂ', s:'ㅃ' }, { j:'ㅈ', s:'ㅉ' }, { j:'ㄷ', s:'ㄸ' }, { j:'ㄱ', s:'ㄲ' }, { j:'ㅅ', s:'ㅆ' },
+{ j:'ㅛ' }, { j:'ㅕ' }, { j:'ㅑ' }, { j:'ㅐ', s:'ㅒ' }, { j:'ㅔ', s:'ㅖ' }
+],
+[
+{ j:'ㅁ' }, { j:'ㄴ' }, { j:'ㅇ' }, { j:'ㄹ' }, { j:'ㅎ' },
+{ j:'ㅗ' }, { j:'ㅓ' }, { j:'ㅏ' }, { j:'ㅣ' }, { fn:'decor', label:';', decorKey:';' }
+],
+[
+{ fn:'shift', label:'⇧', cls:'shift-wide' },
+{ j:'ㅋ' }, { j:'ㅌ' }, { j:'ㅊ' }, { j:'ㅍ' }, { j:'ㅠ' }, { j:'ㅜ' }, { j:'ㅡ' }
+]
+];
+const keyEls = {};
+function renderKeyboard() {
+ROWS.forEach((row, rIdx) => {
+const container = document.getElementById('row' + (rIdx + 1));
+container.innerHTML = '';
+row.forEach(item => {
+const btn = document.createElement('button');
+btn.type = 'button';
+if (item.fn === 'decor') {
+btn.className = 'keycap decor';
+btn.dataset.decor = item.decorKey || item.label;
+btn.textContent = item.label;
+btn.disabled = true;
+btn.dataset.fg = 'r5';
+btn.dataset.fgName = FINGER_NAMES.r5;
+const _tg = document.createElement('span');
+_tg.className = 'fg-tag';
+_tg.textContent = FINGER_SHORT.r5;
+btn.appendChild(_tg);
+} else if (item.fn) {
+btn.className = 'keycap fn' + (item.cls ? ' ' + item.cls : '');
+btn.dataset.fn = item.fn;
+btn.textContent = item.label;
+btn.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+ensureAudio();
+if (item.fn === 'shift') {
+shiftActive = !shiftActive;
+updateKeyboardLabels();
+updateKeyHint();
+playClick(true, 4);
+} else if (item.fn === 'skip') {
+if (!playing) return;
+combo = 0;
+updateHud();
+loadNextWord();
+playMiss();
+}
+});
+} else {
+btn.className = 'keycap';
+btn.dataset.base = item.j;
+if (item.s) btn.dataset.shift = item.s;
+keyEls[item.j] = btn;
+if (item.s) keyEls[item.s] = btn;
+btn.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+ensureAudio();
+const jamo = (shiftActive && item.s) ? item.s : item.j;
+handleJamoInput(jamo, btn);
+if (shiftActive) {
+shiftActive = false;
+updateKeyboardLabels();
+}
+});
+}
+const _j = item.j || (item.fn === 'shift' ? '⇧' : null);
+if (_j && JAMO_TO_FINGER[_j]) {
+const _fid = JAMO_TO_FINGER[_j];
+btn.dataset.fg = _fid;
+btn.dataset.fgName = FINGER_NAMES[_fid] || '';
+const _tg = document.createElement('span');
+_tg.className = 'fg-tag';
+_tg.textContent = FINGER_SHORT[_fid] || '';
+btn.appendChild(_tg);
+}
+container.appendChild(btn);
+});
+});
+updateKeyboardLabels();
+}
+function updateKeyboardLabels() {
+document.querySelectorAll('.keycap[data-base]').forEach(btn => {
+const base = btn.dataset.base;
+const sh = btn.dataset.shift;
+if (shiftActive && sh) btn.innerHTML = `${sh}<span class="shift-sub">${base}</span>`;
+else if (sh) btn.innerHTML = `${base}<span class="shift-sub">${sh}</span>`;
+else btn.textContent = base;
+});
+const shiftBtn = document.querySelector('.keycap[data-fn="shift"]');
+if (shiftBtn) shiftBtn.classList.toggle('shift-on', shiftActive);
+}
+function updateKeyHint() {
+document.querySelectorAll('.keycap.hint').forEach(el => el.classList.remove('hint'));
+const shiftBtn = document.querySelector('.keycap[data-fn="shift"]');
+if (!playing || !current || typedIdx >= current.flat.length) { updateFingerGuide(null, false, null, null); return; }
+if (!hintOn) { const nd = current.flat[typedIdx].jamo; updateFingerGuide(nd, !!DOUBLE_BASE[nd] && !shiftActive, keyEls[nd], shiftBtn); return; }
+const needed = current.flat[typedIdx].jamo;
+if (DOUBLE_BASE[needed] && !shiftActive && shiftBtn) shiftBtn.classList.add('hint');
+const targetBtn = keyEls[needed];
+if (targetBtn) targetBtn.classList.add('hint');
+updateFingerGuide(needed, !!DOUBLE_BASE[needed] && !shiftActive, targetBtn, shiftBtn);
+}
+const FINGER_NAMES = {
+l5:'왼 새끼', l4:'왼 약지', l3:'왼 중지', l2:'왼 검지',
+r2:'오 검지', r3:'오 중지', r4:'오 약지', r5:'오 새끼'
+};
+const FINGER_SHORT = {
+l5:'새', l4:'약', l3:'중', l2:'검',
+r2:'검', r3:'중', r4:'약', r5:'새'
+};
+const JAMO_TO_FINGER = {
+'ㅂ':'l5','ㅃ':'l5','ㅁ':'l5','ㅋ':'l5','⇧':'l5',
+'ㅈ':'l4','ㅉ':'l4','ㄴ':'l4','ㅌ':'l4',
+'ㄷ':'l3','ㄸ':'l3','ㅇ':'l3','ㅊ':'l3',
+'ㄱ':'l2','ㄲ':'l2','ㅅ':'l2','ㅆ':'l2','ㄹ':'l2','ㅎ':'l2','ㅍ':'l2',
+'ㅛ':'r2','ㅕ':'r2','ㅗ':'r2','ㅓ':'r2','ㅠ':'r2','ㅜ':'r2',
+'ㅑ':'r3','ㅏ':'r3','ㅡ':'r3',
+'ㅐ':'r4','ㅒ':'r4','ㅣ':'r4',
+'ㅔ':'r5','ㅖ':'r5'
+};
+function updateFingerGuide(needed, needShift) {
+const deckEl = document.getElementById('deck');
+if (deckEl) {
+deckEl.style.setProperty('--finger-opacity', String(fingerOpacity));
+deckEl.classList.toggle('fg-on', fingerOpacity > 0);
+}
+document.querySelectorAll('.keycap.fg-target').forEach(el => el.classList.remove('fg-target'));
+if (fingerOpacity <= 0 || !playing || !needed) {
+renderHancomHands(deckEl, deckEl ? deckEl.getBoundingClientRect() : null, null, false);
+return;
+}
+const tBtn = keyEls[needed];
+if (tBtn) tBtn.classList.add('fg-target');
+const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
+if (needShift) {
+const shBtn = document.querySelector('.keycap[data-fn="shift"]');
+if (shBtn) shBtn.classList.add('fg-target');
+}
+renderHancomHands(deckEl, deckRect, needed, needShift);
+}
+function renderHancomHands(deckEl, deckRect, needed, needShift) {
+const svg = document.getElementById('hcHandsSvg');
+if (!svg || !deckEl || !deckRect || !deckRect.width || !deckRect.height) return;
+if (fingerOpacity <= 0) { svg.innerHTML = ''; return; }
+const W = deckRect.width;
+const H = deckRect.height;
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+function kPos(j, fx = 0.5, fy = 0.54) {
+const el = j === '⇧'
+? document.querySelector('.keycap[data-fn="shift"]')
+: (j === ';' ? document.querySelector('.keycap[data-decor=";"]') : keyEls[j]);
+if (!el) return null;
+const r = el.getBoundingClientRect();
+return { x: r.left - deckRect.left + r.width * fx, y: r.top - deckRect.top + r.height * fy };
+}
+const FINGER_COLORS = {
+l5:'#ff6b8b', r5:'#ff6b8b',
+l4:'#ffb84d', r4:'#ffb84d',
+l3:'#4ce0a0', r3:'#4ce0a0',
+l2:'#4da6ff', r2:'#a875ff'
+};
+const pL5 = kPos('ㅁ') || { x: W * 0.11, y: H * 0.45 };
+const pL4 = kPos('ㄴ') || { x: W * 0.21, y: H * 0.45 };
+const pL3 = kPos('ㅇ') || { x: W * 0.31, y: H * 0.45 };
+const pL2 = kPos('ㄹ') || { x: W * 0.41, y: H * 0.45 };
+const pR2 = kPos('ㅓ') || { x: W * 0.68, y: H * 0.45 };
+const pR3 = kPos('ㅏ') || { x: W * 0.79, y: H * 0.45 };
+const pR4 = kPos('ㅣ') || { x: W * 0.90, y: H * 0.45 };
+const pR5 = kPos(';') || { x: Math.min(W - 10, pR4.x + Math.max(18, (pR4.x - pR3.x) * 0.95)), y: pR4.y };
+const home = {
+l5: pL5, l4: pL4, l3: pL3, l2: pL2,
+l1: { x: pL2.x + 18, y: H * 0.94 },
+r1: { x: pR2.x - 18, y: H * 0.94 },
+r2: pR2, r3: pR3, r4: pR4, r5: pR5
+};
+const allKnuckles = {
+l5: { x: pL5.x, y: H * 0.84 },
+l4: { x: pL4.x, y: H * 0.80 },
+l3: { x: pL3.x, y: H * 0.78 },
+l2: { x: pL2.x, y: H * 0.80 },
+l1: { x: pL2.x + 6, y: H + 2 },
+r1: { x: pR2.x - 6, y: H + 2 },
+r2: { x: pR2.x, y: H * 0.80 },
+r3: { x: pR3.x, y: H * 0.78 },
+r4: { x: pR4.x, y: H * 0.80 },
+r5: { x: pR5.x, y: H * 0.84 }
+};
+const activeMap = {};
+if (playing && needed) {
+const fid = JAMO_TO_FINGER[needed];
+const tp = kPos(needed);
+if (fid && tp) activeMap[fid] = { pt: tp, color: FINGER_COLORS[fid] || '#4da6ff' };
+if (needShift) {
+const sp = kPos('⇧');
+if (sp) activeMap['l5'] = { pt: sp, color: '#ff6b8b' };
+}
+}
+function straightFinger(k, tip) {
+return `M ${k.x.toFixed(1)} ${k.y.toFixed(1)} L ${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`;
+}
+const parts = [];
+const lCx = (allKnuckles.l5.x + allKnuckles.l2.x) * 0.5;
+parts.push(`<path class="hc-palm" d="M ${allKnuckles.l5.x.toFixed(1)} ${allKnuckles.l5.y.toFixed(1)} L ${allKnuckles.l4.x.toFixed(1)} ${allKnuckles.l4.y.toFixed(1)} L ${allKnuckles.l3.x.toFixed(1)} ${allKnuckles.l3.y.toFixed(1)} L ${allKnuckles.l2.x.toFixed(1)} ${allKnuckles.l2.y.toFixed(1)} L ${(allKnuckles.l2.x+10).toFixed(1)} ${H+6} L ${(allKnuckles.l5.x-6).toFixed(1)} ${H+6} Z"/>`);
+parts.push(`<path class="hc-palm" d="M ${allKnuckles.r2.x.toFixed(1)} ${allKnuckles.r2.y.toFixed(1)} L ${allKnuckles.r3.x.toFixed(1)} ${allKnuckles.r3.y.toFixed(1)} L ${allKnuckles.r4.x.toFixed(1)} ${allKnuckles.r4.y.toFixed(1)} L ${allKnuckles.r5.x.toFixed(1)} ${allKnuckles.r5.y.toFixed(1)} L ${(allKnuckles.r5.x+4).toFixed(1)} ${H+6} L ${(allKnuckles.r1.x-2).toFixed(1)} ${H+6} L ${allKnuckles.r1.x.toFixed(1)} ${allKnuckles.r1.y.toFixed(1)} Z"/>`);
+const baseW = Math.max(7, Math.min(11, Math.round(W * 0.025)));
+const widths = { l5:baseW-1, l4:baseW, l3:baseW, l2:baseW, l1:baseW+1, r1:baseW+1, r2:baseW, r3:baseW, r4:baseW, r5:baseW-1 };
+['l5','l4','l3','l2','l1','r1','r2','r3','r4','r5'].forEach(fid => {
+if (activeMap[fid]) return;
+const d = straightFinger(allKnuckles[fid], home[fid]);
+const w = widths[fid];
+parts.push(`<path class="hc-finger-seg" d="${d}" stroke-width="${w}"/>`);
+parts.push(`<path class="hc-finger-fill" d="${d}" stroke-width="${Math.max(3, w-3)}"/>`);
+});
+Object.keys(activeMap).forEach(fid => {
+const k = allKnuckles[fid];
+const { pt, color } = activeMap[fid];
+const d = straightFinger(k, pt);
+const w = widths[fid] + 2;
+parts.push(`<path class="hc-finger-active" d="${d}" stroke="#fff" stroke-width="${w+2}"/>`);
+parts.push(`<path class="hc-finger-active" d="${d}" stroke="${color}" stroke-width="${w-1}"/>`);
+parts.push(`<circle class="hc-tip-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="6.5" fill="${color}"/>`);
+});
+svg.innerHTML = parts.join('');
+}
+function pickWord() {
+let pool;
+if (contentType === 'sentence') {
+pool = SENTENCES;
+} else {
+pool = WORDS_EASY;
+if (level >= 4) pool = WORDS_EASY.concat(WORDS_MED, WORDS_HARD);
+else if (level >= 2) pool = WORDS_EASY.concat(WORDS_MED);
+}
+let w = pool[Math.floor(Math.random() * pool.length)];
+for (let i = 0; i < 6 && w === lastUsedWord; i++) w = pool[Math.floor(Math.random() * pool.length)];
+lastUsedWord = w;
+return w;
+}
+const wordRack = document.getElementById('wordRack');
+const jamoStrip = document.getElementById('jamoStrip');
+const nextPreview = document.getElementById('nextPreview');
+const slamPop = document.getElementById('slamPop');
+const scorePop = document.getElementById('scorePop');
+const appEl = document.getElementById('app');
+function loadNextWord() {
+const word = nextWord || pickWord();
+nextWord = pickWord();
+current = decomposeWord(word);
+typedIdx = 0;
+wordTimeMax = contentType === 'sentence'
+? Math.max(9.5, 18.0 - (level - 1) * 0.9)
+: Math.max(4.8, 10.5 - (level - 1) * 0.7);
+wordTimeLeft = wordTimeMax;
+const bossEvery = contentType === 'sentence' ? 3 : 5;
+isBossWord = playing && ((wordsCleared + 1) % bossEvery === 0);
+renderWord();
+updateBossUI();
+const nextWordText = document.getElementById('nextWordText');
+if (nextWordText) nextWordText.textContent = nextWord;
+else nextPreview.textContent = '다음: ' + nextWord;
+updateKeyHint();
+}
+function renderWord() {
+const cls = current.isSentence
+? 'word-rack drop-in is-sentence'
+: 'word-rack drop-in len-' + Math.min(5, current.syllables.length);
+wordRack.className = cls;
+wordRack.innerHTML = '';
+let firstReal = true;
+current.syllables.forEach((s, idx) => {
+const box = document.createElement('div');
+if (s.isSpace) {
+box.className = 'syllable-block space-gap';
+box.setAttribute('aria-hidden', 'true');
+} else {
+box.className = 'syllable-block' + (firstReal ? ' current' : '');
+firstReal = false;
+box.textContent = s.ch;
+box.dataset.idx = idx;
+}
+wordRack.appendChild(box);
+});
+renderJamoStrip();
+}
+function renderJamoStrip() {
+jamoStrip.innerHTML = '';
+if (current.isSentence) {
+const start = Math.max(0, typedIdx - 4);
+const end = Math.min(current.flat.length, start + 11);
+for (let idx = start; idx < end; idx++) {
+const item = current.flat[idx];
+const chip = document.createElement('span');
+chip.className = 'jamo-chip';
+if (idx < typedIdx) chip.classList.add('typed');
+else if (idx === typedIdx) chip.classList.add('target');
+chip.textContent = item.jamo;
+jamoStrip.appendChild(chip);
+}
+return;
+}
+current.flat.forEach((item, idx) => {
+const chip = document.createElement('span');
+chip.className = 'jamo-chip';
+if (idx < typedIdx) chip.classList.add('typed');
+else if (idx === typedIdx) chip.classList.add('target');
+chip.textContent = item.jamo;
+jamoStrip.appendChild(chip);
+});
+}
+function triggerWordPop(text, ptsText) {
+slamPop.textContent = text;
+slamPop.classList.remove('show');
+void slamPop.offsetWidth;
+slamPop.classList.add('show');
+scorePop.textContent = ptsText;
+scorePop.classList.remove('show');
+void scorePop.offsetWidth;
+scorePop.classList.add('show');
+}
+function handleJamoInput(jamo, keyBtn) {
+if (!playing || !current || typedIdx >= current.flat.length) return;
+const needed = current.flat[typedIdx].jamo;
+const matched = (jamo === needed);
+if (keyBtn) {
+keyBtn.classList.add('pressed');
+clearTimeout(keyBtn._pressTimer);
+keyBtn._pressTimer = setTimeout(() => keyBtn.classList.remove('pressed'), 90);
+}
+if (matched) {
+totalHits++;
+const sylIdx = current.flat[typedIdx].sylIdx;
+const hitCount = typedIdx;
+typedIdx++;
+try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
+const block = wordRack.querySelector(`.syllable-block[data-idx="${sylIdx}"]`);
+const sylInfo = current.syllables[sylIdx];
+const ar = fxCanvas.getBoundingClientRect();
+let tx = ar.width / 2, ty = ar.height * 0.42;
+if (block) {
+const br = block.getBoundingClientRect();
+tx = br.left - ar.left + br.width / 2;
+ty = br.top - ar.top + br.height / 2;
+}
+if (keyBtn) {
+const kr = keyBtn.getBoundingClientRect();
+spawnBeam(kr.left - ar.left + kr.width / 2, kr.top - ar.top + kr.height / 2, tx, ty, typedIdx >= sylInfo.end);
+}
+const t = THEMES[theme];
+if (typedIdx >= sylInfo.end) {
+haptic(28);
+hitstopTimer = theme === 'lightning' ? 0.048 : 0.032;
+if (block) {
+block.classList.remove('current', 'damaged', 'hit-bump', 'hit-bump-alt', 'hit-earth', 'hit-wind', 'hit-water', 'hit-heart', 'hit-lightning');
+block.classList.add('done', 'smash-out');
+}
+spawnRing(tx, ty, 84, t.ring, 7);
+if (theme === 'water') spawnRing(tx, ty, 52, t.ring2, 4);
+spawnBurst(tx, ty, 22, false);
+appEl.classList.remove('shake-sm');
+void appEl.offsetWidth;
+appEl.classList.add('shake-sm');
+let nextIdx = sylIdx + 1;
+while (nextIdx < current.syllables.length && current.syllables[nextIdx].isSpace) nextIdx++;
+const nextBlock = wordRack.querySelector(`.syllable-block[data-idx="${nextIdx}"]`);
+if (nextBlock) nextBlock.classList.add('current');
+try { playSyllableHit(combo); } catch (_) {}
+} else {
+haptic(14);
+if (block) {
+block.classList.add('damaged');
+block.classList.remove('hit-bump', 'hit-bump-alt', 'hit-earth', 'hit-wind', 'hit-water', 'hit-heart', 'hit-lightning');
+void block.offsetWidth;
+const themeHit = theme === 'fire' ? (hitCount % 2 === 0 ? 'hit-bump' : 'hit-bump-alt') : ('hit-' + theme);
+block.classList.add(themeHit);
+}
+spawnRing(tx, ty, 46, t.ring2, 4);
+spawnBurst(tx, ty, 11, false);
+appEl.classList.remove('shake-sm');
+void appEl.offsetWidth;
+appEl.classList.add('shake-sm');
+}
+renderJamoStrip();
+if (isBossWord) updateBossUI();
+if (typedIdx >= current.flat.length) {
+wordsCleared++;
+combo++;
+if (combo > maxCombo) maxCombo = combo;
+level = Math.min(9, 1 + Math.floor(wordsCleared / 5));
+const bossBonusXp = isBossWord ? 10 : 0;
+const gainedXp = (current.isSentence ? 5 : 3) + (combo >= 5 ? 2 : 0) + bossBonusXp;
+grantPetXp(theme, gainedXp);
+if (isBossWord) {
+score += 500;
+if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 3);
+sayPetEmote('BOSS 격파! +500');
+isBossWord = false;
+updateBossUI();
+}
+if (combo >= 10 && combo % 10 === 0) {
+triggerUltimateCutin(combo);
+}
+const mult = Math.min(5, 1 + Math.floor(combo / 3));
+const pts = current.word.length * 40 * mult;
+score += pts;
+const wr = wordRack.getBoundingClientRect();
+const wx = wr.left - ar.left + wr.width / 2;
+const wy = wr.top - ar.top + wr.height / 2;
+const scaleBurst = Math.min(60, 32 + combo * 3);
+const scaleRing = Math.min(240, 150 + combo * 10);
+hitstopTimer = Math.min(0.085, (theme === 'earth' ? 0.064 : 0.05) + combo * 0.002);
+haptic([25, 20, 45]);
+spawnRing(wx, wy, scaleRing, t.ring, 11);
+spawnRing(wx, wy, scaleRing * 0.7, t.ring2, 6);
+spawnBurst(wx, wy, scaleBurst, true);
+const sk = (combo >= 5 || theme === 'earth') ? 'shake-heavy' : 'shake';
+appEl.classList.remove('shake', 'shake-heavy', 'flash');
+void appEl.offsetWidth;
+appEl.classList.add(sk, 'flash');
+spawnKeyboardXSlash(true);
+triggerPixelJuice('large');
+const isMilestone = (combo === 3 || (combo >= 5 && combo % 5 === 0));
+if (isMilestone) {
+triggerComboMilestone(combo, ar);
+}
+triggerWordPop(t.pops[combo % t.pops.length], '+' + pts);
+try { playSlam(); } catch (_) {}
+updateHud();
+setTimeout(() => { if (playing) loadNextWord(); }, 175);
+return;
+}
+updateKeyHint();
+} else {
+totalMiss++;
+combo = 0;
+playMiss();
+if (keyBtn) {
+keyBtn.classList.remove('wrong');
+void keyBtn.offsetWidth;
+keyBtn.classList.add('wrong');
+clearTimeout(keyBtn._wrongTimer);
+keyBtn._wrongTimer = setTimeout(() => keyBtn.classList.remove('wrong'), 180);
+triggerBossCounterPet();
+}
+wordRack.classList.remove('miss-shake');
+void wordRack.offsetWidth;
+wordRack.classList.add('miss-shake');
+updateHud();
+}
+}
+window.addEventListener('keydown', (e) => {
+if (!playing) return;
+if (e.key === 'Shift') { shiftActive = true; updateKeyboardLabels(); updateKeyHint(); return; }
+if (e.metaKey || e.ctrlKey || e.altKey) return;
+if (e.key && e.key.length === 1 && keyEls[e.key]) {
+e.preventDefault();
+handleJamoInput(e.key, keyEls[e.key]);
+return;
+}
+const j = (e.shiftKey && CODE_TO_SHIFT_JAMO[e.code]) ? CODE_TO_SHIFT_JAMO[e.code] : CODE_TO_JAMO[e.code];
+if (j) { e.preventDefault(); handleJamoInput(j, keyEls[j]); }
+});
+window.addEventListener('keyup', (e) => {
+if (e.key === 'Shift' && shiftActive) { shiftActive = false; updateKeyboardLabels(); updateKeyHint(); }
+});
+const lvText = document.getElementById('lvText');
+const scoreText = document.getElementById('scoreText');
+const cpmPill = document.getElementById('cpmPill');
+const comboPill = document.getElementById('comboPill');
+const timerFill = document.getElementById('timerFill');
+const timerLabel = document.getElementById('timerLabel');
+const livesBar = document.getElementById('livesBar');
+const RANK_ORDER = { '': 0, C: 1, B: 2, A: 3, S: 4, 'S+': 5 };
+let targetBestScore = 0;
+let beatBestAnnounced = false;
+const PET_NAMES = {
+earth:     ['이끼 알', '수정 거북', '에메랄드 드래곤', '각성 대지룡', '신화 테라로드'],
+fire:      ['용암 알', '불꽃 여우', '화염 드래곤', '각성 태양룡', '신화 피닉스'],
+wind:      ['구름 알', '민트 부엉이', '천공 그리핀', '각성 폭풍익', '신화 실피드'],
+water:     ['물방울 알', '젤리 수달', '진주 물용', '각성 해일룡', '신화 리바이어던'],
+heart:     ['하트 알', '토끼 요정', '천사 유니콘', '각성 세라핌', '신화 아모르'],
+lightning: ['번개 알', '스파크 고양이', '뇌신 라이온', '각성 플라즈마', '신화 제우스'],
+thock:     ['옥돌 알', '아기 옥거북', '키캡 거북장인', '각성 현무', '신화 현무전사'],
+pixel:     ['핏빛 룬 알', '꼬마 검사', '네온 스트라이커', '각성 블레이드', '블러드문 검성']
+};
+const PET_THRESHOLDS = [0, 60, 200, 520, 1100];
+function getPetXp(el) {
+return parseInt(store.get('hotkey_kr_pet_xp_' + el, '0'), 10) || 0;
+}
+function getPetStage(xp) {
+if (xp >= 1100) return 5;
+if (xp >= 520) return 4;
+if (xp >= 200) return 3;
+if (xp >= 60) return 2;
+return 1;
+}
+function getPetImgSrc(el, stage) {
+const s = Math.max(1, Math.min(5, stage));
+return 'pet-' + el + '-' + s + '.webp';
+}
+let isBossWord = false;
+const ULTIMATE_NAMES = {
+earth: '대지 파쇄 · 테라 브레이크!',
+fire: '화염 일섬 · 피닉스 슬래시!',
+wind: '질풍 참격 · 스카이 볼텍스!',
+water: '해일 강림 · 리바이어던!',
+heart: '성광 해방 · 아모르 노바!',
+lightning: '천둥 강타 · 뇌신 일격!',
+thock: '현무 강림 · 만년 도각!',
+pixel: '블러드문 · 95연참 오의!'
+};
+const BOSS_ROSTER = [
+{ img: 'boss-dragon.webp', name: '암흑 드래곤' },
+{ img: 'boss-demon.webp',  name: '검은 악마' },
+{ img: 'boss-mage.webp',   name: '흑마법사' }
+];
+let bossIdx = 0;
+let wasBossActive = false;
+function fireDuelOrb(fromEl, toEl, color) {
+if (!fromEl || !toEl) return;
+const r1 = fromEl.getBoundingClientRect();
+const r2 = toEl.getBoundingClientRect();
+if (!r1.width || !r2.width) return;
+const orb = document.createElement('div');
+orb.className = 'battle-orb';
+const x1 = r1.left + r1.width * 0.72;
+const y1 = r1.top + r1.height * 0.48;
+const x2 = r2.left + r2.width * 0.42;
+const y2 = r2.top + r2.height * 0.5;
+orb.style.background = color;
+orb.style.color = color;
+orb.style.left = x1 + 'px';
+orb.style.top = y1 + 'px';
+document.body.appendChild(orb);
+const dx = x2 - x1;
+const dy = y2 - y1;
+if (orb.animate) {
+const anim = orb.animate([
+{ transform: 'translate(0,0) scale(0.7)', opacity: 1 },
+{ transform: 'translate(' + (dx * 0.55) + 'px,' + (dy * 0.55 - 26) + 'px) scale(1.35)', opacity: 1, offset: 0.55 },
+{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.9)', opacity: 0 }
+], { duration: 210, easing: 'cubic-bezier(.22,.8,.36,1)' });
+anim.onfinish = () => orb.remove();
+} else {
+setTimeout(() => orb.remove(), 220);
+}
+}
+function triggerPetAttackBoss() {
+const pEl = document.getElementById('petBuddy');
+const bEl = document.getElementById('bossDragonWrap');
+if (!pEl || !bEl || !playing || !isBossWord) return;
+const tCfg = THEMES[theme] || THEMES.fire;
+pEl.classList.remove('atk-lunge');
+void pEl.offsetWidth;
+pEl.classList.add('atk-lunge');
+clearTimeout(pEl._atkT);
+pEl._atkT = setTimeout(() => pEl.classList.remove('atk-lunge'), 240);
+fireDuelOrb(pEl, bEl, tCfg.beamOuter || '#ff6b35');
+setTimeout(() => {
+bEl.classList.remove('boss-knock');
+void bEl.offsetWidth;
+bEl.classList.add('boss-knock');
+clearTimeout(bEl._knT);
+bEl._knT = setTimeout(() => bEl.classList.remove('boss-knock'), 260);
+}, 100);
+}
+function triggerBossCounterPet() {
+const pEl = document.getElementById('petBuddy');
+const bEl = document.getElementById('bossDragonWrap');
+if (!pEl || !bEl || !playing || !isBossWord) return;
+bEl.classList.remove('boss-counter');
+void bEl.offsetWidth;
+bEl.classList.add('boss-counter');
+clearTimeout(bEl._ctT);
+bEl._ctT = setTimeout(() => bEl.classList.remove('boss-counter'), 300);
+fireDuelOrb(bEl, pEl, '#f43f5e');
+setTimeout(() => {
+pEl.classList.remove('pet-hurt');
+void pEl.offsetWidth;
+pEl.classList.add('pet-hurt');
+clearTimeout(pEl._htT);
+pEl._htT = setTimeout(() => pEl.classList.remove('pet-hurt'), 280);
+}, 120);
+}
+function updateBossUI() {
+const wrap = document.getElementById('bossBarWrap');
+const fill = document.getElementById('bossHpFill');
+const txt = document.getElementById('bossHpText');
+if (!wrap) return;
+const activeBoss = playing && isBossWord;
+const dragonWrap = document.getElementById('bossDragonWrap');
+if (activeBoss && !wasBossActive) {
+const curB = BOSS_ROSTER[bossIdx % BOSS_ROSTER.length];
+bossIdx++;
+if (dragonWrap) {
+const bImg = dragonWrap.querySelector('img');
+if (bImg) { bImg.src = curB.img; bImg.alt = curB.name; }
+}
+const bLbl = wrap.querySelector('.boss-label, .boss-title, span');
+if (bLbl) bLbl.textContent = 'BOSS · ' + curB.name;
+}
+wasBossActive = activeBoss;
+const petBuddyDuel = document.getElementById('petBuddy');
+if (petBuddyDuel) petBuddyDuel.classList.toggle('duel-left', activeBoss);
+wrap.classList.toggle('show', activeBoss);
+if (dragonWrap) {
+dragonWrap.classList.toggle('show', activeBoss);
+if (activeBoss && typedIdx > 0) {
+dragonWrap.classList.remove('hit');
+void dragonWrap.offsetWidth;
+dragonWrap.classList.add('hit');
+triggerPetAttackBoss();
+}
+}
+wordRack.classList.toggle('boss-mode', activeBoss);
+if (isBossWord && current && current.flat.length > 0) {
+const pct = Math.max(0, Math.round(((current.flat.length - typedIdx) / current.flat.length) * 100));
+if (fill) fill.style.width = pct + '%';
+if (txt) txt.textContent = 'HP ' + pct + '%';
+if (dragonWrap) {
+const growScale = 0.85 + ((100 - pct) / 100) * 0.47;
+dragonWrap.style.transform = 'scale(' + growScale.toFixed(2) + ')';
+}
+}
+}
+function triggerUltimateCutin(c) {
+const ov = document.getElementById('cutinOverlay');
+const img = document.getElementById('cutinHeroImg');
+const kicker = document.getElementById('cutinKicker');
+const title = document.getElementById('cutinTitle');
+if (!ov) return;
+if (img) img.src = 'pet-' + theme + '-5.webp';
+if (kicker) kicker.textContent = c + ' COMBO 필살기 각성!';
+if (title) title.textContent = ULTIMATE_NAMES[theme] || '드래곤 브레이크!';
+ov.classList.remove('show');
+void ov.offsetWidth;
+ov.classList.add('show');
+playComboFanfare(20);
+haptic([60, 30, 90, 30, 100]);
+}
+function getPetProgress(xp) {
+const st = getPetStage(xp);
+if (st >= 5) return 100;
+const min = PET_THRESHOLDS[st - 1];
+const max = PET_THRESHOLDS[st];
+return Math.max(0, Math.min(100, Math.round(((xp - min) / (max - min)) * 100)));
+}
+function sayPetEmote(txt) {
+const em = document.getElementById('petEmote');
+if (!em) return;
+em.textContent = txt;
+em.classList.remove('show');
+void em.offsetWidth;
+em.classList.add('show');
+}
+function refreshPetBuddy() {
+const el = theme;
+const xp = getPetXp(el);
+const stage = getPetStage(xp);
+const pct = getPetProgress(xp);
+const img = document.getElementById('petBuddyImg');
+const nameEl = document.getElementById('petBuddyName');
+const fill = document.getElementById('petXpFill');
+const wrap = document.getElementById('petBuddy');
+if (img) img.src = getPetImgSrc(el, stage);
+if (nameEl) nameEl.textContent = 'Lv.' + stage + ' ' + ((PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫');
+if (fill) fill.style.width = pct + '%';
+if (wrap) {
+wrap.classList.remove('stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5');
+wrap.classList.add('stage-' + stage);
+}
+}
+function grantPetXp(el, amount) {
+const prevXp = getPetXp(el);
+const prevStage = getPetStage(prevXp);
+const nextXp = prevXp + amount;
+const nextStage = getPetStage(nextXp);
+store.set('hotkey_kr_pet_xp_' + el, String(nextXp));
+refreshPetBuddy();
+const wrap = document.getElementById('petBuddy');
+if (wrap) {
+wrap.classList.remove('hop');
+void wrap.offsetWidth;
+wrap.classList.add('hop');
+}
+if (Math.random() < 0.45) sayPetEmote('+' + amount + ' XP!');
+if (nextStage > prevStage) {
+showEvolutionModal(el, nextStage);
+}
+refreshCollectionUI();
+}
+function showEvolutionModal(el, stage) {
+const ov = document.getElementById('evoOverlay');
+const img = document.getElementById('evoImg');
+const kicker = document.getElementById('evoKicker');
+const title = document.getElementById('evoTitle');
+const desc = document.getElementById('evoDesc');
+const petName = (PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫';
+const kickerMap = { 2: 'Lv.2 부화 성공!', 3: 'Lv.3 성장 진화!', 4: 'Lv.4 오라 각성!', 5: 'Lv.5 신화 초월!!' };
+const descMap = {
+2: '이제 무대 위를 총총 걸어 다녀요! (다음: 40 XP)',
+3: '원소 오라가 깨어났어요! (다음: 80 XP)',
+4: '회전 마법진과 별빛이 맴돌아요! (최종: 1100 XP)',
+5: '드래곤 갑옷을 두른 전설의 인간형 전사로 각성했어요!'
+};
+if (kicker) kicker.textContent = kickerMap[stage] || '진화 달성!';
+if (img) img.src = getPetImgSrc(el, stage);
+if (title) title.textContent = petName + '!';
+if (desc) desc.textContent = descMap[stage] || '타자를 칠 때마다 함께 자라요!';
+if (ov) ov.classList.remove('hidden');
+playComboFanfare(stage >= 4 ? 20 : 12);
+haptic([50, 30, 80, 30, 100]);
+}
+const evoOkBtn = document.getElementById('evoOkBtn');
+if (evoOkBtn) {
+evoOkBtn.addEventListener('click', () => {
+document.getElementById('evoOverlay').classList.add('hidden');
+});
+}
+let petX = 12, petDir = 1, petPauseTimer = 0;
+const petWrap = document.getElementById('petBuddy');
+if (petWrap) {
+petWrap.addEventListener('click', () => {
+petWrap.classList.remove('spin');
+void petWrap.offsetWidth;
+petWrap.classList.add('spin');
+const emotes = ['♥', '신나!', '파이팅!', '♪', '반짝!'];
+sayPetEmote(emotes[Math.floor(Math.random() * emotes.length)]);
+playClick(true, 10);
+haptic(20);
+});
+function roamPet() {
+const stageEl = document.getElementById('stage');
+if (stageEl) {
+const xp = getPetXp(theme);
+const st = getPetStage(xp);
+const maxX = Math.max(20, stageEl.clientWidth - petWrap.offsetWidth - 14);
+if (st >= 2) {
+if (petPauseTimer > 0) {
+petPauseTimer--;
+} else {
+const speed = st === 5 ? 0.95 : st === 4 ? 0.72 : st === 3 ? 0.55 : 0.36;
+petX += petDir * speed;
+if (petX >= maxX) { petX = maxX; petDir = -1; petPauseTimer = 45; }
+else if (petX <= 10) { petX = 10; petDir = 1; petPauseTimer = 45; }
+if (Math.random() < 0.0025) petPauseTimer = 50 + Math.floor(Math.random() * 50);
+}
+petWrap.classList.toggle('facing-left', petDir < 0);
+} else {
+petX = 12;
+petWrap.classList.remove('facing-left');
+}
+petWrap.style.transform = 'translateX(' + petX.toFixed(1) + 'px)';
+}
+requestAnimationFrame(roamPet);
+}
+requestAnimationFrame(roamPet);
+}
+function refreshCollectionUI() {
+let maxCount = 0;
+document.querySelectorAll('#collectionGrid .col-badge').forEach(el => {
+const k = el.dataset.el;
+const xp = getPetXp(k);
+const st = getPetStage(xp);
+const rk = store.get('hotkey_kr_rank_' + k, '') || '';
+const img = el.querySelector('.cb-img');
+if (img) img.src = getPetImgSrc(k, st);
+const lbl = el.querySelector('.cb-rk');
+if (lbl) lbl.textContent = st === 5 ? '신화★' : 'Lv.' + st + (rk ? '·' + rk : '');
+el.classList.toggle('cleared', st >= 2 || !!rk);
+el.classList.toggle('rank-s', st >= 4 || rk === 'S' || rk === 'S+');
+if (st === 5) maxCount++;
+});
+const prog = document.getElementById('collectionProgress');
+if (prog) prog.textContent = maxCount + ' / 8 신화';
+refreshPetBuddy();
+}
+function updateGoalPill() {
+const gp = document.getElementById('goalPill');
+if (!gp) return;
+if (!playing || mode === 'free' || targetBestScore <= 0) {
+const rk = store.get('hotkey_kr_rank_' + theme, '') || '';
+gp.classList.remove('beaten');
+gp.textContent = (rk === 'S' || rk === 'S+')
+? '이 원소 ' + rk + ' 달성! 최고 기록 도전'
+: '목표: 이 원소 S랭크 달성!';
+return;
+}
+const diff = targetBestScore - score;
+if (diff > 0) {
+gp.classList.remove('beaten');
+gp.textContent = '신기록까지 -' + diff.toLocaleString() + '점';
+} else {
+gp.classList.add('beaten');
+gp.textContent = '신기록 돌파! +' + Math.abs(diff).toLocaleString() + '점';
+if (!beatBestAnnounced) {
+beatBestAnnounced = true;
+playComboFanfare(10);
+haptic([40, 30, 60]);
+}
+}
+}
+function updateHud() {
+lvText.textContent = String(level).padStart(2, '0');
+scoreText.textContent = String(score).padStart(5, '0');
+const _curCpm = calcCpm();
+if (cpmPill) cpmPill.textContent = _curCpm + '타';
+const _mcEl = document.getElementById('missCountText');
+const _scEl = document.getElementById('speedCpmText');
+if (_mcEl) _mcEl.textContent = String(totalMiss);
+if (_scEl) _scEl.textContent = String(_curCpm);
+if (combo >= 2) { comboPill.textContent = 'x' + combo; comboPill.classList.add('on'); }
+else comboPill.classList.remove('on');
+appEl.classList.toggle('fever', playing && combo >= 5);
+syncFeverMusic();
+updateGoalPill();
+livesBar.classList.toggle('hidden', mode !== 'survival');
+livesBar.querySelectorAll('.life-dot').forEach((d, i) => d.classList.toggle('lost', i >= lives));
+}
+function updateTimerBar() {
+if (mode === 'rush') {
+timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, timeLeft / 60))})`;
+timerLabel.textContent = Math.ceil(timeLeft) + 's';
+} else if (mode === 'survival') {
+timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, wordTimeLeft / wordTimeMax))})`;
+timerLabel.textContent = wordTimeLeft.toFixed(1) + 's';
+} else {
+timerFill.style.transform = 'scaleX(1)';
+timerLabel.textContent = '∞';
+}
+}
+function loop(ts) {
+if (!lastTick) lastTick = ts;
+const rawDt = Math.min(0.05, (ts - lastTick) / 1000);
+lastTick = ts;
+let dt = rawDt;
+if (hitstopTimer > 0) { hitstopTimer -= rawDt; dt = rawDt * 0.22; }
+try { stepParticles(dt); } catch (_) {}
+if (playing) {
+if (mode === 'rush') {
+timeLeft -= dt;
+if (timeLeft <= 0) { timeLeft = 0; endGame(); }
+} else if (mode === 'survival') {
+wordTimeLeft -= dt;
+if (wordTimeLeft <= 0) {
+lives--; combo = 0; playMiss(); updateHud();
+if (lives <= 0) endGame(); else loadNextWord();
+}
+}
+updateTimerBar();
+}
+requestAnimationFrame(loop);
+}
+const startOverlay = document.getElementById('startOverlay');
+const overOverlay = document.getElementById('overOverlay');
+function refreshRecordsUI() {
+const key = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_best_rush';
+const best = parseInt(store.get(key, '0'), 10) || 0;
+document.getElementById('recBest').textContent = best.toLocaleString();
+document.getElementById('recBestLbl').textContent = mode === 'survival' ? '서바이벌 최고' : '러시 최고';
+document.getElementById('recCombo').textContent = store.get('hotkey_kr_best_combo', '0');
+document.getElementById('recTotal').textContent = store.get('hotkey_kr_total_words', '0');
+refreshCollectionUI();
+}
+function startGame() {
+ensureAudio();
+playing = true;
+gameStartMs = performance.now();
+beatBestAnnounced = false;
+const bestKey = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_best_rush';
+targetBestScore = mode === 'free' ? 0 : (parseInt(store.get(bestKey, '0'), 10) || 0);
+stopFeverMusic();
+score = 0; combo = 0; maxCombo = 0; wordsCleared = 0; level = 1;
+totalHits = 0; totalMiss = 0; lives = 3; timeLeft = 60;
+shiftActive = false; nextWord = '';
+updateKeyboardLabels(); updateHud(); loadNextWord(); updateTimerBar();
+startOverlay.classList.add('hidden');
+setTimeout(resizeFx, 0);
+requestAnimationFrame(resizeFx);
+overOverlay.classList.add('hidden');
+}
+function endGame() {
+playing = false;
+stopFeverMusic();
+appEl.classList.remove('fever');
+const isNew = saveRecords();
+const sec = Math.max(1.2, (performance.now() - (gameStartMs || performance.now())) / 1000);
+const cpm = Math.round((totalHits / sec) * 60);
+const acc = totalHits + totalMiss > 0 ? Math.round((totalHits / (totalHits + totalMiss)) * 100) : 100;
+const rank = calcRank(cpm, acc, maxCombo);
+const prevRk = store.get('hotkey_kr_rank_' + theme, '') || '';
+if ((RANK_ORDER[rank] || 0) > (RANK_ORDER[prevRk] || 0)) {
+store.set('hotkey_kr_rank_' + theme, rank);
+}
+refreshCollectionUI();
+const rankTitle = (RANK_TITLES[theme] && RANK_TITLES[theme][rank]) || '타자 마스터';
+const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀' };
+document.getElementById('finalRank').textContent = rank;
+document.getElementById('finalRankTheme').textContent = (themeLabelMap[theme] || theme) + ' 테마 · 원소 칭호';
+document.getElementById('finalRankTitle').textContent = rankTitle;
+document.getElementById('finalScore').textContent = score.toLocaleString();
+document.getElementById('finalCpm').textContent = cpm;
+document.getElementById('finalWords').textContent = wordsCleared;
+document.getElementById('finalCombo').textContent = maxCombo;
+document.getElementById('finalAcc').textContent = acc + '%';
+document.getElementById('newRecordBadge').classList.toggle('hidden', !isNew);
+overOverlay.classList.remove('hidden');
+}
+function saveRecords() {
+let isNew = false;
+if (mode !== 'free') {
+const k = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_best_rush';
+const prev = parseInt(store.get(k, '0'), 10) || 0;
+if (score > prev) { store.set(k, score); isNew = true; }
+}
+const prevCombo = parseInt(store.get('hotkey_kr_best_combo', '0'), 10) || 0;
+if (maxCombo > prevCombo) store.set('hotkey_kr_best_combo', maxCombo);
+const prevTotal = parseInt(store.get('hotkey_kr_total_words', '0'), 10) || 0;
+store.set('hotkey_kr_total_words', prevTotal + wordsCleared);
+refreshRecordsUI();
+return isNew;
+}
+document.querySelectorAll('.theme-chip').forEach(btn => {
+btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true));
+});
+document.querySelectorAll('.m-theme-btn').forEach(btn => {
+btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true));
+});
+document.querySelectorAll('.c-type-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('.c-type-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+contentType = btn.dataset.content;
+store.set('hotkey_kr_content', contentType);
+nextWord = '';
+current = decomposeWord(contentType === 'sentence' ? '오늘도 수고했어' : '핫키한글');
+renderWord();
+});
+});
+document.querySelectorAll('.c-type-btn').forEach(b => {
+b.classList.toggle('selected', b.dataset.content === contentType);
+});
+document.querySelectorAll('.mode-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+mode = btn.dataset.mode;
+refreshRecordsUI();
+});
+});
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('retryBtn').addEventListener('click', startGame);
+document.getElementById('backMenuBtn').addEventListener('click', () => {
+overOverlay.classList.add('hidden');
+refreshRecordsUI();
+startOverlay.classList.remove('hidden');
+});
+document.getElementById('menuBtn').addEventListener('click', () => {
+playing = false;
+stopFeverMusic();
+appEl.classList.remove('fever');
+refreshRecordsUI();
+startOverlay.classList.remove('hidden');
+overOverlay.classList.add('hidden');
+});
+const hintBtn = document.getElementById('hintBtn');
+const soundBtn = document.getElementById('soundBtn');
+const hintStatus = document.getElementById('hintStatus');
+function syncToggleButtons() {
+hintBtn.classList.toggle('active', hintOn);
+soundBtn.classList.toggle('active', soundOn);
+const fBtn = document.getElementById('fingerBtn');
+if (fBtn) {
+fBtn.classList.toggle('active', fingerOpacity > 0);
+fBtn.textContent = fingerOpacity > 0 ? '손' + Math.round(fingerOpacity * 100) + '%' : '손OFF';
+}
+const fLabel = fingerOpacity > 0 ? ` · 손가락 ${Math.round(fingerOpacity * 100)}%` : '';
+hintStatus.textContent = (hintOn ? '다음 자모에 불이 켜져요' : '힌트 꺼짐 (실력 모드)') + fLabel;
+}
+hintBtn.addEventListener('click', () => {
+hintOn = !hintOn;
+store.set('hotkey_kr_hint', hintOn ? '1' : '0');
+syncToggleButtons(); updateKeyHint();
+});
+const fingerBtnEl = document.getElementById('fingerBtn');
+if (fingerBtnEl) {
+fingerBtnEl.addEventListener('click', () => {
+const idx = FINGER_LEVELS.indexOf(fingerOpacity);
+fingerOpacity = FINGER_LEVELS[(idx + 1) % FINGER_LEVELS.length];
+store.set('hotkey_kr_finger', String(fingerOpacity));
+syncToggleButtons();
+updateKeyHint();
+});
+}
+window.addEventListener('resize', () => updateKeyHint());
+const bgBtnEl = document.getElementById('bgBtn');
+let bgOn = store.get('hotkey_kr_bg', '1') === '1';
+function applyBgMode() {
+document.body.classList.toggle('bg-off', !bgOn);
+appEl.classList.toggle('bg-off', !bgOn);
+if (bgBtnEl) {
+bgBtnEl.textContent = bgOn ? '배경ON' : '배경OFF';
+bgBtnEl.classList.toggle('active', bgOn);
+}
+}
+applyBgMode();
+if (bgBtnEl) {
+bgBtnEl.addEventListener('click', () => {
+bgOn = !bgOn;
+store.set('hotkey_kr_bg', bgOn ? '1' : '0');
+applyBgMode();
+});
+}
+soundBtn.addEventListener('click', () => {
+soundOn = !soundOn;
+store.set('hotkey_kr_sound', soundOn ? '1' : '0');
+syncToggleButtons();
+syncFeverMusic();
+if (soundOn) playClick(true, 2);
+});
+applyTheme(theme, false);
+renderKeyboard();
+syncToggleButtons();
+refreshRecordsUI();
+updateHud();
+updateTimerBar();
+current = decomposeWord('핫키한글');
+renderWord();
+requestAnimationFrame(loop);
+const FG_THEME_ORDER = ['earth','fire','wind','water','heart','lightning','thock','pixel'];
+const FG_THEME_NAMES = { earth:'땅', fire:'불', wind:'바람', water:'물', heart:'마음', lightning:'번개', thock:'도각', pixel:'픽셀' };
+let fgCurrentEl = 'fire';
+let fgCurrentStage = 1;
+function renderFigureGallery() {
+const modal = document.getElementById('figureGalleryModal');
+if (!modal) return;
+let totalUnlocked = 0;
+FG_THEME_ORDER.forEach(k => { totalUnlocked += getPetStage(getPetXp(k)); });
+const totalEl = document.getElementById('fgTotalCount');
+if (totalEl) totalEl.textContent = '수집 ' + totalUnlocked + ' / 40 피규어';
+const xp = getPetXp(fgCurrentEl);
+const unlocked = getPetStage(xp);
+const st = Math.max(1, Math.min(5, fgCurrentStage));
+const names = PET_NAMES[fgCurrentEl] || PET_NAMES.fire;
+const isLocked = st > unlocked;
+const stageBox = document.getElementById('fgStage');
+if (stageBox) {
+stageBox.style.backgroundImage = "linear-gradient(180deg, rgba(10,14,26,0.28) 0%, rgba(10,14,26,0.68) 100%), url('bg-" + fgCurrentEl + ".webp')";
+}
+const badge = document.getElementById('fgStageBadge');
+if (badge) badge.textContent = 'Lv.' + st + ' · ' + (FG_THEME_NAMES[fgCurrentEl] || fgCurrentEl) + (isLocked ? ' · 미획득' : ' · 보유');
+const heroImg = document.getElementById('fgHeroImg');
+if (heroImg) {
+heroImg.src = getPetImgSrc(fgCurrentEl, st);
+heroImg.classList.toggle('locked', isLocked);
+heroImg.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
+}
+const heroName = document.getElementById('fgHeroName');
+if (heroName) heroName.textContent = isLocked ? '??? · ' + names[st - 1] : names[st - 1];
+const heroXp = document.getElementById('fgHeroXp');
+if (heroXp) {
+const need = PET_THRESHOLDS[st - 1] || 0;
+heroXp.textContent = isLocked
+? '해금 필요: ' + need + ' XP · 현재 ' + xp + ' XP'
+: '보유 XP: ' + xp + (st < 5 ? ' · 다음 진화 ' + PET_THRESHOLDS[st] + ' XP' : ' · 최고 신화 달성!');
+}
+const row = document.getElementById('fgStagesRow');
+if (row) {
+row.innerHTML = '';
+for (let i = 1; i <= 5; i++) {
+const b = document.createElement('button');
+b.type = 'button';
+b.className = 'fg-stage-tile' + (i === st ? ' active' : '');
+const locked = i > unlocked;
+b.innerHTML = '<img class="' + (locked ? 'locked' : '') + '" src="' + getPetImgSrc(fgCurrentEl, i) + '" alt="Lv.' + i + '"><span>Lv.' + i + (locked ? ' 🔒' : '') + '</span>';
+b.addEventListener('click', () => {
+fgCurrentStage = i;
+renderFigureGallery();
+});
+row.appendChild(b);
+}
+}
+const strip = document.getElementById('fgThemesStrip');
+if (strip) {
+strip.innerHTML = '';
+FG_THEME_ORDER.forEach(k => {
+const p = document.createElement('button');
+p.type = 'button';
+p.className = 'fg-theme-pill' + (k === fgCurrentEl ? ' active' : '');
+p.textContent = FG_THEME_NAMES[k] + ' ' + getPetStage(getPetXp(k)) + '/5';
+p.addEventListener('click', () => {
+fgCurrentEl = k;
+fgCurrentStage = getPetStage(getPetXp(k));
+renderFigureGallery();
+});
+strip.appendChild(p);
+});
+}
+}
+function openFigureGallery(elKey) {
+fgCurrentEl = elKey && FG_THEME_ORDER.includes(elKey) ? elKey : (FG_THEME_ORDER.includes(theme) ? theme : 'fire');
+fgCurrentStage = getPetStage(getPetXp(fgCurrentEl));
+const modal = document.getElementById('figureGalleryModal');
+if (modal) { modal.hidden = false; modal.style.display = 'flex'; }
+renderFigureGallery();
+}
+const openGalBtn = document.getElementById('openGalleryBtn');
+window.openFigureGallery = openFigureGallery;
+if (openGalBtn) openGalBtn.addEventListener('click', (e) => { e.stopPropagation(); openFigureGallery(theme); });
+const closeGalBtn = document.getElementById('closeGalleryBtn');
+if (closeGalBtn) closeGalBtn.addEventListener('click', () => {
+const modal = document.getElementById('figureGalleryModal');
+if (modal) { modal.hidden = true; modal.style.display = 'none'; }
+});
+const fgModalBackdrop = document.getElementById('figureGalleryModal');
+if (fgModalBackdrop) fgModalBackdrop.addEventListener('click', (e) => {
+if (e.target === fgModalBackdrop) { fgModalBackdrop.hidden = true; fgModalBackdrop.style.display = 'none'; }
+});
+document.querySelectorAll('#collectionGrid .col-badge').forEach(b => {
+b.addEventListener('click', () => openFigureGallery(b.dataset.el));
+});
+})();
+const _toolsWrap = document.getElementById('toolsWrap');
+const _toolsToggle = document.getElementById('toolsToggleBtn');
+const _toolsDropdown = document.getElementById('toolsDropdown');
+function _closeToolsMenu() {
+if (_toolsDropdown) _toolsDropdown.classList.remove('open');
+if (_toolsToggle) {
+_toolsToggle.classList.remove('open');
+_toolsToggle.setAttribute('aria-expanded', 'false');
+}
+}
+if (_toolsToggle && _toolsDropdown) {
+_toolsToggle.addEventListener('click', (e) => {
+e.stopPropagation();
+const willOpen = !_toolsDropdown.classList.contains('open');
+_toolsDropdown.classList.toggle('open', willOpen);
+_toolsToggle.classList.toggle('open', willOpen);
+_toolsToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+});
+document.addEventListener('pointerdown', (e) => {
+if (_toolsWrap && !_toolsWrap.contains(e.target)) _closeToolsMenu();
+});
+const _menuBtnEl = document.getElementById('menuBtn');
+if (_menuBtnEl) _menuBtnEl.addEventListener('click', _closeToolsMenu);
+const _startBtnEl = document.getElementById('startBtn');
+if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
+}
