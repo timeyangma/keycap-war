@@ -1380,7 +1380,7 @@ wordTimeMax = contentType === 'sentence'
 ? Math.max(9.5, 18.0 - (level - 1) * 0.9)
 : Math.max(4.8, 10.5 - (level - 1) * 0.7);
 wordTimeLeft = wordTimeMax;
-const bossEvery = contentType === 'sentence' ? 3 : 5;
+const bossEvery = contentType === 'sentence' ? 6 : 9;
 if (!playing) {
 isBossWord = false;
 bossWordsTotal = 0;
@@ -1388,7 +1388,7 @@ bossWordsCleared = 0;
 bossMissCount = 0;
 bossHealCount = 0;
 bossHealPct = 0;
-} else if (!isBossWord && ((wordsCleared + 1) % bossEvery === 0)) {
+} else if (!isBossWord && wordsCleared >= (contentType === 'sentence' ? 5 : 8) && ((wordsCleared + 1) % bossEvery === 0)) {
 isBossWord = true;
 bossWordsTotal = contentType === 'sentence' ? 2 : 3;
 bossWordsCleared = 0;
