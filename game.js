@@ -1481,6 +1481,7 @@ const sylIdx = current.flat[typedIdx].sylIdx;
 const hitCount = typedIdx;
 typedIdx++;
 try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
+try { const pb = document.getElementById('petBuddy'); if (pb && !pb.classList.contains('lunge-atk')) { pb.classList.remove('micro-jolt'); void pb.offsetWidth; pb.classList.add('micro-jolt'); setTimeout(() => pb.classList.remove('micro-jolt'), 170); } } catch (_) {}
 try { if (theme === 'pixel' || theme === 'mecha') triggerPixelComboMotion(false); } catch (_) {}
 const block = wordRack.querySelector(`.syllable-block[data-idx="${sylIdx}"]`);
 const sylInfo = current.syllables[sylIdx];
@@ -1764,6 +1765,7 @@ setTimeout(() => ghost.remove(), 360);
 const actStageNow = getPetStage(getPetXp(theme));
 if (actStageNow >= 5) {
 pImg.src = (theme === 'mecha' ? MECHA_ACT_SRCS : PX_ACT_SRCS)[step];
+pImg.classList.add('no-flip');
 if (theme === 'pixel') pImg.classList.add('px-crisp');
 else pImg.classList.remove('px-crisp');
 }
@@ -1787,6 +1789,7 @@ pxActResetTimer = setTimeout(() => {
 const imgNow = document.getElementById('petImg');
 if (imgNow && (theme === 'pixel' || theme === 'mecha')) {
 imgNow.src = getPetImgSrc(theme, getPetStage(getPetXp(theme)));
+imgNow.classList.remove('no-flip');
 }
 }, 1250);
 }
