@@ -380,8 +380,8 @@ padding:6px 14px !important;
 }
 
 /* === v2.0: Proper Face-to-Face Battle Alignment + Stronger Lunge/Knockback === */
-#petImg:not(.no-flip){transform:scaleX(-1) !important}
-#petImg.no-flip{transform:scaleX(1) !important}
+#petBuddyImg:not(.no-flip){transform:scaleX(-1) !important}
+#petBuddyImg.no-flip{transform:scaleX(1) !important}
 @keyframes petLungeRight{
 0%{transform:translateX(0) scale(1) rotate(0deg)}
 32%{transform:translateX(70px) scale(1.2) rotate(8deg)}

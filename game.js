@@ -1919,7 +1919,7 @@ function hasActionSheet(tKey) { return !!ACT_META[tKey]; }
 function triggerPixelComboMotion(isFinish = false) {
 const meta = ACT_META[theme];
 if (!meta) return;
-const pImg = document.getElementById('petImg');
+const pImg = document.getElementById('petBuddyImg');
 const pWrap = document.getElementById('petBuddy');
 if (!pImg || !pWrap) return;
 const step = isFinish ? 3 : (pxActIdx % 4);
@@ -1941,7 +1941,7 @@ setTimeout(() => ghost.remove(), 360);
 const actStageNow = getPetStage(getPetXp(theme));
 if (actStageNow >= 5) {
 loadActionFrames(theme, (frames) => {
-const imgT = document.getElementById('petImg');
+const imgT = document.getElementById('petBuddyImg');
 if (!imgT || !ACT_META[theme]) return;
 imgT.src = frames[step];
 imgT.classList.add('no-flip');
@@ -1964,7 +1964,7 @@ setTimeout(() => appEl.classList.remove('px-impact-bw'), 78);
 }
 clearTimeout(pxActResetTimer);
 pxActResetTimer = setTimeout(() => {
-const imgNow = document.getElementById('petImg');
+const imgNow = document.getElementById('petBuddyImg');
 if (imgNow && ACT_META[theme]) {
 imgNow.src = getPetImgSrc(theme, getPetStage(getPetXp(theme)));
 imgNow.classList.remove('no-flip');
