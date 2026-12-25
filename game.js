@@ -1479,6 +1479,7 @@ if (matched) {
 totalHits++;
 const sylIdx = current.flat[typedIdx].sylIdx;
 const hitCount = typedIdx;
+missStreak = 0;
 typedIdx++;
 try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
 try { const pb = document.getElementById('petBuddy'); if (pb && !pb.classList.contains('lunge-atk')) { pb.classList.remove('micro-jolt'); void pb.offsetWidth; pb.classList.add('micro-jolt'); setTimeout(() => pb.classList.remove('micro-jolt'), 170); } } catch (_) {}
@@ -1599,6 +1600,17 @@ return;
 updateKeyHint();
 } else {
 totalMiss++;
+missStreak++;
+if (missStreak === 5) {
+try { sayPetEmote('⚠️ 연속 오타 5회! 2번 더 틀리면 악당 승리!'); } catch (_) {}
+} else if (missStreak >= 7) {
+try { sayPetEmote('😈 악당 승리! 막 누르기 금지!'); } catch (_) {}
+try { triggerBossCounterMotion(); } catch (_) {}
+missStreak = 0;
+setTimeout(() => {
+try { if (typeof endGame === 'function' && playing) endGame('악당 승리! (연속 오타 7회)'); } catch (_) {}
+}, 260);
+}
 combo = 0;
 playMiss();
 if (keyBtn) {
@@ -1682,6 +1694,7 @@ let bossWordsCleared = 0;
 let bossMissCount = 0;
 let bossHealCount = 0;
 let bossHealPct = 0;
+let missStreak = 0;
 const ULTIMATE_NAMES = {
 earth: '대지 파쇄 · 테라 브레이크!',
 fire: '화염 일섬 · 피닉스 슬래시!',
@@ -2122,7 +2135,7 @@ const bestKey = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_bes
 targetBestScore = mode === 'free' ? 0 : (parseInt(store.get(bestKey, '0'), 10) || 0);
 stopFeverMusic();
 score = 0; combo = 0; maxCombo = 0; wordsCleared = 0; level = 1;
-totalHits = 0; totalMiss = 0; lives = 3; timeLeft = 60;
+totalHits = 0; totalMiss = 0; missStreak = 0; lives = 3; timeLeft = 60;
 shiftActive = false; nextWord = '';
 updateKeyboardLabels(); updateHud(); loadNextWord(); updateTimerBar();
 startOverlay.classList.add('hidden');
@@ -2130,7 +2143,7 @@ setTimeout(resizeFx, 0);
 requestAnimationFrame(resizeFx);
 overOverlay.classList.add('hidden');
 }
-function endGame() {
+function endGame(customReason) {
 playing = false;
 stopFeverMusic();
 appEl.classList.remove('fever');
@@ -2146,7 +2159,7 @@ store.set('hotkey_kr_rank_' + theme, rank);
 refreshCollectionUI();
 const rankTitle = (RANK_TITLES[theme] && RANK_TITLES[theme][rank]) || '타자 마스터';
 const themeLabelMap = { earth: '땅', fire: '불', wind: '바람', water: '물', heart: '마음', lightning: '번개', thock: '도각', pixel: '픽셀', mecha: '메카' };
-document.getElementById('finalRank').textContent = rank;
+document.getElementById('finalRank').textContent = customReason ? '패배' : rank;
 document.getElementById('finalRankTheme').textContent = (themeLabelMap[theme] || theme) + ' 테마 · 원소 칭호';
 document.getElementById('finalRankTitle').textContent = rankTitle;
 document.getElementById('finalScore').textContent = score.toLocaleString();
