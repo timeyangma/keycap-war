@@ -646,3 +646,16 @@ body.kb-pc .key-row{gap:7px !important}
 body.kb-pc .key-row.row-2{padding-left:4.5% !important;padding-right:1.5% !important}
 body.kb-pc .key-row.row-3{padding-left:1% !important;padding-right:1% !important}
 body.kb-pc .keycap{height:58px !important;font-size:20px !important;border-radius:10px !important;box-shadow:0 5px 0 var(--key-side),0 7px 10px rgba(0,0,0,0.34),inset 0 1.5px 0 rgba(255,255,255,0.28) !important}
+
+
+/* === v4.3: Mobile 5x6 Wide-Key Layout (2x wider keys, zero typo) === */
+.key-row.hidden{display:none !important}
+body.kb-mobile .hc-hands-svg{display:none !important}
+body.kb-mobile .deck{gap:5px !important;padding:8px 6px 10px !important}
+body.kb-mobile .key-row{gap:5px !important;padding:0 !important}
+body.kb-mobile .key-row.row-2{padding-left:0 !important;padding-right:0 !important}
+body.kb-mobile .keycap{height:44px !important;font-size:19px !important;border-radius:10px !important}
+body.kb-mobile .keycap.fn.shift-wide{flex:1 !important;font-size:18px !important}
+body.kb-mobile .keycap.wide-vowel{flex:1.5 !important}
+body.kb-mobile .keycap.fn.skip-wide{flex:1 !important;font-size:13px !important}
+body.kb-mobile .keycap .shift-sub{font-size:11px !important;top:3px !important;right:5px !important;opacity:0.78 !important}

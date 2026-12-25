@@ -1201,9 +1201,25 @@ const ROWS = [
 ]
 ];
 const keyEls = {};
+const ROWS_MOBILE = [
+[ { j:'ㄱ', s:'ㄲ' }, { j:'ㄴ' }, { j:'ㄷ', s:'ㄸ' }, { j:'ㄹ' }, { j:'ㅁ' } ],
+[ { j:'ㅂ', s:'ㅃ' }, { j:'ㅅ', s:'ㅆ' }, { j:'ㅇ' }, { j:'ㅈ', s:'ㅉ' }, { j:'ㅊ' } ],
+[ { j:'ㅋ' }, { j:'ㅌ' }, { j:'ㅍ' }, { j:'ㅎ' }, { fn:'shift', label:'⇧쌍자음', cls:'shift-wide' } ],
+[ { j:'ㅏ' }, { j:'ㅑ' }, { j:'ㅓ' }, { j:'ㅕ' }, { j:'ㅗ' } ],
+[ { j:'ㅛ' }, { j:'ㅜ' }, { j:'ㅠ' }, { j:'ㅡ' }, { j:'ㅣ' } ],
+[ { j:'ㅐ', s:'ㅒ', cls:'wide-vowel' }, { j:'ㅔ', s:'ㅖ', cls:'wide-vowel' }, { fn:'skip', label:'패스', cls:'skip-wide' } ]
+];
 function renderKeyboard() {
-ROWS.forEach((row, rIdx) => {
+const isMobileKb = document.body.classList.contains('kb-mobile');
+const activeRows = isMobileKb ? ROWS_MOBILE : ROWS;
+Object.keys(keyEls).forEach(k => delete keyEls[k]);
+for (let r = 1; r <= 6; r++) {
+const c = document.getElementById('row' + r);
+if (c) { c.innerHTML = ''; c.classList.toggle('hidden', r > activeRows.length); }
+}
+activeRows.forEach((row, rIdx) => {
 const container = document.getElementById('row' + (rIdx + 1));
+if (!container) return;
 container.innerHTML = '';
 row.forEach(item => {
 const btn = document.createElement('button');
@@ -1241,6 +1257,7 @@ playMiss();
 });
 } else {
 btn.className = 'keycap';
+if (item.cls) btn.classList.add(item.cls);
 btn.dataset.base = item.j;
 if (item.s) btn.dataset.shift = item.s;
 keyEls[item.j] = btn;
@@ -3072,6 +3089,16 @@ const bPc = document.getElementById('kbPcBtn');
 if (bAuto) bAuto.classList.toggle('active', pref === 'auto');
 if (bMob) bMob.classList.toggle('active', pref === 'mobile');
 if (bPc) bPc.classList.toggle('active', pref === 'pc');
+if (typeof renderKeyboard === 'function') {
+try {
+const prevMode = window.__lastKbEffective || '';
+if (prevMode !== effective) {
+window.__lastKbEffective = effective;
+renderKeyboard();
+if (typeof updateKeyHint === 'function') updateKeyHint();
+}
+} catch (_) {}
+}
 };
 const setPref = (next) => {
 pref = next;
