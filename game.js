@@ -1485,7 +1485,7 @@ const hitCount = typedIdx;
 missStreak = 0;
 typedIdx++;
 try { playClick(true, Math.min(18, combo + (typedIdx % 4))); } catch (_) {}
-try { const pb = document.getElementById('petBuddy'); if (pb && !pb.classList.contains('lunge-atk')) { pb.classList.remove('micro-jolt'); void pb.offsetWidth; pb.classList.add('micro-jolt'); setTimeout(() => pb.classList.remove('micro-jolt'), 170); } } catch (_) {}
+try { const pb = document.getElementById('petBuddy'); if (pb && !pb.classList.contains('lunge-atk') && !pb.classList.contains('hurt-knock') && !pb.classList.contains('micro-jolt')) { pb.classList.add('micro-jolt'); setTimeout(() => pb.classList.remove('micro-jolt'), 160); } } catch (_) {}
 try { if (theme === 'pixel' || theme === 'mecha') triggerPixelComboMotion(false); } catch (_) {}
 const block = wordRack.querySelector(`.syllable-block[data-idx="${sylIdx}"]`);
 const sylInfo = current.syllables[sylIdx];
@@ -1844,16 +1844,12 @@ const pEl = document.getElementById('petBuddy');
 const bEl = document.getElementById('bossDragonWrap');
 if (!pEl || !bEl || !playing || !isBossWord) return;
 const tCfg = THEMES[theme] || THEMES.fire;
-pEl.classList.remove('atk-lunge');
-void pEl.offsetWidth;
-pEl.classList.add('atk-lunge');
+/* unified into triggerPetAttackMotion / triggerBossCounterMotion */
 clearTimeout(pEl._atkT);
 pEl._atkT = setTimeout(() => pEl.classList.remove('atk-lunge'), 240);
 fireDuelOrb(pEl, bEl, tCfg.beamOuter || '#ff6b35');
 setTimeout(() => {
-bEl.classList.remove('boss-knock');
-void bEl.offsetWidth;
-bEl.classList.add('boss-knock');
+/* unified into triggerPetAttackMotion / triggerBossCounterMotion */
 clearTimeout(bEl._knT);
 bEl._knT = setTimeout(() => bEl.classList.remove('boss-knock'), 260);
 }, 100);
@@ -1862,16 +1858,12 @@ function triggerBossCounterPet() {
 const pEl = document.getElementById('petBuddy');
 const bEl = document.getElementById('bossDragonWrap');
 if (!pEl || !bEl || !playing || !isBossWord) return;
-bEl.classList.remove('boss-counter');
-void bEl.offsetWidth;
-bEl.classList.add('boss-counter');
+/* unified into triggerPetAttackMotion / triggerBossCounterMotion */
 clearTimeout(bEl._ctT);
 bEl._ctT = setTimeout(() => bEl.classList.remove('boss-counter'), 300);
 fireDuelOrb(bEl, pEl, '#f43f5e');
 setTimeout(() => {
-pEl.classList.remove('pet-hurt');
-void pEl.offsetWidth;
-pEl.classList.add('pet-hurt');
+/* unified into triggerPetAttackMotion / triggerBossCounterMotion */
 clearTimeout(pEl._htT);
 pEl._htT = setTimeout(() => pEl.classList.remove('pet-hurt'), 280);
 }, 120);
@@ -1984,9 +1976,7 @@ store.set('hotkey_kr_pet_xp_' + el, String(nextXp));
 refreshPetBuddy();
 const wrap = document.getElementById('petBuddy');
 if (wrap) {
-wrap.classList.remove('hop');
-void wrap.offsetWidth;
-wrap.classList.add('hop');
+if (!wrap.classList.contains('lunge-atk') && !wrap.classList.contains('hurt-knock')) { wrap.classList.add('hop'); setTimeout(() => wrap.classList.remove('hop'), 260); }
 }
 if (Math.random() < 0.45) sayPetEmote(_xpMult > 1 ? ('+' + realAmt + ' XP! (×' + _xpMult + ')') : ('+' + realAmt + ' XP!'));
 if (nextStage > prevStage) {
@@ -2848,9 +2838,10 @@ function triggerPetAttackMotion(dmg = 120) {
 const p = document.getElementById('petBuddy');
 const b = document.getElementById('bossDragonWrap');
 if (p) {
-p.classList.remove('lunge-atk', 'hurt-knock');
-void p.offsetWidth;
+if (!p.classList.contains('lunge-atk')) {
+p.classList.remove('hurt-knock', 'micro-jolt', 'hop');
 p.classList.add('lunge-atk');
+}
 setTimeout(() => p.classList.remove('lunge-atk'), 320);
 }
 if (b && !b.classList.contains('hidden')) {
@@ -2867,9 +2858,10 @@ function triggerBossCounterMotion() {
 const b = document.getElementById('bossDragonWrap');
 const p = document.getElementById('petBuddy');
 if (b && !b.classList.contains('hidden')) {
-b.classList.remove('lunge-atk', 'hurt-knock');
-void b.offsetWidth;
+if (!b.classList.contains('lunge-atk')) {
+b.classList.remove('hurt-knock');
 b.classList.add('lunge-atk');
+}
 setTimeout(() => b.classList.remove('lunge-atk'), 340);
 }
 if (p) {

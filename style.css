@@ -400,3 +400,24 @@ padding:6px 14px !important;
 100%{transform:translateX(0) scale(1) rotate(0deg)}
 }
 #petBuddy.micro-jolt{animation:petMicroJolt 160ms ease-out !important}
+
+
+/* === v2.6: Smooth non-teleporting combat motion === */
+#petBuddy,#bossDragonWrap{will-change:transform}
+@keyframes petMicroJolt{
+0%{transform:translateX(0) scale(1)}
+45%{transform:translateX(6px) scale(1.03)}
+100%{transform:translateX(0) scale(1)}
+}
+@keyframes petLungeRight{
+0%{transform:translateX(0) translateY(0) scale(1)}
+35%{transform:translateX(38px) translateY(-8px) scale(1.08)}
+65%{transform:translateX(14px) translateY(-2px) scale(1.02)}
+100%{transform:translateX(0) translateY(0) scale(1)}
+}
+@keyframes bossLungeLeft{
+0%{transform:translateX(0) translateY(0) scale(1)}
+35%{transform:translateX(-40px) translateY(-6px) scale(1.07)}
+65%{transform:translateX(-14px) translateY(-2px) scale(1.02)}
+100%{transform:translateX(0) translateY(0) scale(1)}
+}
