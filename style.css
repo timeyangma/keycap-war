@@ -602,3 +602,6 @@ opacity:0.65;
 .px-ghost-clone.heart-ghost{filter:sepia(1) saturate(4.5) hue-rotate(285deg) brightness(1.12) !important;}
 .px-ghost-clone.lightning-ghost{filter:sepia(1) saturate(5) hue-rotate(185deg) brightness(1.1) !important;}
 .px-ghost-clone.thock-ghost{filter:sepia(1) saturate(4) hue-rotate(130deg) brightness(1.02) !important;}
+
+/* === v3.9: Remove overlapping CSS crown above Lv.5 figures === */
+.pet-crown{display:none !important}
