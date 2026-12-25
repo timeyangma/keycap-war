@@ -623,3 +623,6 @@ opacity:0.65;
 .key-row.row-3{padding-left:0 !important;padding-right:0 !important;}
 .keycap.fn.shift-wide,.keycap.fn.skip-wide{flex:1.35 !important;font-size:15px;}
 .keycap.fn.shift-wide{font-size:20px;}
+
+/* v4.8: Symmetric disabled backspace decor key */
+.keycap.decor.skip-wide{flex:1.35 !important;font-size:19px !important;opacity:0.38;}

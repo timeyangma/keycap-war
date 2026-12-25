@@ -1198,7 +1198,7 @@ const ROWS = [
 [
 { fn:'shift', label:'⇧', cls:'shift-wide' },
 { j:'ㅋ' }, { j:'ㅌ' }, { j:'ㅊ' }, { j:'ㅍ' }, { j:'ㅠ' }, { j:'ㅜ' }, { j:'ㅡ' },
-{ fn:'skip', label:'패스', cls:'skip-wide' }
+{ fn:'decor', label:'⌫', cls:'skip-wide' }
 ]
 ];
 const keyEls = {};
@@ -1210,7 +1210,7 @@ row.forEach(item => {
 const btn = document.createElement('button');
 btn.type = 'button';
 if (item.fn === 'decor') {
-btn.className = 'keycap decor';
+btn.className = 'keycap decor' + (item.cls ? ' ' + item.cls : '');
 btn.dataset.decor = item.decorKey || item.label;
 btn.textContent = item.label;
 btn.disabled = true;
