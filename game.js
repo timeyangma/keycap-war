@@ -3055,3 +3055,39 @@ if (_menuBtnEl) _menuBtnEl.addEventListener('click', _closeToolsMenu);
 const _startBtnEl = document.getElementById('startBtn');
 if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
 }
+
+/* === v4.2: Auto-responsive + Manual Mobile/PC Keyboard Layout === */
+(function initKbModeSwitcher() {
+const KB_KEY = 'hotkey_kr_kb_mode';
+let pref = 'auto';
+try { pref = localStorage.getItem(KB_KEY) || 'auto'; } catch (_) {}
+const apply = () => {
+const isWide = window.innerWidth >= 640;
+const effective = pref === 'auto' ? (isWide ? 'pc' : 'mobile') : pref;
+document.body.classList.toggle('kb-pc', effective === 'pc');
+document.body.classList.toggle('kb-mobile', effective === 'mobile');
+const bAuto = document.getElementById('kbAutoBtn');
+const bMob = document.getElementById('kbMobileBtn');
+const bPc = document.getElementById('kbPcBtn');
+if (bAuto) bAuto.classList.toggle('active', pref === 'auto');
+if (bMob) bMob.classList.toggle('active', pref === 'mobile');
+if (bPc) bPc.classList.toggle('active', pref === 'pc');
+};
+const setPref = (next) => {
+pref = next;
+try { localStorage.setItem(KB_KEY, next); } catch (_) {}
+apply();
+};
+const bind = () => {
+const bAuto = document.getElementById('kbAutoBtn');
+const bMob = document.getElementById('kbMobileBtn');
+const bPc = document.getElementById('kbPcBtn');
+if (bAuto) bAuto.addEventListener('click', () => setPref('auto'));
+if (bMob) bMob.addEventListener('click', () => setPref('mobile'));
+if (bPc) bPc.addEventListener('click', () => setPref('pc'));
+apply();
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+else bind();
+window.addEventListener('resize', apply);
+})();
