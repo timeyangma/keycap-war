@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -133,12 +133,12 @@
   </div>
   <div class="ts-bottom">
     <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
-    <div class="ts-ver">v5.3 · 10대 원소펫 · 8대 보스</div>
+    <div class="ts-ver">v5.4 · 10대 원소펫 · 8대 보스</div>
   </div>
 </div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.3</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v5.4</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -328,16 +328,23 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=58"></script>
-<script src="game.js?v=58"></script>
+<script src="sfx.js?v=59"></script>
+<script src="game.js?v=59"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v5.3</h2>
+<h2>패치노트 · v5.4</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v5.3 (최신) · 2026-12-25</div>
+<div class="patch-ver">v5.4 (최신) · 2026-12-25</div>
+<ul class="patch-list">
+<li><strong>타자 흐름 보호 (보스 버프 팝업 제거)</strong>: 3택 팝업 대신 보스 격파 즉시 랜덤 버프 1종이 <strong>논스톱 자동 발동</strong> + 짧은 상단 토스트 알림</li>
+<li><code>ATK</code> 실전 데미지 &amp; <code>CRIT ×2</code> 황금 데미지 팝업 유지</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v5.3 · 2026-12-25</div>
 <ul class="patch-list">
 <li><strong>풀화면 RPG 타이틀 오프닝 추가</strong>: 앱 실행 시 포스터 일러스트 100% 풀화면 + 상단 로고 + 하단 <code>▶ GAME START</code> 버튼만 깔끔하게 표시 (터치 시 설정 모달 진입)</li>
 </ul>

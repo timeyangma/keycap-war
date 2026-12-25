@@ -1637,7 +1637,7 @@ nextBossAt = wordsCleared + (contentType === 'sentence' ? (4 + Math.floor(Math.r
 try { window.V5.bossHp = 0; window.V5.bossMaxHp = 0; } catch(_){}
 try { if (Math.random() < 0.65) triggerXpEvent(Math.random() < 0.4 ? 3 : 2); } catch (_) {}
 updateBossUI();
-try { openBossBuffPicker(); } catch (_) {}
+try { applyRandomBossBuffAuto(); } catch (_) {}
 }
 if (combo >= 10 && combo % 10 === 0) {
 triggerUltimateCutin(combo);
@@ -3133,6 +3133,27 @@ function applyPetHitDamage() {
     return { dmg: dmg, isCrit: isCrit };
   } catch (_) { return { dmg: 0, isCrit: false }; }
 }
+
+function applyRandomBossBuffAuto() {
+  try {
+    const b = V5_BUFF_POOL[Math.floor(Math.random() * V5_BUFF_POOL.length)];
+    if (!b) return;
+    b.apply();
+    try { refreshPetBuddy(); } catch (_) {}
+    try { updateHud(); } catch (_) {}
+    // Brief non-blocking floating toast (no pause, no modal!)
+    const el = document.createElement('div');
+    el.className = 'crit-pop';
+    el.style.left = '50%';
+    el.style.top = '26%';
+    el.style.fontSize = '17px';
+    el.style.color = '#ffe680';
+    el.textContent = '🎁 ' + b.ico + ' ' + b.name + '!';
+    document.body.appendChild(el);
+    setTimeout(function(){ try { el.remove(); } catch(_){} }, 1200);
+  } catch (_) {}
+}
+
 function openBossBuffPicker() {
   const ov = document.getElementById('buffOverlay');
   const box = document.getElementById('buffChoices');
