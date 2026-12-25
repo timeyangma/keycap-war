@@ -68,3 +68,19 @@ body.bg-off[data-theme="thock"]{--bg-grad:radial-gradient(120% 70% at 50% 18%,#e
 @keyframes fFxRing{0%{opacity:0.95;transform:translate(-50%,-50%) scale(0.45)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.1)}}
 .fidget-deck.f-shake{animation:fDeckShake 140ms ease-out}
 @keyframes fDeckShake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}55%{transform:translate(3px,-2px)}100%{transform:translate(0,0)}}
+
+
+/* === Transition & Micro-Shake Polish === */
+@keyframes wordSlideIn{0%{opacity:0;transform:translateY(14px) scale(0.94)}55%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.word-rack.word-enter .syllable-block{animation:wordSlideIn 260ms cubic-bezier(0.22,1,0.36,1) both}
+.word-rack.word-enter .syllable-block:nth-child(2){animation-delay:28ms}
+.word-rack.word-enter .syllable-block:nth-child(3){animation-delay:56ms}
+.word-rack.word-enter .syllable-block:nth-child(4){animation-delay:84ms}
+.word-rack.word-enter .syllable-block:nth-child(5){animation-delay:112ms}
+@keyframes shakeSmSmooth{0%{transform:translate(0,0)}25%{transform:translate(-1.8px,1.2px)}55%{transform:translate(1.5px,-1px)}80%{transform:translate(-0.7px,0.5px)}100%{transform:translate(0,0)}}
+@keyframes shakeMedSmooth{0%{transform:translate(0,0)}20%{transform:translate(-3.2px,2px) rotate(-0.25deg)}45%{transform:translate(2.8px,-1.6px) rotate(0.25deg)}72%{transform:translate(-1.2px,0.8px)}100%{transform:translate(0,0)}}
+.app.shake-sm{animation:shakeSmSmooth 130ms cubic-bezier(0.25,0.8,0.3,1)}
+.app.shake{animation:shakeMedSmooth 190ms cubic-bezier(0.25,0.8,0.3,1)}
+@keyframes fidgetEnter{0%{opacity:0;transform:scale(0.965) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.fidget-overlay.is-entering .fidget-inner{animation:fidgetEnter 240ms cubic-bezier(0.22,1,0.36,1) both}
+.fidget-key{transition:transform 65ms cubic-bezier(0.22,1,0.36,1),box-shadow 65ms ease-out,filter 90ms ease-out}

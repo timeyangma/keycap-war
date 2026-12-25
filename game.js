@@ -431,6 +431,23 @@ const now = ctx.currentTime;
 playNoise(ctx, now, 0.07, 420, 220, 'bandpass', 1.2, 0.14);
 playTone(ctx, now, 0.13, 165, 86, 'sawtooth', 0.15);
 }
+function playSmoothTransition(kind = 'word') {
+const ctx = ensureAudio();
+if (!ctx || !soundOn) return;
+try {
+const now = ctx.currentTime;
+if (kind === 'open') {
+playTone(ctx, now, 0.09, 420, 680, 'sine', 0.08);
+playTone(ctx, now + 0.05, 0.11, 560, 860, 'triangle', 0.06);
+} else if (kind === 'close') {
+playTone(ctx, now, 0.08, 620, 380, 'sine', 0.07);
+} else {
+// Soft tactile page-flip whoosh + gentle pop when next word slides in
+playNoise(ctx, now, 0.065, 1600, 3400, 'bandpass', 2.2, 0.035);
+playTone(ctx, now + 0.015, 0.065, 380, 590, 'sine', 0.05);
+}
+} catch (_) {}
+}
 function playClick(ok = true, pitchBoost = 0) {
 if (!ok) { playMiss(); return; }
 const ctx = ensureAudio();
@@ -1331,6 +1348,12 @@ bossHealCount = 0;
 bossHealPct = 0;
 }
 renderWord();
+if (playing) {
+wordRack.classList.remove('word-enter');
+void wordRack.offsetWidth;
+wordRack.classList.add('word-enter');
+playSmoothTransition('word');
+}
 updateBossUI();
 const nextWordText = document.getElementById('nextWordText');
 if (nextWordText) nextWordText.textContent = nextWord;
@@ -2431,7 +2454,13 @@ fidgetSession = 0;
 fidgetTimestamps = [];
 syncFidgetThemeUI();
 updateFidgetStats();
-if (fidgetOverlay) fidgetOverlay.classList.remove('hidden');
+if (fidgetOverlay) {
+fidgetOverlay.classList.remove('hidden');
+fidgetOverlay.classList.remove('is-entering');
+void fidgetOverlay.offsetWidth;
+fidgetOverlay.classList.add('is-entering');
+}
+playSmoothTransition('open');
 ensureAudio();
 if (!fidgetCpsTimer) {
 fidgetCpsTimer = setInterval(() => { if (fidgetOpen) updateFidgetStats(); }, 250);
@@ -2439,6 +2468,7 @@ fidgetCpsTimer = setInterval(() => { if (fidgetOpen) updateFidgetStats(); }, 250
 }
 function closeFidgetMode() {
 fidgetOpen = false;
+playSmoothTransition('close');
 if (fidgetOverlay) fidgetOverlay.classList.add('hidden');
 store.set('hotkey_kr_fidget_total', String(fidgetTotal));
 if (fidgetCpsTimer) { clearInterval(fidgetCpsTimer); fidgetCpsTimer = null; }
