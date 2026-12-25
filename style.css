@@ -298,3 +298,14 @@ text-align:center;
 border:1.5px solid #fff;
 box-shadow:0 2px 6px rgba(0,0,0,0.45);
 }
+
+
+/* === v1.6.2: Hide HUD completely while Start Overlay is open (zero title overlap!) === */
+body:has(#startOverlay:not(.hidden)) .hud,
+body:has(#startOverlay:not(.hidden)) .theme-strip,
+.app.in-menu .hud,
+.app.in-menu .theme-strip{
+display:none !important;
+opacity:0 !important;
+pointer-events:none !important;
+}

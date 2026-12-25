@@ -2672,6 +2672,19 @@ if (e.target === patchNotesModal) patchNotesModal.classList.add('hidden');
 });
 }
 
+
+// v1.6.2: Sync .in-menu class with #startOverlay visibility
+(function syncMenuHud(){
+const appNode = document.getElementById('app') || document.querySelector('.app');
+const soNode = document.getElementById('startOverlay');
+if (!appNode || !soNode) return;
+const apply = () => appNode.classList.toggle('in-menu', !soNode.classList.contains('hidden'));
+apply();
+try {
+new MutationObserver(apply).observe(soNode, { attributes: true, attributeFilter: ['class'] });
+} catch (_) {}
+})();
+
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
 const _toolsToggle = document.getElementById('toolsToggleBtn');
