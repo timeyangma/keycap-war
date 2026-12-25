@@ -487,16 +487,20 @@ playTone(ctx, now + 0.015, 0.065, 380, 590, 'sine', 0.05);
 } catch (_) {}
 }
 function playFreshForestSfx(ctx, now, heavy, idx) {
-const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+// Soft rustling grass / leaf whisper (gentle bandpass filtered noise)
+try {
+if (typeof playNoise === 'function') {
+const f0 = 1650 + ((idx || 0) % 4) * 280;
+playNoise(ctx, now, heavy ? 0.14 : 0.095, f0, Math.round(f0 * 0.66), 'bandpass', 2.2, heavy ? 0.075 : 0.048);
+}
+} catch (_) {}
+// Quiet warm hollow wood / bamboo soft tap (low-mid, very mellow)
+const scale = [329.63, 392.00, 440.00, 493.88, 523.25, 587.33];
 const root = scale[(idx || 0) % scale.length];
-// Crisp dewy kalimba / marimba pluck
-playTone(ctx, now, 0.095, root, root * 1.01, 'sine', heavy ? 0.2 : 0.16);
-playTone(ctx, now, 0.065, root * 2.0, root * 2.01, 'triangle', heavy ? 0.09 : 0.065);
-// Tiny shimmering leaf-chime sparkle
-playTone(ctx, now + 0.022, 0.14, root * 1.5, root * 1.515, 'sine', heavy ? 0.1 : 0.055);
+playTone(ctx, now, 0.09, root, root * 0.96, 'sine', heavy ? 0.085 : 0.055);
+// Tiny tranquil forest dewdrop whisper on syllable complete
 if (heavy) {
-playTone(ctx, now + 0.048, 0.18, root * 2.0, root * 2.01, 'sine', 0.12);
-playTone(ctx, now + 0.082, 0.22, root * 2.5, root * 2.52, 'triangle', 0.08);
+playTone(ctx, now + 0.055, 0.19, root * 1.5, root * 1.48, 'sine', 0.055);
 }
 }
 function spawnForestLeaves(x, y, count) {
