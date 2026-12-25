@@ -1109,6 +1109,7 @@ document.body.dataset.theme = theme;
 store.set('hotkey_kr_theme', theme);
 themeStatus.textContent = (THEMES[theme] || THEMES.fire).label;
 if (typeof refreshPetBuddy === 'function') refreshPetBuddy();
+try { updateHud(); } catch (_) {}
 document.querySelectorAll('.theme-chip, .m-theme-btn').forEach(btn => {
 const on = btn.dataset.theme === theme;
 btn.classList.toggle('active', on);
@@ -1677,6 +1678,8 @@ thock:     ['옥돌 알', '아기 옥거북', '키캡 거북장인', '각성 현
 pixel:     ['핏빛 룬 알', '꼬마 검사', '네온 스트라이커', '각성 블레이드', '블러드문 검성']
 };
 const PET_THRESHOLDS = [0, 60, 200, 520, 1100];
+const PET_ATK_TABLE = [12, 24, 40, 65, 100];
+function getPetAtk(stage) { return PET_ATK_TABLE[Math.max(0, Math.min(4, (stage || 1) - 1))]; }
 function getPetXp(el) {
 return parseInt(store.get('hotkey_kr_pet_xp_' + el, '0'), 10) || 0;
 }
@@ -1931,7 +1934,10 @@ const nameEl = document.getElementById('petBuddyName');
 const fill = document.getElementById('petXpFill');
 const wrap = document.getElementById('petBuddy');
 if (img) img.src = getPetImgSrc(el, stage);
-if (nameEl) nameEl.textContent = 'Lv.' + stage + ' ' + ((PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫');
+const nextGoal = stage < 5 ? PET_THRESHOLDS[stage] : null;
+const xpStr = nextGoal ? ('XP ' + xp + '/' + nextGoal) : 'XP MAX';
+const atk = getPetAtk(stage);
+if (nameEl) nameEl.textContent = 'Lv.' + stage + ' ' + ((PET_NAMES[el] && PET_NAMES[el][stage - 1]) || '원소펫') + ' · ⚔' + atk + ' · ' + xpStr;
 if (fill) fill.style.width = pct + '%';
 if (wrap) {
 wrap.classList.remove('stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5');
@@ -2069,7 +2075,7 @@ haptic([40, 30, 60]);
 }
 }
 function updateHud() {
-lvText.textContent = String(level).padStart(2, '0');
+try { const _pst = getPetStage(getPetXp(theme)); lvText.textContent = String(_pst).padStart(2, '0'); } catch (_) { lvText.textContent = String(level).padStart(2, '0'); }
 scoreText.textContent = String(score).padStart(5, '0');
 const _curCpm = calcCpm();
 if (cpmPill) cpmPill.textContent = _curCpm + '타';
