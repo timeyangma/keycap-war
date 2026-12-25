@@ -2032,6 +2032,7 @@ if (activeBoss && typedIdx > 0) {
 dragonWrap.classList.remove('hit');
 void dragonWrap.offsetWidth;
 dragonWrap.classList.add('hit');
+try { flashBossHitPose(); } catch(_){}
 triggerPetAttackBoss();
 }
 }
@@ -2300,6 +2301,7 @@ refreshCollectionUI();
 function startGame() {
 ensureAudio();
 playing = true;
+try { loadBossHitFrames(); } catch(_){}
 window.V5 = { atkBonus: 0, critBonus: 0, scoreBonus: 0, buffPaused: false, bossHp: 0, bossMaxHp: 0 };
 try { const _bo = document.getElementById('buffOverlay'); if (_bo) { _bo.classList.remove('show'); _bo.setAttribute('aria-hidden','true'); } } catch(_){}
 gameStartMs = performance.now();
@@ -3035,6 +3037,55 @@ void b.offsetWidth;
 b.classList.add('ko-burst');
 triggerBattleDmgPop(b, 'K.O.!', false);
 setTimeout(() => b.classList.remove('ko-burst'), 520);
+}
+
+
+/* === v5.2: Boss 8-in-1 Hit Reaction Pose Atlas === */
+const BOSS_HIT_INDEX = {
+  'boss-dragon.webp': 0, 'boss-demon.webp': 1, 'boss-frost.webp': 2, 'boss-kraken.webp': 3,
+  'boss-mage.webp': 4, 'boss-pumpkin.webp': 5, 'boss-scorpion.webp': 6, 'boss-titan.webp': 7
+};
+const _bossHitFrames = {};
+let _bossHitSheetLoading = false;
+let _bossHitTimer = null;
+function loadBossHitFrames(cb) {
+  if (_bossHitFrames[0]) { if (cb) cb(); return; }
+  if (_bossHitSheetLoading) return;
+  _bossHitSheetLoading = true;
+  const img = new Image();
+  img.onload = function() {
+    try {
+      for (let i = 0; i < 8; i++) {
+        const c = document.createElement('canvas');
+        c.width = 320; c.height = 320;
+        const ctx = c.getContext('2d');
+        const col = i % 4, row = Math.floor(i / 4);
+        ctx.drawImage(img, col * 320, row * 320, 320, 320, 0, 0, 320, 320);
+        _bossHitFrames[i] = c.toDataURL('image/webp', 0.85);
+      }
+    } catch (_) {}
+    _bossHitSheetLoading = false;
+    if (cb) cb();
+  };
+  img.onerror = function() { _bossHitSheetLoading = false; };
+  img.src = 'boss-hit-sheet.webp';
+}
+function flashBossHitPose() {
+  try {
+    if (!activeBossImg) return;
+    const idx = BOSS_HIT_INDEX[activeBossImg];
+    if (idx === undefined) return;
+    const dragonWrap = document.getElementById('bossDragonWrap');
+    const bImg = dragonWrap ? dragonWrap.querySelector('img') : null;
+    if (!bImg) return;
+    if (!_bossHitFrames[idx]) { loadBossHitFrames(); return; }
+    bImg.src = _bossHitFrames[idx];
+    if (_bossHitTimer) clearTimeout(_bossHitTimer);
+    const curOrig = activeBossImg;
+    _bossHitTimer = setTimeout(function() {
+      try { if (bImg && activeBossImg === curOrig) bImg.src = curOrig; } catch (_) {}
+    }, 220);
+  } catch (_) {}
 }
 
 /* === v5.0: Roguelike Boss 3-Choice Buffs + Real ATK Damage & CRIT === */
