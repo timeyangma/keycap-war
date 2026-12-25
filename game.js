@@ -1210,7 +1210,7 @@ const ROWS_MOBILE = [
 [ { j:'ㅐ', s:'ㅒ', cls:'wide-vowel' }, { j:'ㅔ', s:'ㅖ', cls:'wide-vowel' }, { fn:'skip', label:'패스', cls:'skip-wide' } ]
 ];
 function renderKeyboard() {
-const isMobileKb = document.body.classList.contains('kb-mobile');
+const isMobileKb = document.body.classList.contains('kb-mobile') || (!document.body.classList.contains('kb-pc') && (window.innerWidth < 640 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)));
 const activeRows = isMobileKb ? ROWS_MOBILE : ROWS;
 Object.keys(keyEls).forEach(k => delete keyEls[k]);
 for (let r = 1; r <= 6; r++) {
@@ -3079,7 +3079,8 @@ const KB_KEY = 'hotkey_kr_kb_mode';
 let pref = 'auto';
 try { pref = localStorage.getItem(KB_KEY) || 'auto'; } catch (_) {}
 const apply = () => {
-const isWide = window.innerWidth >= 640;
+const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+const isWide = !isTouchDevice && window.innerWidth >= 640;
 const effective = pref === 'auto' ? (isWide ? 'pc' : 'mobile') : pref;
 document.body.classList.toggle('kb-pc', effective === 'pc');
 document.body.classList.toggle('kb-mobile', effective === 'mobile');
@@ -3092,7 +3093,8 @@ if (bPc) bPc.classList.toggle('active', pref === 'pc');
 if (typeof renderKeyboard === 'function') {
 try {
 const prevMode = window.__lastKbEffective || '';
-if (prevMode !== effective) {
+const hasDecorInDom = !!document.querySelector('#deck .keycap.decor');
+if (prevMode !== effective || (effective === 'mobile' && hasDecorInDom)) {
 window.__lastKbEffective = effective;
 renderKeyboard();
 if (typeof updateKeyHint === 'function') updateKeyHint();
