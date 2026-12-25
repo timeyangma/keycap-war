@@ -3346,19 +3346,34 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     const grid = document.getElementById('scPickerGrid');
     if (!grid) return;
     grid.innerHTML = '';
+    const arr = loadSlots();
+    const usedImgs = {};
+    arr.forEach(function(it, i) { if (it && it.img) usedImgs[it.img] = i; });
     getUnlockedFigures().forEach(function(f) {
+      const usedIdx = usedImgs[f.img];
+      const isHere = usedIdx !== undefined && usedIdx === activeSlot;
+      const isOther = usedIdx !== undefined && usedIdx !== activeSlot;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sc-pick-item';
-      btn.innerHTML = '<img src="' + f.img + '" alt=""><span>' + f.name + '</span>';
-      btn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (activeSlot < 0) activeSlot = 0;
-        const arr = loadSlots();
-        arr[activeSlot] = f;
-        saveSlots(arr);
-        renderShelves();
-      });
+      btn.className = 'sc-pick-item' + (isOther ? ' placed' : '') + (isHere ? ' current' : '');
+      const tag = isOther ? '배치됨' : (isHere ? '현재 칸' : '');
+      btn.innerHTML = (tag ? '<em class="sc-pick-tag">' + tag + '</em>' : '') + '<img src="' + f.img + '" alt=""><span>' + f.name + '</span>';
+      if (isOther) {
+        btn.disabled = true;
+      } else {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (activeSlot < 0) activeSlot = 0;
+          const curArr = loadSlots();
+          // Prevent duplicates even if state drifted
+          const dup = curArr.findIndex(function(it, i){ return it && it.img === f.img && i !== activeSlot; });
+          if (dup !== -1) return;
+          curArr[activeSlot] = f;
+          saveSlots(curArr);
+          renderShelves();
+          renderPicker();
+        });
+      }
       grid.appendChild(btn);
     });
   }
@@ -3445,6 +3460,7 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
       arr[activeSlot] = null;
       saveSlots(arr);
       renderShelves();
+      renderPicker();
       return;
     }
     if (t.id === 'showcaseOverlay') { closeShowcase(); }

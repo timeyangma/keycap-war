@@ -819,3 +819,9 @@ body[data-theme="lightning"] #startOverlay .modal .mode-btn.selected small{
 /* v5.7: Force showcase overlay above startOverlay/all modals */
 #showcaseOverlay{z-index:15000 !important;}
 #showcaseOverlay.show{display:flex !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;}
+
+/* v5.9: Prevent duplicate figures in showcase picker */
+.sc-pick-item{position:relative;}
+.sc-pick-item.placed{opacity:0.35;filter:grayscale(0.8);cursor:not-allowed;}
+.sc-pick-item.current{border-color:#fbbf24 !important;background:rgba(251,191,36,0.18);}
+.sc-pick-tag{position:absolute;top:2px;right:2px;font-style:normal;font-size:8.5px;font-weight:900;padding:1px 4px;border-radius:6px;background:rgba(0,0,0,0.75);color:#ffe680;}
