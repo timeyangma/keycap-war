@@ -296,3 +296,51 @@ display:none !important;
 opacity:0 !important;
 pointer-events:none !important;
 }
+
+
+/* === v1.6.4: Dynamic Pet vs Boss Lunge Attack / Counter / Knockback / KO Motion === */
+@keyframes petLungeRight{
+0%{transform:translateX(0) scale(1) rotate(0deg)}
+35%{transform:translateX(44px) scale(1.14) rotate(7deg)}
+58%{transform:translateX(32px) scale(1.06) rotate(4deg)}
+100%{transform:translateX(0) scale(1) rotate(0deg)}
+}
+@keyframes petHurtBack{
+0%{transform:translateX(0) rotate(0deg);filter:brightness(1)}
+25%{transform:translateX(-18px) rotate(-10deg);filter:brightness(1.5) sepia(1) hue-rotate(-40deg) saturate(4)}
+60%{transform:translateX(-8px) rotate(-4deg);filter:brightness(1.2)}
+100%{transform:translateX(0) rotate(0deg);filter:brightness(1)}
+}
+@keyframes bossLungeLeft{
+0%{transform:translateX(0) scale(1) rotate(0deg)}
+35%{transform:translateX(-48px) scale(1.18) rotate(-8deg)}
+58%{transform:translateX(-30px) scale(1.08) rotate(-4deg)}
+100%{transform:translateX(0) scale(1) rotate(0deg)}
+}
+@keyframes bossHurtBack{
+0%{transform:translateX(0) rotate(0deg);filter:brightness(1)}
+22%{transform:translateX(20px) rotate(10deg);filter:brightness(2.2) contrast(1.2)}
+55%{transform:translateX(8px) rotate(4deg);filter:brightness(1.4)}
+100%{transform:translateX(0) rotate(0deg);filter:brightness(1)}
+}
+@keyframes bossKoBurst{
+0%{transform:translateX(0) scale(1) rotate(0deg);opacity:1;filter:brightness(1.6)}
+40%{transform:translateX(24px) scale(1.28) rotate(18deg);opacity:0.9;filter:brightness(2.5)}
+100%{transform:translateX(60px) translateY(-28px) scale(0.4) rotate(42deg);opacity:0}
+}
+@keyframes dmgFloatPop{
+0%{opacity:1;transform:translate(-50%,0) scale(0.8)}
+30%{opacity:1;transform:translate(-50%,-18px) scale(1.25)}
+100%{opacity:0;transform:translate(-50%,-48px) scale(1.0)}
+}
+#petBuddy.lunge-atk{animation:petLungeRight 300ms cubic-bezier(.22,1,.36,1) !important}
+#petBuddy.hurt-knock{animation:petHurtBack 320ms ease-out !important}
+.boss-dragon-wrap.lunge-atk{animation:bossLungeLeft 320ms cubic-bezier(.22,1,.36,1) !important}
+.boss-dragon-wrap.hurt-knock{animation:bossHurtBack 280ms ease-out !important}
+.boss-dragon-wrap.ko-burst{animation:bossKoBurst 480ms cubic-bezier(.2,.8,.3,1) forwards !important}
+.battle-dmg-pop{
+position:fixed;z-index:95;pointer-events:none;font-size:18px;font-weight:900;
+color:#ffe14d;text-shadow:0 2px 0 #000,0 0 10px rgba(255,60,60,0.9);
+animation:dmgFloatPop 620ms ease-out forwards;
+}
+.battle-dmg-pop.enemy-hit{color:#ff5e7e}

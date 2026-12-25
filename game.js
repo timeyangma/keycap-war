@@ -1494,6 +1494,7 @@ while (nextIdx < current.syllables.length && current.syllables[nextIdx].isSpace)
 const nextBlock = wordRack.querySelector(`.syllable-block[data-idx="${nextIdx}"]`);
 if (nextBlock) nextBlock.classList.add('current');
 try { playSyllableHit(combo); } catch (_) {}
+try { triggerPetAttackMotion(80 + Math.min(200, combo * 15)); } catch (_) {}
 } else {
 haptic(14);
 if (block) {
@@ -1533,6 +1534,7 @@ if (defeatedBossNow) {
 score += 500;
 if (mode === 'rush') timeLeft = Math.min(60, timeLeft + 5);
 sayPetEmote('BOSS 격파! +500');
+try { triggerBossKoMotion(); } catch (_) {}
 isBossWord = false;
 bossWordsTotal = 0;
 bossWordsCleared = 0;
@@ -1585,6 +1587,7 @@ keyBtn.classList.add('wrong');
 clearTimeout(keyBtn._wrongTimer);
 keyBtn._wrongTimer = setTimeout(() => keyBtn.classList.remove('wrong'), 180);
 triggerBossCounterPet();
+try { triggerBossCounterMotion(); } catch (_) {}
 if (isBossWord) {
 bossMissCount++;
 if (bossMissCount % 3 === 0 && bossHealCount < 3) {
@@ -2274,6 +2277,60 @@ stageBox.style.backgroundImage = "linear-gradient(180deg, rgba(10,14,26,0.28) 0%
 }
 const badge = document.getElementById('fgStageBadge');
 if (badge) badge.textContent = 'Lv.' + st + ' · ' + (FG_THEME_NAMES[fgCurrentEl] || fgCurrentEl) + (isLocked ? ' · 미획득' : ' · 보유');
+if (fgCurrentEl === 'boss') {
+const bIdx = Math.max(0, Math.min(BOSS_ROSTER.length - 1, fgCurrentStage - 1));
+const bInfo = BOSS_ROSTER[bIdx];
+const heroImgB = document.getElementById('fgHeroImg');
+if (heroImgB) {
+heroImgB.src = bInfo.img;
+heroImgB.classList.remove('locked', 'px-crisp');
+}
+const heroNameB = document.getElementById('fgHeroName');
+if (heroNameB) heroNameB.textContent = 'BOSS · ' + bInfo.name;
+const fgActBtnB = document.getElementById('fgActionBtn');
+if (fgActBtnB) fgActBtnB.classList.add('hidden');
+if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
+const heroXpB = document.getElementById('fgHeroXp');
+if (heroXpB) heroXpB.textContent = '8대 보스 도감 · #' + (bIdx + 1) + ' / ' + BOSS_ROSTER.length;
+const rowB = document.getElementById('fgStagesRow');
+if (rowB) {
+rowB.innerHTML = '';
+rowB.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+BOSS_ROSTER.forEach((bi, idx) => {
+const b = document.createElement('button');
+b.type = 'button';
+b.className = 'fg-stage-tile' + (idx === bIdx ? ' active' : '');
+b.innerHTML = '<img src="' + bi.img + '" alt="' + bi.name + '"><span>' + bi.name.split(' ').pop() + '</span>';
+b.addEventListener('click', () => {
+fgCurrentStage = idx + 1;
+renderFigureGallery();
+});
+rowB.appendChild(b);
+});
+}
+const stripB = document.getElementById('fgThemesStrip');
+if (stripB) {
+stripB.innerHTML = '';
+FG_THEME_ORDER.forEach(k => {
+const p = document.createElement('button');
+p.type = 'button';
+p.className = 'fg-theme-pill';
+p.textContent = FG_THEME_NAMES[k] + ' ' + getPetStage(getPetXp(k)) + '/5';
+p.addEventListener('click', () => {
+fgCurrentEl = k;
+fgCurrentStage = getPetStage(getPetXp(k));
+renderFigureGallery();
+});
+stripB.appendChild(p);
+});
+const bp = document.createElement('button');
+bp.type = 'button';
+bp.className = 'fg-theme-pill active';
+bp.textContent = '악당 8/8';
+stripB.appendChild(bp);
+}
+return;
+}
 const heroImg = document.getElementById('fgHeroImg');
 if (heroImg) {
 heroImg.src = getPetImgSrc(fgCurrentEl, st);
@@ -2295,6 +2352,7 @@ heroXp.textContent = isLocked
 const row = document.getElementById('fgStagesRow');
 if (row) {
 row.innerHTML = '';
+row.style.gridTemplateColumns = '';
 for (let i = 1; i <= 5; i++) {
 const b = document.createElement('button');
 b.type = 'button';
@@ -2323,6 +2381,16 @@ renderFigureGallery();
 });
 strip.appendChild(p);
 });
+const bp = document.createElement('button');
+bp.type = 'button';
+bp.className = 'fg-theme-pill' + (fgCurrentEl === 'boss' ? ' active' : '');
+bp.textContent = '악당 8/8';
+bp.addEventListener('click', () => {
+fgCurrentEl = 'boss';
+fgCurrentStage = 1;
+renderFigureGallery();
+});
+strip.appendChild(bp);
 }
 }
 
@@ -2684,6 +2752,68 @@ try {
 new MutationObserver(apply).observe(soNode, { attributes: true, attributeFilter: ['class'] });
 } catch (_) {}
 })();
+
+
+// v1.6.4: Dynamic RPG battle motion helpers (Pet Lunge, Boss Knockback, Counter, Damage Float, KO Burst)
+function triggerBattleDmgPop(targetEl, text, isEnemyHit = false) {
+if (!targetEl) return;
+const r = targetEl.getBoundingClientRect();
+if (!r || r.width === 0) return;
+const d = document.createElement('div');
+d.className = 'battle-dmg-pop' + (isEnemyHit ? ' enemy-hit' : '');
+d.textContent = text;
+d.style.left = (r.left + r.width * 0.5 + (Math.random() - 0.5) * 18) + 'px';
+d.style.top = (r.top + r.height * 0.2) + 'px';
+document.body.appendChild(d);
+setTimeout(() => d.remove(), 650);
+}
+function triggerPetAttackMotion(dmg = 120) {
+const p = document.getElementById('petBuddy');
+const b = document.getElementById('bossDragonWrap');
+if (p) {
+p.classList.remove('lunge-atk', 'hurt-knock');
+void p.offsetWidth;
+p.classList.add('lunge-atk');
+setTimeout(() => p.classList.remove('lunge-atk'), 320);
+}
+if (b && !b.classList.contains('hidden')) {
+setTimeout(() => {
+b.classList.remove('hurt-knock');
+void b.offsetWidth;
+b.classList.add('hurt-knock');
+triggerBattleDmgPop(b, '-' + dmg, false);
+setTimeout(() => b.classList.remove('hurt-knock'), 300);
+}, 75);
+}
+}
+function triggerBossCounterMotion() {
+const b = document.getElementById('bossDragonWrap');
+const p = document.getElementById('petBuddy');
+if (b && !b.classList.contains('hidden')) {
+b.classList.remove('lunge-atk', 'hurt-knock');
+void b.offsetWidth;
+b.classList.add('lunge-atk');
+setTimeout(() => b.classList.remove('lunge-atk'), 340);
+}
+if (p) {
+setTimeout(() => {
+p.classList.remove('hurt-knock');
+void p.offsetWidth;
+p.classList.add('hurt-knock');
+triggerBattleDmgPop(p, '앗!', true);
+setTimeout(() => p.classList.remove('hurt-knock'), 340);
+}, 80);
+}
+}
+function triggerBossKoMotion() {
+const b = document.getElementById('bossDragonWrap');
+if (!b || b.classList.contains('hidden')) return;
+b.classList.remove('ko-burst');
+void b.offsetWidth;
+b.classList.add('ko-burst');
+triggerBattleDmgPop(b, 'K.O.!', false);
+setTimeout(() => b.classList.remove('ko-burst'), 520);
+}
 
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
