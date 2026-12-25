@@ -618,5 +618,8 @@ opacity:0.65;
 #petBuddy.micro-jolt #petBuddyImg:not(.no-flip){animation:none !important;filter:drop-shadow(0 0 12px var(--accent-glow)) drop-shadow(0 6px 8px rgba(0,0,0,0.24)) !important}
 #petBuddy.micro-jolt #petBuddyImg.no-flip{animation:none !important;filter:drop-shadow(0 0 14px var(--accent-glow)) drop-shadow(0 6px 8px rgba(0,0,0,0.26)) !important}
 
-/* v4.6: Shift button same size as regular keys */
-.keycap.fn.shift-wide{flex:1 !important;}
+/* v4.7: Match iPhone dubeolsik layout (IMG_9054) - symmetric row2 & row3 */
+.key-row.row-2{padding-left:5% !important;padding-right:5% !important;}
+.key-row.row-3{padding-left:0 !important;padding-right:0 !important;}
+.keycap.fn.shift-wide,.keycap.fn.skip-wide{flex:1.35 !important;font-size:15px;}
+.keycap.fn.shift-wide{font-size:20px;}
