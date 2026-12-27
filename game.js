@@ -746,10 +746,16 @@ let particles = [];
 let beams = [];
 let rings = [];
 let hitstopTimer = 0;
+let _fxW = 0;
+let _fxH = 0;
+let _pxDeckCache = null;
 function resizeFx() {
 const rect = fxCanvas.getBoundingClientRect();
 const w = Math.max(1, rect.width || window.innerWidth || 390);
 const h = Math.max(1, rect.height || window.innerHeight || 844);
+_fxW = w;
+_fxH = h;
+_pxDeckCache = null;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 if (fxCanvas.width !== Math.round(w * dpr) || fxCanvas.height !== Math.round(h * dpr)) {
 fxCanvas.width = Math.round(w * dpr);
@@ -780,11 +786,10 @@ pxTrauma = Math.max(0, pxTrauma - 2.35 * dt);
 pxZoom = pxZoom + (1 - pxZoom) * Math.min(1, dt * 14);
 const shake = pxTrauma * pxTrauma;
 pxClock += dt * 42;
-const ox = Math.sin(pxClock * 1.7) * 11 * shake;
-const oy = Math.sin(pxClock * 2.3) * 8 * shake;
-const rot = Math.sin(pxClock * 1.1) * 1.35 * shake;
+const ox = Math.sin(pxClock * 1.7) * 7.5 * shake;
+const oy = Math.sin(pxClock * 2.3) * 5.5 * shake;
 if (appEl) {
-appEl.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${pxZoom.toFixed(4)})`;
+appEl.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
 }
 pxShakeRaf = requestAnimationFrame(tickPixelTrauma);
 }
@@ -824,72 +829,86 @@ requestAnimationFrame(() => appEl.classList.add('px-flash'));
 }
 } catch (e) {}
 }
-function spawnKeyboardXSlash(isMega, charX, charY) {
-if (theme !== 'pixel' && theme !== 'mecha') return;
-try {
+let _lastPxDomSlashAt = 0;
+function getPxDeckCoords() {
+if (_pxDeckCache) return _pxDeckCache;
 const appRect = appEl.getBoundingClientRect();
-const fireAtCoords = (cx, cy, slashLen) => {
-const jitter = (Math.random() - 0.5) * 10;
-const a1 = 36 + jitter;
-const a2 = -36 + jitter;
-const mk = (ang, crimson) => {
-const el = document.createElement('div');
-el.className = 'px-xslash' + (crimson ? ' crimson' : '');
-el.style.width = slashLen + 'px';
-el.style.left = cx + 'px';
-el.style.top = cy + 'px';
-el.style.setProperty('--ang', ang + 'deg');
-appEl.appendChild(el);
-setTimeout(() => el.remove(), 340);
-};
-mk(a1, false);
-mk(a2, isMega);
-if (isMega) {
-const core = document.createElement('div');
-core.className = 'px-xcore';
-core.style.left = cx + 'px';
-core.style.top = cy + 'px';
-appEl.appendChild(core);
-setTimeout(() => core.remove(), 300);
-}
-};
 const deck = document.getElementById('deck') || document.querySelector('.keyboard-deck') || document.querySelector('.keys-wrap');
 let kx = appRect.width * 0.5;
 let ky = appRect.height * 0.72;
-let kLen = Math.min(440, appRect.width * (isMega ? 1.16 : 0.78));
+let kLen = Math.min(420, appRect.width * 0.78);
+let kMegaLen = Math.min(520, appRect.width * 1.08);
 if (deck) {
 const r = deck.getBoundingClientRect();
 if (r.width > 10 && r.height > 10) {
 kx = (r.left - appRect.left) + r.width * 0.5;
 ky = (r.top - appRect.top) + r.height * 0.5;
-kLen = Math.hypot(r.width, r.height) * (isMega ? 1.16 : 0.76);
+const hyp = Math.hypot(r.width, r.height);
+kLen = hyp * 0.72;
+kMegaLen = hyp * 1.08;
 }
 }
-fireAtCoords(kx, ky, kLen);
+_pxDeckCache = { appLeft: appRect.left, appTop: appRect.top, kx, ky, kLen, kMegaLen };
+return _pxDeckCache;
+}
+function spawnCanvasXSlash(cx, cy, angDeg, len, isCrimson) {
+beams.push({
+kind: 'xslash',
+x: cx,
+y: cy,
+ang: angDeg * Math.PI / 180,
+len,
+crimson: !!isCrimson,
+life: 0,
+maxLife: isCrimson ? 0.22 : 0.17
+});
+}
+function spawnKeyboardXSlash(isMega, charX, charY) {
+if (theme !== 'pixel' && theme !== 'mecha') return;
+try {
+const now = performance.now ? performance.now() : Date.now();
+const c = getPxDeckCoords();
+const jitter = (Math.random() - 0.5) * 10;
+const a1 = 36 + jitter;
+const a2 = -36 + jitter;
+// 글자 위치 작은 X 참격은 DOM 대신 캔버스로 경량 렌더링
 if (typeof charX === 'number' && typeof charY === 'number') {
-const relX = charX - appRect.left;
-const relY = charY - appRect.top;
-fireAtCoords(relX, relY, isMega ? 112 : 76);
+spawnCanvasXSlash(charX, charY, a1, isMega ? 112 : 76, false);
+spawnCanvasXSlash(charX, charY, a2, isMega ? 112 : 76, isMega);
 }
+// 일반 타자 키보드 X 참격도 캔버스로 그려 DOM 폭주 방지
+if (!isMega) {
+const gx = c.kx;
+const gy = c.ky;
+spawnCanvasXSlash(gx, gy, a1, c.kLen, false);
+spawnCanvasXSlash(gx, gy, a2, c.kLen, false);
+return;
+}
+// 메가(콤보/단어 완료)일 때만 DOM 참격을 160ms 스로틀로 1쌍 표시
+if (now - _lastPxDomSlashAt < 160) return;
+_lastPxDomSlashAt = now;
+const mk = (ang, crimson) => {
+const el = document.createElement('div');
+el.className = 'px-xslash' + (crimson ? ' crimson' : '');
+el.style.width = c.kMegaLen + 'px';
+el.style.left = c.kx + 'px';
+el.style.top = c.ky + 'px';
+el.style.setProperty('--ang', ang + 'deg');
+appEl.appendChild(el);
+setTimeout(() => el.remove(), 300);
+};
+mk(a1, false);
+mk(a2, true);
+const core = document.createElement('div');
+core.className = 'px-xcore';
+core.style.left = c.kx + 'px';
+core.style.top = c.ky + 'px';
+appEl.appendChild(core);
+setTimeout(() => core.remove(), 260);
 } catch (e) {}
 }
 function spawnKatanaSlash(x, y, angDeg, len, isCrimson) {
-const el = document.createElement('div');
-el.className = 'katana-slash' + (isCrimson ? ' crimson' : '');
-el.style.width = len + 'px';
-el.style.left = (x - len / 2) + 'px';
-el.style.top = (y - 3) + 'px';
-document.body.appendChild(el);
-if (el.animate) {
-const a = el.animate([
-{ transform: 'rotate(' + angDeg + 'deg) scaleX(0.15) scaleY(1.6)', opacity: 1 },
-{ transform: 'rotate(' + angDeg + 'deg) scaleX(1.18) scaleY(0.9)', opacity: 1, offset: 0.35 },
-{ transform: 'rotate(' + angDeg + 'deg) scaleX(1.32) scaleY(0.15)', opacity: 0 }
-], { duration: 190, easing: 'cubic-bezier(.16,.9,.28,1)' });
-a.onfinish = () => el.remove();
-} else {
-setTimeout(() => el.remove(), 200);
-}
+spawnCanvasXSlash(x, y, angDeg, len, isCrimson);
 }
 function spawnBeam(x1, y1, x2, y2, hot = false) {
 if (theme === 'mecha') {
@@ -1032,8 +1051,9 @@ kind: isPuff ? 'puff' : t.particleKind
 }
 }
 function stepParticles(dt) {
-const rect = fxCanvas.getBoundingClientRect();
-fxCtx.clearRect(0, 0, rect.width, rect.height);
+const cw = _fxW || window.innerWidth;
+const ch = _fxH || window.innerHeight;
+fxCtx.clearRect(0, 0, cw, ch);
 for (let i = beams.length - 1; i >= 0; i--) {
 const b = beams[i];
 b.life += dt;
@@ -1043,6 +1063,25 @@ fxCtx.save();
 fxCtx.globalAlpha = 1 - t;
 fxCtx.lineCap = 'round';
 fxCtx.lineJoin = 'round';
+if (b.kind === 'xslash') {
+const half = (b.len * 0.5) * Math.min(1.1, 0.35 + t * 1.6);
+const dx = Math.cos(b.ang) * half;
+const dy = Math.sin(b.ang) * half;
+fxCtx.strokeStyle = b.crimson ? '#f43f5e' : '#38bdf8';
+fxCtx.lineWidth = (b.crimson ? 11 : 8) * (1 - t * 0.72);
+fxCtx.beginPath();
+fxCtx.moveTo(b.x - dx, b.y - dy);
+fxCtx.lineTo(b.x + dx, b.y + dy);
+fxCtx.stroke();
+fxCtx.strokeStyle = '#ffffff';
+fxCtx.lineWidth = (b.crimson ? 4 : 3) * (1 - t * 0.8);
+fxCtx.beginPath();
+fxCtx.moveTo(b.x - dx * 0.88, b.y - dy * 0.88);
+fxCtx.lineTo(b.x + dx * 0.88, b.y + dy * 0.88);
+fxCtx.stroke();
+fxCtx.restore();
+continue;
+}
 if (b.kind === 'wind') {
 const r = (b.hot ? 96 : 62) + t * 28;
 fxCtx.strokeStyle = b.outer;
