@@ -1980,8 +1980,7 @@ const step = isFinish ? 3 : (pxActIdx % 4);
 pxActIdx = (pxActIdx + 1) % 4;
 const now = performance.now ? performance.now() : Date.now();
 const wantGhost = isFinish || (now - _lastGhostAt >= 110);
-const wantArc = (step >= 2 || isFinish) && (isFinish || (now - _lastArcAt >= 160));
-const curRect = (wantGhost || wantArc) ? pImg.getBoundingClientRect() : null;
+const curRect = wantGhost ? pImg.getBoundingClientRect() : null;
 if (wantGhost && curRect && curRect.width > 0) {
 _lastGhostAt = now;
 if (_activeGhostEl && _activeGhostEl.parentNode) _activeGhostEl.remove();
@@ -2002,6 +2001,7 @@ if (_activeGhostEl === ghost) _activeGhostEl = null;
 const actStageNow = getPetStage(getPetXp(theme));
 if (actStageNow >= 5) {
 loadActionFrames(theme, (frames) => {
+if (!frames || !frames[step]) return;
 const imgT = document.getElementById('petBuddyImg');
 if (!imgT || !ACT_META[theme]) return;
 imgT.src = frames[step];
@@ -2009,16 +2009,6 @@ imgT.classList.add('no-flip');
 if (ACT_META[theme].crisp) imgT.classList.add('px-crisp');
 else imgT.classList.remove('px-crisp');
 });
-}
-if (wantArc && curRect && curRect.width > 0) {
-_lastArcAt = now;
-const arc = document.createElement('div');
-arc.className = 'px-arc-slash';
-arc.style.left = (curRect.left + curRect.width * 0.92) + 'px';
-arc.style.top = (curRect.top + curRect.height * 0.48) + 'px';
-arc.innerHTML = '<svg viewBox="0 0 120 120" width="150" height="150"><path d="M18 96 Q84 62 96 14 Q108 66 42 108 Z" fill="' + meta.arc + '" stroke="#ffffff" stroke-width="3"/></svg>';
-document.body.appendChild(arc);
-setTimeout(() => arc.remove(), 290);
 }
 if (isFinish || step === 3) {
 appEl.classList.add('px-impact-bw');
