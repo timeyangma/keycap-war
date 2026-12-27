@@ -1921,23 +1921,29 @@ thock:     { sheet: 'act-rest.webp', row: 4, arc: 'rgba(45,212,191,0.94)',  ghos
 };
 const _actFrameCache = {};
 const _actSheetImgCache = {};
-function loadActionFrames(tKey, cb) {
+const ACT_LV4_ROW = { pixel: 0, mecha: 1, fire: 2, water: 3, forest: 4, earth: 5, wind: 6, heart: 7, lightning: 8, thock: 9 };
+function loadActionFrames(tKey, cb, stage = 5) {
 const meta = ACT_META[tKey];
 if (!meta) return;
-if (_actFrameCache[tKey] && _actFrameCache[tKey].length === 4) { if (cb) cb(_actFrameCache[tKey]); return; }
+const useLv4 = (stage === 4 && typeof ACT_LV4_ROW[tKey] === 'number');
+const cacheKey = useLv4 ? (tKey + '_lv4') : tKey;
+const sheetPath = useLv4 ? 'act-lv4.webp' : meta.sheet;
+const cellSize = useLv4 ? 256 : 320;
+const rowIdx = useLv4 ? ACT_LV4_ROW[tKey] : meta.row;
+if (_actFrameCache[cacheKey] && _actFrameCache[cacheKey].length === 4) { if (cb) cb(_actFrameCache[cacheKey]); return; }
 const sliceFrom = (im) => {
 try {
 if (!im.naturalWidth || !im.naturalHeight) { if (cb) cb(null); return; }
 const frames = [];
 const cv = document.createElement('canvas');
-cv.width = 320; cv.height = 320;
+cv.width = cellSize; cv.height = cellSize;
 const cx = cv.getContext('2d');
-const coords = (typeof meta.row === 'number')
-? [[0, meta.row*320], [320, meta.row*320], [640, meta.row*320], [960, meta.row*320]]
-: [[0,0], [320,0], [0,320], [320,320]];
+const coords = (typeof rowIdx === 'number')
+? [[0, rowIdx*cellSize], [cellSize, rowIdx*cellSize], [cellSize*2, rowIdx*cellSize], [cellSize*3, rowIdx*cellSize]]
+: [[0,0], [cellSize,0], [0,cellSize], [cellSize,cellSize]];
 coords.forEach(([sx, sy]) => {
-cx.clearRect(0, 0, 320, 320);
-cx.drawImage(im, sx, sy, 320, 320, 0, 0, 320, 320);
+cx.clearRect(0, 0, cellSize, cellSize);
+cx.drawImage(im, sx, sy, cellSize, cellSize, 0, 0, cellSize, cellSize);
 let dataUrl = '';
 try { dataUrl = cv.toDataURL('image/webp', 0.88); } catch (_) {}
 if (!dataUrl || dataUrl === 'data:,' || !dataUrl.startsWith('data:image/webp')) {
@@ -1946,7 +1952,7 @@ try { dataUrl = cv.toDataURL('image/png'); } catch (_) {}
 frames.push(dataUrl);
 });
 if (frames.every(u => u && u.length > 32)) {
-_actFrameCache[tKey] = frames;
+_actFrameCache[cacheKey] = frames;
 if (cb) cb(frames);
 } else {
 if (cb) cb(null);
@@ -1955,16 +1961,16 @@ if (cb) cb(null);
 if (cb) cb(null);
 }
 };
-const cached = _actSheetImgCache[meta.sheet];
+const cached = _actSheetImgCache[sheetPath];
 if (cached && cached.complete && cached.naturalWidth > 0) {
 sliceFrom(cached);
 return;
 }
 const im = new Image();
-_actSheetImgCache[meta.sheet] = im;
+_actSheetImgCache[sheetPath] = im;
 im.onload = () => sliceFrom(im);
 im.onerror = () => { if (cb) cb(null); };
-im.src = meta.sheet;
+im.src = sheetPath;
 }
 function hasActionSheet(tKey) { return !!ACT_META[tKey]; }
 let _lastGhostAt = 0;
@@ -1999,7 +2005,8 @@ if (_activeGhostEl === ghost) _activeGhostEl = null;
 }, 270);
 }
 const actStageNow = getPetStage(getPetXp(theme));
-if (actStageNow >= 5) {
+if (actStageNow >= 4) {
+const useActStage = actStageNow >= 5 ? 5 : 4;
 loadActionFrames(theme, (frames) => {
 if (!frames || !frames[step]) return;
 const imgT = document.getElementById('petBuddyImg');
@@ -2008,7 +2015,7 @@ imgT.src = frames[step];
 imgT.classList.add('no-flip');
 if (ACT_META[theme].crisp) imgT.classList.add('px-crisp');
 else imgT.classList.remove('px-crisp');
-});
+}, useActStage);
 }
 if (isFinish || step === 3) {
 appEl.classList.add('px-impact-bw');
@@ -2607,7 +2614,7 @@ heroImg.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
 const heroName = document.getElementById('fgHeroName');
 if (heroName) heroName.textContent = isLocked ? '??? · ' + names[st - 1] : names[st - 1];
 const fgActBtn = document.getElementById('fgActionBtn');
-if (fgActBtn) fgActBtn.classList.toggle('hidden', !(hasActionSheet(fgCurrentEl) && fgCurrentStage >= 5));
+if (fgActBtn) fgActBtn.classList.toggle('hidden', !(hasActionSheet(fgCurrentEl) && fgCurrentStage >= 4));
 if (typeof stopFgActionPreview === 'function') stopFgActionPreview();
 const heroXp = document.getElementById('fgHeroXp');
 if (heroXp) {
@@ -2686,35 +2693,40 @@ if (!metaG) return;
 if (btn) btn.textContent = '⏳ 모션 불러오는 중...';
 const restoreBtn = () => { if (btn) btn.textContent = '⚔️ 액션 4포즈 보기'; };
 const labels = metaG.labels;
+const targetStage = fgCurrentStage >= 5 ? 5 : 4;
+const useLv4 = (targetStage === 4 && typeof ACT_LV4_ROW[fgCurrentEl] === 'number');
 const showSpriteFallback = () => {
 restoreBtn();
 let step = 0;
-const isAtlas = (typeof metaG.row === 'number');
+const isAtlas = useLv4 || (typeof metaG.row === 'number');
+const sheetUrl = useLv4 ? 'act-lv4.webp' : metaG.sheet;
+const rowsCount = useLv4 ? 10 : 5;
+const rIdx = useLv4 ? ACT_LV4_ROW[fgCurrentEl] : metaG.row;
 heroImg._bgSpriteOn = true;
 heroImg.src = _TRANSPARENT_PX;
 heroImg.classList.remove('locked');
-heroImg.style.backgroundImage = "url('" + metaG.sheet + "')";
+heroImg.style.backgroundImage = "url('" + sheetUrl + "')";
 heroImg.style.backgroundRepeat = 'no-repeat';
-heroImg.style.backgroundSize = isAtlas ? '400% 500%' : '200% 200%';
+heroImg.style.backgroundSize = isAtlas ? ('400% ' + (rowsCount * 100) + '%') : '200% 200%';
 if (metaG.crisp) heroImg.classList.add('px-crisp');
 else heroImg.classList.remove('px-crisp');
 const show = () => {
 if (isAtlas) {
 const px = (step * 100 / 3).toFixed(2) + '%';
-const py = (metaG.row * 100 / 4).toFixed(2) + '%';
+const py = (rIdx * 100 / (rowsCount - 1)).toFixed(2) + '%';
 heroImg.style.backgroundPosition = px + ' ' + py;
 } else {
 const px = (step % 2) === 0 ? '0%' : '100%';
 const py = step < 2 ? '0%' : '100%';
 heroImg.style.backgroundPosition = px + ' ' + py;
 }
-if (heroName) heroName.textContent = '액션 ' + (step + 1) + '/4 · ' + labels[step];
+if (heroName) heroName.textContent = 'Lv.' + targetStage + ' 액션 ' + (step + 1) + '/4 · ' + labels[step];
 try { playClick(true, step * 4 + 4); } catch (_) {}
 };
 show();
 fgActTimer = setInterval(() => {
 step++;
-if (step >= 4) { stopFgActionPreview(); heroImg.src = getPetImgSrc(fgCurrentEl, 5); return; }
+if (step >= 4) { stopFgActionPreview(); heroImg.src = getPetImgSrc(fgCurrentEl, targetStage); return; }
 show();
 }, 420);
 };
@@ -2727,7 +2739,7 @@ heroImg.src = srcsG[step];
 heroImg.classList.remove('locked');
 if (metaG.crisp) heroImg.classList.add('px-crisp');
 else heroImg.classList.remove('px-crisp');
-if (heroName) heroName.textContent = '액션 ' + (step + 1) + '/4 · ' + labels[step];
+if (heroName) heroName.textContent = 'Lv.' + targetStage + ' 액션 ' + (step + 1) + '/4 · ' + labels[step];
 try { playClick(true, step * 4 + 4); } catch (_) {}
 };
 show();
@@ -2739,7 +2751,7 @@ return;
 }
 show();
 }, 420);
-});
+}, targetStage);
 }
 const fgActionBtnEl = document.getElementById('fgActionBtn');
 if (fgActionBtnEl) {
