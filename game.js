@@ -788,13 +788,18 @@ appEl.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) 
 }
 pxShakeRaf = requestAnimationFrame(tickPixelTrauma);
 }
+let _lastPxJuiceAt = 0;
+let _lastPxFlashAt = 0;
 function triggerPixelJuice(tier) {
 if (theme !== 'pixel' && theme !== 'mecha') return;
 try {
-const add = tier === 'large' ? 0.85 : (tier === 'medium' ? 0.42 : 0.18);
+const now = performance.now ? performance.now() : Date.now();
+if (tier === 'small' && now - _lastPxJuiceAt < 110) return;
+_lastPxJuiceAt = now;
+const add = tier === 'large' ? 0.65 : (tier === 'medium' ? 0.32 : 0.14);
 pxTrauma = Math.min(1, pxTrauma + add);
-if (tier === 'large') pxZoom = 1.028;
-else if (tier === 'medium') pxZoom = Math.max(pxZoom, 1.012);
+if (tier === 'large') pxZoom = 1.02;
+else if (tier === 'medium') pxZoom = Math.max(pxZoom, 1.01);
 if (!pxShakeRaf) {
 pxLastTime = 0;
 pxShakeRaf = requestAnimationFrame(tickPixelTrauma);
@@ -806,15 +811,16 @@ if (tier !== 'small') {
 const boss = document.getElementById('bossDragonWrap');
 if (boss) targets.push(boss);
 }
-for (const el of targets) {
-el.classList.remove('px-squash');
-void el.offsetWidth;
-el.classList.add('px-squash');
+if (targets.length) {
+targets.forEach(el => el.classList.remove('px-squash'));
+requestAnimationFrame(() => {
+targets.forEach(el => el.classList.add('px-squash'));
+});
 }
-if (tier === 'medium' || tier === 'large') {
+if ((tier === 'medium' || tier === 'large') && now - _lastPxFlashAt >= 200) {
+_lastPxFlashAt = now;
 appEl.classList.remove('px-flash');
-void appEl.offsetWidth;
-appEl.classList.add('px-flash');
+requestAnimationFrame(() => appEl.classList.add('px-flash'));
 }
 } catch (e) {}
 }
@@ -1918,9 +1924,10 @@ const _actSheetImgCache = {};
 function loadActionFrames(tKey, cb) {
 const meta = ACT_META[tKey];
 if (!meta) return;
-if (_actFrameCache[tKey]) { if (cb) cb(_actFrameCache[tKey]); return; }
+if (_actFrameCache[tKey] && _actFrameCache[tKey].length === 4) { if (cb) cb(_actFrameCache[tKey]); return; }
 const sliceFrom = (im) => {
 try {
+if (!im.naturalWidth || !im.naturalHeight) { if (cb) cb(null); return; }
 const frames = [];
 const cv = document.createElement('canvas');
 cv.width = 320; cv.height = 320;
@@ -1931,19 +1938,32 @@ const coords = (typeof meta.row === 'number')
 coords.forEach(([sx, sy]) => {
 cx.clearRect(0, 0, 320, 320);
 cx.drawImage(im, sx, sy, 320, 320, 0, 0, 320, 320);
-frames.push(cv.toDataURL('image/webp', 0.88));
+let dataUrl = '';
+try { dataUrl = cv.toDataURL('image/webp', 0.88); } catch (_) {}
+if (!dataUrl || dataUrl === 'data:,' || !dataUrl.startsWith('data:image/webp')) {
+try { dataUrl = cv.toDataURL('image/png'); } catch (_) {}
+}
+frames.push(dataUrl);
 });
+if (frames.every(u => u && u.length > 32)) {
 _actFrameCache[tKey] = frames;
 if (cb) cb(frames);
-} catch (_) {}
+} else {
+if (cb) cb(null);
+}
+} catch (_) {
+if (cb) cb(null);
+}
 };
-if (_actSheetImgCache[meta.sheet] && _actSheetImgCache[meta.sheet].complete) {
-sliceFrom(_actSheetImgCache[meta.sheet]);
+const cached = _actSheetImgCache[meta.sheet];
+if (cached && cached.complete && cached.naturalWidth > 0) {
+sliceFrom(cached);
 return;
 }
 const im = new Image();
 _actSheetImgCache[meta.sheet] = im;
 im.onload = () => sliceFrom(im);
+im.onerror = () => { if (cb) cb(null); };
 im.src = meta.sheet;
 }
 function hasActionSheet(tKey) { return !!ACT_META[tKey]; }
@@ -2654,18 +2674,63 @@ strip.appendChild(bp);
 let fgActTimer = null;
 function stopFgActionPreview() {
 if (fgActTimer) { clearInterval(fgActTimer); fgActTimer = null; }
+const heroImg = document.getElementById('fgHeroImg');
+if (heroImg && heroImg._bgSpriteOn) {
+heroImg.style.backgroundImage = '';
+heroImg.style.backgroundSize = '';
+heroImg.style.backgroundPosition = '';
+heroImg.style.backgroundRepeat = '';
+heroImg.style.objectPosition = '';
+heroImg._bgSpriteOn = false;
 }
-const fgActionBtnEl = document.getElementById('fgActionBtn');
-if (fgActionBtnEl) {
-fgActionBtnEl.addEventListener('click', () => {
+}
+const _TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function playFgActionPreview() {
 stopFgActionPreview();
 const heroImg = document.getElementById('fgHeroImg');
 const heroName = document.getElementById('fgHeroName');
+const btn = document.getElementById('fgActionBtn');
 if (!heroImg) return;
 const metaG = ACT_META[fgCurrentEl];
 if (!metaG) return;
-loadActionFrames(fgCurrentEl, (srcsG) => {
+if (btn) btn.textContent = '⏳ 모션 불러오는 중...';
+const restoreBtn = () => { if (btn) btn.textContent = '⚔️ 액션 4포즈 보기'; };
 const labels = metaG.labels;
+const showSpriteFallback = () => {
+restoreBtn();
+let step = 0;
+const isAtlas = (typeof metaG.row === 'number');
+heroImg._bgSpriteOn = true;
+heroImg.src = _TRANSPARENT_PX;
+heroImg.classList.remove('locked');
+heroImg.style.backgroundImage = "url('" + metaG.sheet + "')";
+heroImg.style.backgroundRepeat = 'no-repeat';
+heroImg.style.backgroundSize = isAtlas ? '400% 500%' : '200% 200%';
+if (metaG.crisp) heroImg.classList.add('px-crisp');
+else heroImg.classList.remove('px-crisp');
+const show = () => {
+if (isAtlas) {
+const px = (step * 100 / 3).toFixed(2) + '%';
+const py = (metaG.row * 100 / 4).toFixed(2) + '%';
+heroImg.style.backgroundPosition = px + ' ' + py;
+} else {
+const px = (step % 2) === 0 ? '0%' : '100%';
+const py = step < 2 ? '0%' : '100%';
+heroImg.style.backgroundPosition = px + ' ' + py;
+}
+if (heroName) heroName.textContent = '액션 ' + (step + 1) + '/4 · ' + labels[step];
+try { playClick(true, step * 4 + 4); } catch (_) {}
+};
+show();
+fgActTimer = setInterval(() => {
+step++;
+if (step >= 4) { stopFgActionPreview(); heroImg.src = getPetImgSrc(fgCurrentEl, 5); return; }
+show();
+}, 420);
+};
+loadActionFrames(fgCurrentEl, (srcsG) => {
+if (!srcsG || srcsG.length < 4) { showSpriteFallback(); return; }
+restoreBtn();
 let step = 0;
 const show = () => {
 heroImg.src = srcsG[step];
@@ -2685,6 +2750,12 @@ return;
 show();
 }, 420);
 });
+}
+const fgActionBtnEl = document.getElementById('fgActionBtn');
+if (fgActionBtnEl) {
+fgActionBtnEl.addEventListener('click', (e) => {
+e.stopPropagation();
+playFgActionPreview();
 });
 }
 const closeGalEl = document.getElementById('closeGalleryBtn');
@@ -3135,11 +3206,9 @@ const V5_BUFF_POOL = [
   { id:'crit', ico:'💥', name:'치명타 각성', desc:'크리티컬 확률 +25% (2배 데미지!)', apply: function(){ window.V5.critBonus += 0.25; sayPetEmote('크리티컬 UP!'); } },
   { id:'xp3', ico:'🔥', name:'XP 버닝 ×3', desc:'30초간 경험치 3배 폭발!', apply: function(){ try { triggerXpEvent(3); } catch(_){} sayPetEmote('XP ×3 버닝!'); } },
   { id:'time', ico:'⏳', name:'시간 충전', desc:'제한시간 +12초 (무제한은 +800점)', apply: function(){ if (mode === 'rush') { timeLeft = Math.min(99, timeLeft + 12); sayPetEmote('+12초 충전!'); } else { score += 800; sayPetEmote('+800점!'); } updateHud(); } },
-  { id:'gift', ico:'🎁', name:'펫 선물 상자', desc:'다른 원소펫 랜덤 1종 XP +50!', apply: function(){
-      const others = ['fire','water','earth','wind','heart','lightning','thock','pixel','mecha','forest'].filter(function(k){ return k !== theme; });
-      const pick = others[Math.floor(Math.random() * others.length)] || 'fire';
-      try { grantPetXp(pick, 50); } catch(_){}
-      sayPetEmote('다른 펫 XP+50!');
+  { id:'gift', ico:'🎁', name:'펫 선물 상자', desc:'현재 원소펫 XP +50 보너스!', apply: function(){
+      try { grantPetXp(theme, 50); } catch(_){}
+      sayPetEmote('보너스 XP+50!');
   } },
   { id:'gold', ico:'💎', name:'황금 콤보', desc:'모든 획득 점수 +50% (이번 판 누적)', apply: function(){ window.V5.scoreBonus += 0.5; sayPetEmote('점수 +50%!'); } }
 ];
