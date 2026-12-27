@@ -1947,6 +1947,9 @@ im.onload = () => sliceFrom(im);
 im.src = meta.sheet;
 }
 function hasActionSheet(tKey) { return !!ACT_META[tKey]; }
+let _lastGhostAt = 0;
+let _lastArcAt = 0;
+let _activeGhostEl = null;
 function triggerPixelComboMotion(isFinish = false) {
 const meta = ACT_META[theme];
 if (!meta) return;
@@ -1955,19 +1958,26 @@ const pWrap = document.getElementById('petBuddy');
 if (!pImg || !pWrap) return;
 const step = isFinish ? 3 : (pxActIdx % 4);
 pxActIdx = (pxActIdx + 1) % 4;
-const curRect = pImg.getBoundingClientRect();
-if (curRect.width > 0) {
-[0, 1].forEach((g) => {
+const now = performance.now ? performance.now() : Date.now();
+const wantGhost = isFinish || (now - _lastGhostAt >= 110);
+const wantArc = (step >= 2 || isFinish) && (isFinish || (now - _lastArcAt >= 160));
+const curRect = (wantGhost || wantArc) ? pImg.getBoundingClientRect() : null;
+if (wantGhost && curRect && curRect.width > 0) {
+_lastGhostAt = now;
+if (_activeGhostEl && _activeGhostEl.parentNode) _activeGhostEl.remove();
 const ghost = document.createElement('img');
 ghost.src = pImg.src;
 ghost.className = 'px-ghost-clone' + meta.ghost;
-ghost.style.left = (curRect.left - g * 12) + 'px';
+ghost.style.left = (curRect.left - 8) + 'px';
 ghost.style.top = curRect.top + 'px';
 ghost.style.width = curRect.width + 'px';
 ghost.style.height = curRect.height + 'px';
 document.body.appendChild(ghost);
-setTimeout(() => ghost.remove(), 360);
-});
+_activeGhostEl = ghost;
+setTimeout(() => {
+if (ghost.parentNode) ghost.remove();
+if (_activeGhostEl === ghost) _activeGhostEl = null;
+}, 270);
 }
 const actStageNow = getPetStage(getPetXp(theme));
 if (actStageNow >= 5) {
@@ -1980,18 +1990,19 @@ if (ACT_META[theme].crisp) imgT.classList.add('px-crisp');
 else imgT.classList.remove('px-crisp');
 });
 }
-if (step >= 2 || isFinish) {
+if (wantArc && curRect && curRect.width > 0) {
+_lastArcAt = now;
 const arc = document.createElement('div');
 arc.className = 'px-arc-slash';
 arc.style.left = (curRect.left + curRect.width * 0.92) + 'px';
 arc.style.top = (curRect.top + curRect.height * 0.48) + 'px';
 arc.innerHTML = '<svg viewBox="0 0 120 120" width="150" height="150"><path d="M18 96 Q84 62 96 14 Q108 66 42 108 Z" fill="' + meta.arc + '" stroke="#ffffff" stroke-width="3"/></svg>';
 document.body.appendChild(arc);
-setTimeout(() => arc.remove(), 340);
+setTimeout(() => arc.remove(), 290);
 }
 if (isFinish || step === 3) {
 appEl.classList.add('px-impact-bw');
-setTimeout(() => appEl.classList.remove('px-impact-bw'), 78);
+setTimeout(() => appEl.classList.remove('px-impact-bw'), 95);
 }
 clearTimeout(pxActResetTimer);
 pxActResetTimer = setTimeout(() => {
