@@ -2603,6 +2603,14 @@ const heroXpB = document.getElementById('fgHeroXp');
 if (heroXpB) heroXpB.textContent = bLocked
 ? ('미격파 · #' + (bIdx + 1) + ' / ' + BOSS_ROSTER.length + ' · 잡으면 해금!')
 : ('처치 ×' + bKills + ' · 해금 ' + getBossUnlockedCount() + ' / ' + BOSS_ROSTER.length);
+const tagB = document.getElementById('fgHeroTagline');
+const bLore = BOSS_LORE[bInfo.img];
+if (tagB) tagB.textContent = bLocked ? '아직 정체가 숨겨진 악당! 처치하면 비밀이 열려요' : (bLore ? bLore.tag : '');
+const loreBtnB = document.getElementById('fgLoreBtn');
+if (loreBtnB) {
+loreBtnB.textContent = bLocked ? '🔒 스토리 잠김' : '📖 스토리 보기';
+loreBtnB.classList.toggle('is-locked', bLocked);
+}
 const rowB = document.getElementById('fgStagesRow');
 if (rowB) {
 rowB.innerHTML = '';
@@ -2661,6 +2669,14 @@ const need = PET_THRESHOLDS[st - 1] || 0;
 heroXp.textContent = isLocked
 ? '해금 필요: ' + need + ' XP · 현재 ' + xp + ' XP'
 : '보유 XP: ' + xp + (st < 5 ? ' · 다음 진화 ' + PET_THRESHOLDS[st] + ' XP' : ' · 최고 신화 달성!');
+}
+const tagEl = document.getElementById('fgHeroTagline');
+const tLore = FG_THEME_LORE[fgCurrentEl];
+if (tagEl) tagEl.textContent = tLore ? tLore.tag : '';
+const loreBtn = document.getElementById('fgLoreBtn');
+if (loreBtn) {
+loreBtn.textContent = '📖 스토리 보기';
+loreBtn.classList.remove('is-locked');
 }
 const row = document.getElementById('fgStagesRow');
 if (row) {
@@ -2800,7 +2816,205 @@ playFgActionPreview();
 });
 }
 const closeGalEl = document.getElementById('closeGalleryBtn');
-if (closeGalEl) closeGalEl.addEventListener('click', stopFgActionPreview);
+if (closeGalEl) closeGalEl.addEventListener('click', () => { stopFgActionPreview(); closeFgLore(); });
+
+const FG_THEME_LORE = {
+  fire: {
+    badge: '🔥 불의 수호단',
+    role: '포기하지 않는 용감한 불사조 리더',
+    tag: '오타에도 다시 타오르는 용감한 불꽃 리더!',
+    story: '뜨거운 화산 키캡에서 태어난 수호단이에요. 오타가 나도 기죽지 않고 다시 불씨를 살려 내며, 아이들에게 끝까지 도전하는 용기를 전해 줘요.',
+    trait: '장난기 많은 아기 불꽃 여우에서 웅장한 태양룡을 거쳐, 하늘을 가르는 황금 신화 피닉스로 진화해요.'
+  },
+  water: {
+    badge: '💧 물의 수호단',
+    role: '차분한 집중력을 지키는 바다의 수호자',
+    tag: '젤리 수달에서 거대한 해일룡으로 반전 진화!',
+    story: '맑은 샘물 키캡 속에서 자라는 수호단이에요. 마음이 급해져 오타가 날 때 시원한 파도처럼 차분하게 리듬을 되찾아 줘요.',
+    trait: '귀여운 젤리 수달로 시작해 진주 물용, 거대한 신화 리바이어던으로 변신하는 반전 매력이 최고예요.'
+  },
+  earth: {
+    badge: '🪨 땅의 수호단',
+    role: '단단하고 믿음직한 보석 수비 대장',
+    tag: '또박또박 칠수록 단단해지는 보석 드래곤!',
+    story: '깊은 대지의 수정 키캡을 지키는 수호단이에요. 서두르지 않고 한 글자씩 정확하게 칠수록 거대한 바위와 보석의 힘이 차곡차곡 쌓여요.',
+    trait: '느긋하지만 누구보다 든든해요. 에메랄드 보석 갑옷을 두른 드래곤을 좋아하는 친구들에게 딱 맞아요.'
+  },
+  wind: {
+    badge: '🌬️ 바람의 수호단',
+    role: '구름 위를 달리는 가장 빠른 스피드 러너',
+    tag: '타자 속도가 빨라질수록 하늘을 나는 쾌감!',
+    story: '높은 구름 키캡을 타고 날아다니는 정찰 수호단이에요. 리듬감 있게 타자를 이어 가면 상쾌한 산들바람처럼 속도가 쭉쭉 올라가요.',
+    trait: '똑똑한 민트 부엉이가 날개 달린 천공 그리핀과 폭풍익을 거쳐 자유로운 바람의 정령 신화 실피드가 돼요.'
+  },
+  forest: {
+    badge: '🌿 나무의 수호단',
+    role: '숲의 평화를 품은 다정한 치유 정령',
+    tag: '유일하게 알이 아닌 작은 새싹 요정으로 출발!',
+    story: '햇살이 스며드는 초록 숲속 키캡에서 깨어나는 수호단이에요. 풀잎이 바스락거리는 편안한 소리와 함께 마음까지 차분해져요.',
+    trait: '알 대신 작은 새싹 요정으로 시작해 꽃잎 요정, 숲의 대현자를 거쳐 세계수 여신으로 아름답게 자라나요.'
+  },
+  heart: {
+    badge: '💖 마음의 수호단',
+    role: '따뜻한 응원과 친절의 힘을 쓰는 요정',
+    tag: '예절·응원 문장을 칠 때 가장 반짝이는 팀!',
+    story: '고운 말과 따뜻한 마음이 모인 분홍 키캡에서 태어났어요. 친구에게 힘이 되는 착한 문장을 칠수록 눈부신 빛이 퍼져요.',
+    trait: '토끼 요정 → 천사 유니콘 → 날개 달린 세라핌 → 신화 아모르로 이어지는 동화 같은 진화가 매력이에요.'
+  },
+  lightning: {
+    badge: '⚡ 번개의 수호단',
+    role: '짜릿한 순발력의 에너지 덩어리',
+    tag: '콤보가 이어질수록 찌릿하게 터지는 뇌신!',
+    story: '번쩍이는 구름 위 전기 키캡에서 내려온 수호단이에요. 끊기지 않는 콤보를 이어 갈수록 강력한 전류로 악당의 방패를 단숨에 뚫어요.',
+    trait: '귀여운 스파크 고양이에서 위풍당당한 뇌신 라이온, 황금빛 신화 제우스로 진화하는 순간이 가장 짜릿해요.'
+  },
+  thock: {
+    badge: '🐢 도각의 수호단',
+    role: '기분 좋은 타건감을 지키는 키캡 장인',
+    tag: '도각도각 소리와 함께 기본기를 다지는 현무!',
+    story: '키보드 왕국 가장 오래된 공방에서 태어난 전설의 수호단이에요. 맑고 기분 좋은 도각도각 소리가 꾸준한 연습의 재미를 알려 줘요.',
+    trait: '옥돌 알과 아기 옥거북에서 출발해, 키캡 갑옷을 입은 장인 거북과 웅장한 신화 현무전사로 거듭나요.'
+  },
+  pixel: {
+    badge: '👾 픽셀의 수호단',
+    role: '레트로 오락실에서 넘어온 전설의 검사',
+    tag: '번쩍이는 X자 참격! 타격감 최강 도트 검사!',
+    story: '옛날 오락실 세계의 핏빛 룬 키캡이 현실과 이어지며 합류한 수호단이에요. 눈부신 X자 참격으로 악당을 베어 버리는 액션 에이스예요.',
+    trait: '꼬마 검사에서 네온 스트라이커, 각성 블레이드를 거쳐 블러드문 검성으로 완성되는 성장 스토리가 멋져요.'
+  },
+  mecha: {
+    badge: '🤖 메카의 수호단',
+    role: '우주 기지에서 출동한 오리지널 SD 로봇',
+    tag: '정비 드론에서 우주 최강 황금 가디언까지!',
+    story: '먼 우주 궤도 기지에서 키캡 월드를 지키러 출동한 기계 수호단이에요. 정확한 조종처럼 오타 없는 타자로 에너지를 충전해 빔을 쏴요.',
+    trait: '꼬마 정비 드론 → 정찰 제트 메카 → 나이트 메카 → 에이스 어설트 → 황금 코스믹 가디언으로 합체·강화돼요.'
+  }
+};
+
+const BOSS_LORE = {
+  'boss-dragon.webp': {
+    badge: '😈 8대 악당 보스 #1',
+    role: '화염의 지배자',
+    tag: '오타를 먹으며 불꽃 갑옷을 키우는 거대 드래곤!',
+    story: '키캡 월드의 글자들을 까맣게 태워 버리려 나타난 첫 번째 보스예요. 정확한 연속 타자로 정면 승부하면 불꽃이 꺼져요.',
+    trait: '묵직하고 카리스마 넘치는 외형 덕분에 아이들이 가장 먼저 쓰러뜨리고 싶어 하는 대표 라이벌이에요.'
+  },
+  'boss-demon.webp': {
+    badge: '😈 8대 악당 보스 #2',
+    role: '장난과 혼란의 군주',
+    tag: '키캡을 몰래 바꿔 끼우는 심술쟁이 악당!',
+    story: '친구들이 서두르다가 실수하기를 기다리는 장난꾸러기 보스예요. 침착하게 자음을 하나씩 확인하면 꼼짝 못 해요.',
+    trait: '오타 3번마다 체력을 회복하며 약 올리지만, 콤보를 이어 가면 단숨에 물리칠 수 있어요.'
+  },
+  'boss-mage.webp': {
+    badge: '😈 8대 악당 보스 #3',
+    role: '글자를 뒤섞는 흑마법사',
+    tag: '어둠의 마법으로 받침을 헷갈리게 만드는 마법사!',
+    story: '밤하늘의 잉크로 받침과 쌍자음에 마법을 거는 똑똑한 보스예요. 올바른 맞춤법 문장이 가장 큰 약점이에요.',
+    trait: '속담과 교육 문장을 끝까지 정확하게 완성하면 흑마법이 산산이 깨져 버려요.'
+  },
+  'boss-titan.webp': {
+    badge: '😈 8대 악당 보스 #4',
+    role: '거대 강철 로봇',
+    tag: '두꺼운 강철 장갑을 두른 기계 군단의 보스!',
+    story: '메카 수호단의 옛 라이벌이 키캡 월드로 넘어왔어요. 단단한 장갑 덕분에 레벨을 올린 높은 ATK 공격이 큰 효과를 봐요.',
+    trait: '원소펫이 Lv.4~5로 진화해 강한 크리티컬을 터뜨릴 때 가장 통쾌한 승부를 볼 수 있어요.'
+  },
+  'boss-kraken.webp': {
+    badge: '😈 8대 악당 보스 #5',
+    role: '심해의 문어 괴수',
+    tag: '깊은 바다에서 먹물 파도를 일으키는 괴수!',
+    story: '화면 아래 심해에서 거대한 다리를 뻗어 키보드를 감싸려는 보스예요. 멈추지 않는 시원한 타자 리듬이 해결책이에요.',
+    trait: '먹물 같은 실루엣이 인상적이며, 쓰러뜨려 도감을 해금하면 화려한 컬러가 확 살아나요.'
+  },
+  'boss-frost.webp': {
+    badge: '😈 8대 악당 보스 #6',
+    role: '얼음 동굴의 거인',
+    tag: '차가운 눈보라로 손끝을 얼리려는 얼음 골렘!',
+    story: '겨울산 얼음 키캡 동굴을 지키는 거대한 수호자예요. 손가락을 풀고 리듬감 있게 두드리면 얼음 방패에 금이 가요.',
+    trait: '묵직한 바디와 푸른 얼음 결정이 멋져서 판타지 보스를 좋아하는 아이들이 좋아해요.'
+  },
+  'boss-pumpkin.webp': {
+    badge: '😈 8대 악당 보스 #7',
+    role: '유령 마을의 장난꾸러기',
+    tag: '호박 등불을 흔들며 몰래 웃는 할로윈 보스!',
+    story: '어둑한 유령 마을에서 사탕 대신 오타를 모으러 온 유쾌한 보스예요. 무섭기보다 우스꽝스러운 표정이 매력이에요.',
+    trait: '아이들도 무섭지 않게 즐기며 잡을 수 있는 개성 만점 인기 악당이에요.'
+  },
+  'boss-scorpion.webp': {
+    badge: '😈 8대 악당 보스 #8',
+    role: '반짝이는 독침 수호자',
+    tag: '보석처럼 빛나는 수정 껍데기의 마지막 악당!',
+    story: '사막 동굴의 크리스탈 키캡을 혼자 차지하려는 욕심쟁이 보스예요. 마지막 8번째 보스를 잡으면 악당 도감 올클리어!',
+    trait: '투명하게 빛나는 수정 집게와 꼬리가 특징이며, 모두 해금하면 진정한 키캡 수호자가 돼요.'
+  }
+};
+
+function openFgLore() {
+  const modal = document.getElementById('fgLoreModal');
+  if (!modal) return;
+  const badgeEl = document.getElementById('fgLoreBadge');
+  const imgEl = document.getElementById('fgLoreImg');
+  const titleEl = document.getElementById('fgLoreTitle');
+  const roleEl = document.getElementById('fgLoreRole');
+  const storyEl = document.getElementById('fgLoreStory');
+  const traitEl = document.getElementById('fgLoreTrait');
+  const ultSec = document.getElementById('fgLoreUltSec');
+  const ultEl = document.getElementById('fgLoreUlt');
+  const extraTitle = document.getElementById('fgLoreExtraTitle');
+  const extraEl = document.getElementById('fgLoreExtra');
+
+  if (fgCurrentEl === 'boss') {
+    const bIdx = Math.max(0, Math.min(BOSS_ROSTER.length - 1, fgCurrentStage - 1));
+    const bInfo = BOSS_ROSTER[bIdx];
+    const bKills = getBossKillCount(bInfo.img);
+    if (bKills === 0) {
+      if (typeof sayPetEmote === 'function') sayPetEmote('보스를 물리치면 비밀 스토리가 열려요!');
+      return;
+    }
+    const bl = BOSS_LORE[bInfo.img] || { badge: '😈 악당 보스', role: '키캡 월드의 라이벌', story: '오타를 먹고 힘을 키우는 악당이에요.', trait: '정확한 타자로 물리쳐 보세요!' };
+    if (badgeEl) badgeEl.textContent = bl.badge;
+    if (imgEl) { imgEl.src = bInfo.img; imgEl.classList.remove('px-crisp'); }
+    if (titleEl) titleEl.textContent = 'BOSS · ' + bInfo.name;
+    if (roleEl) roleEl.textContent = bl.role;
+    if (storyEl) storyEl.textContent = bl.story;
+    if (traitEl) traitEl.textContent = bl.trait;
+    if (ultSec) ultSec.hidden = true;
+    if (extraTitle) extraTitle.textContent = '⚔️ 전투 규칙 & 기록';
+    if (extraEl) extraEl.textContent = '연속 3단어(문장 2개)마다 HP가 깎이고, 오타 3회마다 +10% 회복(최대 3회)해요. 현재 처치 기록: ×' + bKills + '회!';
+  } else {
+    const tl = FG_THEME_LORE[fgCurrentEl] || FG_THEME_LORE.fire;
+    const names = PET_NAMES[fgCurrentEl] || PET_NAMES.fire;
+    const st = Math.max(1, Math.min(5, fgCurrentStage));
+    if (badgeEl) badgeEl.textContent = tl.badge;
+    if (imgEl) {
+      imgEl.src = getPetImgSrc(fgCurrentEl, st);
+      imgEl.classList.toggle('px-crisp', fgCurrentEl === 'pixel');
+    }
+    if (titleEl) titleEl.textContent = 'Lv.' + st + ' ' + (names[st - 1] || '원소펫');
+    if (roleEl) roleEl.textContent = tl.role;
+    if (storyEl) storyEl.textContent = tl.story;
+    if (traitEl) traitEl.textContent = tl.trait;
+    if (ultSec) ultSec.hidden = false;
+    if (ultEl) ultEl.textContent = ULTIMATE_NAMES[fgCurrentEl] || '원소 필살기!';
+    if (extraTitle) extraTitle.textContent = '📈 진화 계보 (Lv.1 → Lv.5)';
+    if (extraEl) extraEl.textContent = names.join(' → ') + '\n(공격력 ATK: 12 → 24 → 40 → 65 → 100)';
+  }
+  modal.hidden = false;
+  modal.style.display = 'flex';
+}
+function closeFgLore() {
+  const modal = document.getElementById('fgLoreModal');
+  if (modal) { modal.hidden = true; modal.style.display = 'none'; }
+}
+const fgLoreBtnEl = document.getElementById('fgLoreBtn');
+if (fgLoreBtnEl) fgLoreBtnEl.addEventListener('click', (e) => { e.stopPropagation(); openFgLore(); });
+const fgLoreCloseEl = document.getElementById('fgLoreCloseBtn');
+if (fgLoreCloseEl) fgLoreCloseEl.addEventListener('click', closeFgLore);
+const fgLoreOkEl = document.getElementById('fgLoreOkBtn');
+if (fgLoreOkEl) fgLoreOkEl.addEventListener('click', closeFgLore);
+const fgLoreModalEl = document.getElementById('fgLoreModal');
+if (fgLoreModalEl) fgLoreModalEl.addEventListener('click', (e) => { if (e.target === fgLoreModalEl) closeFgLore(); });
 
 function openFigureGallery(elKey) {
 fgCurrentEl = elKey && FG_THEME_ORDER.includes(elKey) ? elKey : (FG_THEME_ORDER.includes(theme) ? theme : 'fire');

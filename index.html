@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -133,12 +133,12 @@
   </div>
   <div class="ts-bottom">
     <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
-    <div class="ts-ver">v6.4 · 10대 원소펫 · 8대 보스</div>
+    <div class="ts-ver">v6.5 · 10대 원소펫 · 8대 보스</div>
   </div>
 </div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.4</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.5</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -274,12 +274,48 @@
 <div class="fg-stage-badge" id="fgStageBadge">Lv.1 · 땅</div>
 <img id="fgHeroImg" class="fg-hero-img" src="pet-earth-1.webp" alt="피규어">
 <div class="fg-hero-name" id="fgHeroName">이끼 알</div>
+<div class="fg-hero-tagline" id="fgHeroTagline"></div>
 <div class="fg-hero-xp" id="fgHeroXp">0 / 60 XP</div>
+<div class="fg-hero-btns">
 <button type="button" id="fgActionBtn" class="fg-action-btn hidden">⚔️ 액션 4포즈 보기</button>
+<button type="button" id="fgLoreBtn" class="fg-lore-btn">📖 스토리 보기</button>
+</div>
 
 </div>
 <div class="fg-stages-row" id="fgStagesRow"></div>
 <div class="fg-themes-strip" id="fgThemesStrip"></div>
+</div>
+<div class="fg-lore-backdrop" id="fgLoreModal" hidden>
+<div class="fg-lore-card" role="dialog" aria-modal="true" aria-labelledby="fgLoreTitle">
+<div class="fg-lore-head">
+<span class="fg-lore-badge" id="fgLoreBadge">불의 수호단</span>
+<button type="button" class="fg-close-btn" id="fgLoreCloseBtn" aria-label="스토리 닫기">✕</button>
+</div>
+<div class="fg-lore-hero">
+<img id="fgLoreImg" class="fg-lore-img" src="pet-fire-5.webp" alt="캐릭터">
+<div class="fg-lore-title" id="fgLoreTitle">신화 피닉스</div>
+<div class="fg-lore-role" id="fgLoreRole">용감한 불사조 리더</div>
+</div>
+<div class="fg-lore-body">
+<div class="fg-lore-sec">
+<div class="fg-lore-sec-title">🌍 키캡 월드 이야기</div>
+<div class="fg-lore-sec-text" id="fgLoreStory"></div>
+</div>
+<div class="fg-lore-sec">
+<div class="fg-lore-sec-title">✨ 특징과 매력</div>
+<div class="fg-lore-sec-text" id="fgLoreTrait"></div>
+</div>
+<div class="fg-lore-sec" id="fgLoreUltSec">
+<div class="fg-lore-sec-title">💥 대표 필살기</div>
+<div class="fg-lore-sec-text" id="fgLoreUlt"></div>
+</div>
+<div class="fg-lore-sec">
+<div class="fg-lore-sec-title" id="fgLoreExtraTitle">📈 진화 계보 (Lv.1 → Lv.5)</div>
+<div class="fg-lore-sec-text" id="fgLoreExtra"></div>
+</div>
+</div>
+<button type="button" class="fg-lore-ok-btn" id="fgLoreOkBtn">확인했어요</button>
+</div>
 </div>
 </div>
 <div class="fidget-overlay hidden" id="fidgetOverlay" aria-label="4×4 키캡 놀이">
@@ -328,16 +364,24 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=69"></script>
-<script src="game.js?v=69"></script>
+<script src="sfx.js?v=70"></script>
+<script src="game.js?v=70"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v6.4</h2>
+<h2>패치노트 · v6.5</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v6.4 (최신) · 2026-12-27</div>
+<div class="patch-ver">v6.5 (최신) · 2026-12-28</div>
+<ul>
+<li>내 피규어 도감에 한 줄 캐릭터 소개와 <strong>[📖 스토리 보기]</strong> 상세 팝업 추가</li>
+<li>10대 원소펫 수호단·8대 악당 보스 각각의 세계관 이야기, 특징, 필살기, 진화 계보 수록</li>
+<li>미격파 보스는 스토리도 비밀(<code>???</code>)로 잠겼다가 처치 시 함께 해금!</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v6.4 · 2026-12-27</div>
 <ul class="patch-list">
 <li>안드로이드·저가형 폰 픽셀 테마 렉 개선: 일반 타자 카타나·X자 참격 DOM을 캔버스 경량 렌더링으로 전환</li>
 <li>매 타자 <code>getBoundingClientRect()</code> 리플로우 캐싱 & 메가 DOM X자 참격 160ms 스로틀 적용</li>
