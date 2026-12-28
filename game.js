@@ -1489,7 +1489,45 @@ parts.push(`<circle class="hc-tip-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixe
 });
 svg.innerHTML = parts.join('');
 }
+const JAMO_COURSES = {
+  home: ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],
+  top: ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'],
+  bottom: ['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ'],
+  all: ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ','ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ','ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ','ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅒ','ㅖ']
+};
+let jamoCourse = 'home';
+let _jamoSavedOpts = null;
+function applyJamoAutoOpts() {
+  if (!_jamoSavedOpts) {
+    _jamoSavedOpts = { hint: hintOn, finger: fingerOpacity };
+  }
+  hintOn = true;
+  fingerOpacity = 0.7;
+  try { syncToggleButtons(); } catch (_) {}
+}
+function restoreJamoAutoOpts() {
+  if (_jamoSavedOpts) {
+    hintOn = _jamoSavedOpts.hint;
+    fingerOpacity = _jamoSavedOpts.finger;
+    _jamoSavedOpts = null;
+    try { syncToggleButtons(); } catch (_) {}
+  }
+}
+function syncJamoCourseBar() {
+  const bar = document.getElementById('jamoCourseBar');
+  if (bar) bar.classList.toggle('hidden', mode !== 'jamo' || !playing);
+  document.querySelectorAll('.jamo-course-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.course === jamoCourse);
+  });
+}
 function pickWord() {
+if (mode === 'jamo') {
+const jp = JAMO_COURSES[jamoCourse] || JAMO_COURSES.home;
+let jw = jp[Math.floor(Math.random() * jp.length)];
+for (let i = 0; i < 6 && jw === lastUsedWord && jp.length > 1; i++) jw = jp[Math.floor(Math.random() * jp.length)];
+lastUsedWord = jw;
+return jw;
+}
 let pool;
 if (contentType === 'sentence') {
 pool = SENTENCES;
@@ -1514,14 +1552,16 @@ const word = nextWord || pickWord();
 nextWord = pickWord();
 current = decomposeWord(word);
 typedIdx = 0;
-wordTimeMax = contentType === 'sentence'
+wordTimeMax = mode === 'jamo'
+? 999
+: (contentType === 'sentence'
 ? Math.max(9.5, 18.0 - (level - 1) * 0.9)
-: Math.max(4.8, 10.5 - (level - 1) * 0.7);
+: Math.max(4.8, 10.5 - (level - 1) * 0.7));
 wordTimeLeft = wordTimeMax;
 if (nextBossAt <= 0) {
 nextBossAt = contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6));
 }
-if (!playing) {
+if (!playing || mode === 'jamo') {
 isBossWord = false;
 bossWordsTotal = 0;
 bossWordsCleared = 0;
@@ -1748,6 +1788,7 @@ return;
 updateKeyHint();
 } else {
 totalMiss++;
+if (mode !== 'jamo') {
 missStreak++;
 if (missStreak === 5) {
 try { sayPetEmote('⚠️ 연속 오타 5회! 2번 더 틀리면 악당 승리!'); } catch (_) {}
@@ -1758,6 +1799,7 @@ missStreak = 0;
 setTimeout(() => {
 try { if (typeof endGame === 'function' && playing) endGame('악당 승리! (연속 오타 7회)'); } catch (_) {}
 }, 260);
+}
 }
 combo = 0;
 playMiss();
@@ -2402,12 +2444,17 @@ try { const _bo = document.getElementById('buffOverlay'); if (_bo) { _bo.classLi
 gameStartMs = performance.now();
 beatBestAnnounced = false;
 const bestKey = mode === 'survival' ? 'hotkey_kr_best_survival' : 'hotkey_kr_best_rush';
-targetBestScore = mode === 'free' ? 0 : (parseInt(store.get(bestKey, '0'), 10) || 0);
+targetBestScore = (mode === 'free' || mode === 'jamo') ? 0 : (parseInt(store.get(bestKey, '0'), 10) || 0);
+if (mode === 'jamo') {
+applyJamoAutoOpts();
+} else {
+restoreJamoAutoOpts();
+}
 stopFeverMusic();
 score = 0; combo = 0; maxCombo = 0; wordsCleared = 0; level = 1;
 totalHits = 0; totalMiss = 0; missStreak = 0; nextBossAt = contentType === 'sentence' ? (4 + Math.floor(Math.random() * 4)) : (5 + Math.floor(Math.random() * 6)); lives = 3; timeLeft = 60;
 shiftActive = false; nextWord = '';
-updateKeyboardLabels(); updateHud(); loadNextWord(); updateTimerBar();
+updateKeyboardLabels(); updateHud(); loadNextWord(); updateTimerBar(); syncJamoCourseBar();
 startOverlay.classList.add('hidden');
 setTimeout(resizeFx, 0);
 requestAnimationFrame(resizeFx);
@@ -2476,16 +2523,41 @@ b.classList.toggle('selected', b.dataset.content === contentType);
 });
 document.querySelectorAll('.mode-btn').forEach(btn => {
 btn.addEventListener('click', () => {
+if (btn.id === 'openFidgetBtn') return;
+if (btn.id === 'jamoModeBtn') {
+mode = 'jamo';
+startGame();
+return;
+}
 document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
 btn.classList.add('selected');
 mode = btn.dataset.mode;
+restoreJamoAutoOpts();
+syncJamoCourseBar();
 refreshRecordsUI();
 });
 });
-document.getElementById('startBtn').addEventListener('click', startGame);
+document.querySelectorAll('.jamo-course-btn').forEach(btn => {
+btn.addEventListener('click', (e) => {
+e.stopPropagation();
+jamoCourse = btn.dataset.course || 'home';
+syncJamoCourseBar();
+if (playing && mode === 'jamo') {
+nextWord = '';
+loadNextWord();
+}
+});
+});
+document.getElementById('startBtn').addEventListener('click', () => {
+if (mode === 'jamo') mode = 'rush';
+startGame();
+});
 document.getElementById('retryBtn').addEventListener('click', startGame);
 document.getElementById('backMenuBtn').addEventListener('click', () => {
 overOverlay.classList.add('hidden');
+restoreJamoAutoOpts();
+if (mode === 'jamo') mode = 'rush';
+syncJamoCourseBar();
 refreshRecordsUI();
 startOverlay.classList.remove('hidden');
 });
@@ -2493,6 +2565,9 @@ document.getElementById('menuBtn').addEventListener('click', () => {
 playing = false;
 stopFeverMusic();
 appEl.classList.remove('fever');
+restoreJamoAutoOpts();
+if (mode === 'jamo') mode = 'rush';
+syncJamoCourseBar();
 refreshRecordsUI();
 startOverlay.classList.remove('hidden');
 overOverlay.classList.add('hidden');

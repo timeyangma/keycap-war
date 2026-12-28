@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -108,6 +108,12 @@
 <div class="next-preview" id="nextPreview"><span class="np-tag">다음</span><span id="nextWordText">—</span></div>
 <div class="score-pop" id="scorePop">+100</div>
 <div class="floating-pop" id="slamPop">쾅!</div>
+<div class="jamo-course-bar hidden" id="jamoCourseBar" aria-label="자리 연습 단계">
+<button type="button" class="jamo-course-btn active" data-course="home">기본자리</button>
+<button type="button" class="jamo-course-btn" data-course="top">윗줄</button>
+<button type="button" class="jamo-course-btn" data-course="bottom">아랫줄</button>
+<button type="button" class="jamo-course-btn" data-course="all">전체</button>
+</div>
 <div class="word-rack" id="wordRack"></div>
 <div class="jamo-strip" id="jamoStrip"></div>
 <div class="live-stats-pill" id="liveStatsPill">오타 <span class="ls-miss" id="missCountText">0</span> · <span class="ls-spd" id="speedCpmText">0</span>타</div>
@@ -133,12 +139,12 @@
   </div>
   <div class="ts-bottom">
     <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
-    <div class="ts-ver">v6.5 · 10대 원소펫 · 8대 보스</div>
+    <div class="ts-ver">v6.6 · 10대 원소펫 · 8대 보스</div>
   </div>
 </div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.5</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.6</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -169,6 +175,10 @@
 <button class="mode-btn fidget-launch-btn" id="openFidgetBtn" type="button">
 4×4 놀이
 <small>무한 클릭</small>
+</button>
+<button class="mode-btn jamo-launch-btn" id="jamoModeBtn" data-mode="jamo" type="button">
+자리 연습
+<small>초보용</small>
 </button>
 </div>
 <div class="records-row">
@@ -364,16 +374,24 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=70"></script>
-<script src="game.js?v=70"></script>
+<script src="sfx.js?v=71"></script>
+<script src="game.js?v=71"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v6.5</h2>
+<h2>패치노트 · v6.6</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v6.5 (최신) · 2026-12-28</div>
+<div class="patch-ver">v6.6 (최신) · 2026-12-28</div>
+<ul>
+<li>첫 메인 화면 2×2 대칭으로 <strong>[자리 연습 · 초보용]</strong> 버튼 추가!</li>
+<li><strong>4단계 코스</strong>: 기본자리(ㅁㄴㅇㄹ·ㅓㅏㅣ) → 윗줄 → 아랫줄 → 전체(+쌍자음)</li>
+<li>초보자 배려: <strong>힌트 + 손가락 가이드(70%) 자동 ON</strong>, 오타 시 다시 치는 기존 메커니즘 유지, 보스/악당 승리 없이 편안하게 XP 성장!</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v6.5 · 2026-12-28</div>
 <ul>
 <li>내 피규어 도감에 한 줄 캐릭터 소개와 <strong>[📖 스토리 보기]</strong> 상세 팝업 추가</li>
 <li>10대 원소펫 수호단·8대 악당 보스 각각의 세계관 이야기, 특징, 필살기, 진화 계보 수록</li>
