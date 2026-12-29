@@ -3627,6 +3627,33 @@ function openBossBuffPicker() {
   ov.setAttribute('aria-hidden', 'false');
 }
 
+// v6.7: main-scope bridge for standalone Guardian Raid IIFE
+window.KC_RAID = {
+  roster: BOSS_ROSTER,
+  start: function () {
+    mode = 'free';
+    try { restoreJamoAutoOpts(); } catch (_) {}
+    startGame();
+    appEl.classList.remove('fever');
+  },
+  stop: function () {
+    playing = false;
+    try { stopFeverMusic(); } catch (_) {}
+    appEl.classList.remove('fever');
+  },
+  stats: function () {
+    return { theme: theme, hits: totalHits, miss: totalMiss };
+  },
+  reward: function (cleared, bossImg) {
+    try {
+      if (cleared) {
+        grantPetXp(theme, 25);
+        if (bossImg) recordBossKill(bossImg);
+      }
+    } catch (_) {}
+  }
+};
+
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
 const _toolsToggle = document.getElementById('toolsToggleBtn');
@@ -3927,8 +3954,8 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     const d = new Date(slot * 600000);
     const hh = String(d.getHours()).padStart(2, '0');
     const mm = String(d.getMinutes()).padStart(2, '0');
-    const roster = (typeof BOSS_ROSTER !== 'undefined' && BOSS_ROSTER.length)
-      ? BOSS_ROSTER
+    const roster = (window.KC_RAID && window.KC_RAID.roster && window.KC_RAID.roster.length)
+      ? window.KC_RAID.roster
       : [{ name: '암흑 드래곤', img: 'boss-dragon.webp' }];
     return { slot, label: hh + ':' + mm + ' 정시 보스', boss: roster[slot % roster.length] };
   }
@@ -4131,6 +4158,7 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     state.active = false;
     clearInterval(state.tickId);
     clearInterval(state.timerId);
+    try { if (window.KC_RAID && window.KC_RAID.stop) window.KC_RAID.stop(); } catch(_){}
     if (appNode) appNode.classList.remove('raid-mode');
     if (raidHud) raidHud.classList.add('hidden');
     if (raidFeed) raidFeed.classList.add('hidden');
@@ -4142,14 +4170,13 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     state.active = false;
     clearInterval(state.tickId);
     clearInterval(state.timerId);
-    try { playing = false; } catch(_){}
-    try { stopFeverMusic(); } catch(_){}
+    try { if (window.KC_RAID && window.KC_RAID.stop) window.KC_RAID.stop(); } catch(_){}
+    const st = (window.KC_RAID && window.KC_RAID.stats) ? window.KC_RAID.stats() : { hits: 0, miss: 0 };
     const { myIdx } = getSortedRanks();
     const myRank = myIdx + 1;
-    const acc = (typeof totalHits !== 'undefined' && typeof totalMiss !== 'undefined' && (totalHits + totalMiss) > 0)
-      ? Math.round((totalHits / (totalHits + totalMiss)) * 100) : 100;
-    try { if (cleared && typeof grantPetXp === 'function') grantPetXp(theme, 25); } catch(_){}
-    try { if (cleared && state.boss && state.boss.img && typeof recordBossKill === 'function') recordBossKill(state.boss.img); } catch(_){}
+    const acc = (st.hits + st.miss) > 0
+      ? Math.round((st.hits / (st.hits + st.miss)) * 100) : 100;
+    try { if (cleared && window.KC_RAID && window.KC_RAID.reward) window.KC_RAID.reward(true, state.boss && state.boss.img); } catch(_){}
 
     const badges = [];
     if (cleared && state.lastHitter === '나') badges.push('⚔️ 막타 영웅');
@@ -4187,8 +4214,15 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     state.active = true;
 
     try {
-      mode = 'free';
-      if (typeof startGame === 'function') startGame();
+      if (window.KC_RAID && typeof window.KC_RAID.start === 'function') window.KC_RAID.start();
+    } catch(_){}
+    try {
+      const so = document.getElementById('startOverlay');
+      if (so) so.classList.add('hidden');
+      const ts = document.getElementById('titleSplash');
+      if (ts) { ts.classList.add('hide'); ts.style.display = 'none'; }
+      const ov = document.getElementById('overOverlay');
+      if (ov) ov.classList.add('hidden');
     } catch(_){}
     try {
       const bImg = document.querySelector('#bossDragonWrap .boss-dragon-img');
