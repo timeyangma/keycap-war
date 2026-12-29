@@ -4181,7 +4181,7 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     const badges = [];
     if (cleared && state.lastHitter === '나') badges.push('⚔️ 막타 영웅');
     if (myRank <= 3) badges.push('👑 톱 딜러 #' + myRank);
-    if (acc >= 95 && totalHits >= 10) badges.push('🎯 정확도 킹');
+    if (acc >= 95 && st.hits >= 10) badges.push('🎯 정확도 킹');
     if (!badges.length) badges.push('🤝 수호단 꾸준상');
 
     const titleEl = document.getElementById('raidResTitle');
