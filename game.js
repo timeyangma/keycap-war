@@ -1716,7 +1716,9 @@ appEl.classList.add('shake-sm');
 }
 renderJamoStrip();
 if (isBossWord) { try { applyPetHitDamage(); } catch(_){} updateBossUI(); }
+if (window.RAID && window.RAID.active) { try { window.RAID.onHit(false); } catch(_){} }
 if (typedIdx >= current.flat.length) {
+if (window.RAID && window.RAID.active) { try { window.RAID.onHit(true); } catch(_){} }
 wordsCleared++;
 combo++;
 if (combo > maxCombo) maxCombo = combo;
@@ -3875,4 +3877,363 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     }
     if (t.id === 'showcaseOverlay') { closeShowcase(); }
   }, true);
+})();
+
+
+// v6.7: 수호단 총공격 레이드 (10분 단위 정시 보스 + 동료 원소펫 20마리 AI 협동)
+(function initGuardianRaid() {
+  const RAID_DURATION = 90;
+  const RAID_MAX_HP = 12000;
+  const ALLY_THEMES = ['fire','water','earth','wind','forest','lightning','heart','thock','pixel','mecha'];
+  const ALLY_COLORS = {
+    fire: '#ff6b35', water: '#38bdf8', earth: '#d99b43', wind: '#7dd3fc',
+    forest: '#4ade80', lightning: '#facc15', heart: '#f472b6', thock: '#c084fc',
+    pixel: '#22d3ee', mecha: '#fb7185'
+  };
+  const ALLY_NAMES = [
+    '불꽃여우','파도슬라임','바위거북','바람토끼','새싹요정',
+    '번개냥이','하트구미호','도각로봇','픽셀기사','메카베어',
+    '용암꼬마','이슬고래','흙곰돌이','구름매','이끼부엉',
+    '스파크독','별빛토끼','키캡요정','레트로용','강철늑대'
+  ];
+
+  const appNode = document.getElementById('app');
+  const raidHud = document.getElementById('raidHud');
+  const raidFeed = document.getElementById('raidFeed');
+  const raidSwarm = document.getElementById('raidSwarm');
+  const raidLaunchBtn = document.getElementById('raidLaunchBtn');
+  const raidResModal = document.getElementById('raidResultModal');
+  const raidResRetryBtn = document.getElementById('raidResRetryBtn');
+  const raidResHomeBtn = document.getElementById('raidResHomeBtn');
+
+  let state = {
+    active: false,
+    slot: 0,
+    boss: null,
+    hp: RAID_MAX_HP,
+    maxHp: RAID_MAX_HP,
+    timeLeft: RAID_DURATION,
+    teamCombo: 0,
+    fever: false,
+    allies: [],
+    myDmg: 0,
+    lastHitter: '',
+    tickId: null,
+    timerId: null
+  };
+
+  function getSlotInfo() {
+    const slot = Math.floor(Date.now() / 600000);
+    const d = new Date(slot * 600000);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const roster = (typeof BOSS_ROSTER !== 'undefined' && BOSS_ROSTER.length)
+      ? BOSS_ROSTER
+      : [{ name: '암흑 드래곤', img: 'boss-dragon.webp' }];
+    return { slot, label: hh + ':' + mm + ' 정시 보스', boss: roster[slot % roster.length] };
+  }
+
+  function buildSwarm() {
+    if (!raidSwarm) return;
+    raidSwarm.innerHTML = '';
+    state.allies = ALLY_NAMES.map((name, i) => {
+      const th = ALLY_THEMES[i % ALLY_THEMES.length];
+      const st = (i % 3) + 1;
+      const pctX = 6 + (i / (ALLY_NAMES.length - 1)) * 88;
+      const bottomPx = (i % 2 === 0 ? 4 : 28) + Math.round(Math.sin(i * 0.7) * 5);
+      const el = document.createElement('div');
+      el.className = 'raid-ally';
+      el.style.left = pctX.toFixed(1) + '%';
+      el.style.bottom = bottomPx + 'px';
+      const img = document.createElement('img');
+      img.src = 'pet-' + th + '-' + st + '.webp';
+      img.alt = name;
+      el.appendChild(img);
+      raidSwarm.appendChild(el);
+      return {
+        name, theme: th, dmg: 0, el,
+        power: 0.75 + Math.random() * 0.85,
+        color: ALLY_COLORS[th] || '#ffe066'
+      };
+    });
+  }
+
+  function spawnBeam(fromEl, color, isMe) {
+    const bossEl = document.getElementById('bossDragonWrap');
+    if (!fromEl || !bossEl) return;
+    const fr = fromEl.getBoundingClientRect();
+    const br = bossEl.getBoundingClientRect();
+    if (!fr.width || !br.width) return;
+    const x1 = fr.left + fr.width * 0.5;
+    const y1 = fr.top + fr.height * 0.4;
+    const x2 = br.left + br.width * (0.35 + Math.random() * 0.3);
+    const y2 = br.top + br.height * (0.35 + Math.random() * 0.3);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const b = document.createElement('div');
+    b.className = 'raid-beam' + (isMe ? ' me-beam' : '');
+    b.style.left = x1 + 'px';
+    b.style.top = y1 + 'px';
+    b.style.width = len + 'px';
+    b.style.color = color;
+    b.style.background = isMe ? 'linear-gradient(90deg, #fff59d, #ff9800, #ff2e55)' : color;
+    b.style.transform = 'rotate(' + ang + 'deg)';
+    document.body.appendChild(b);
+    setTimeout(() => { try { b.remove(); } catch(_){} }, 270);
+  }
+
+  function spawnPop(text, color, big) {
+    const bossEl = document.getElementById('bossDragonWrap');
+    if (!bossEl) return;
+    const r = bossEl.getBoundingClientRect();
+    if (!r.width) return;
+    const el = document.createElement('div');
+    el.className = 'raid-dmg-pop';
+    el.style.left = Math.round(r.left + r.width * (0.28 + Math.random() * 0.44)) + 'px';
+    el.style.top = Math.round(r.top + r.height * (0.18 + Math.random() * 0.3)) + 'px';
+    el.style.color = color;
+    el.style.fontSize = big ? '21px' : '13px';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => { try { el.remove(); } catch(_){} }, 700);
+  }
+
+  function pushFeed(text, cls) {
+    if (!raidFeed) return;
+    const d = document.createElement('div');
+    d.className = 'raid-feed-line' + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    raidFeed.prepend(d);
+    while (raidFeed.children.length > 4) {
+      raidFeed.removeChild(raidFeed.lastChild);
+    }
+  }
+
+  function pulseBoss() {
+    const bossEl = document.getElementById('bossDragonWrap');
+    if (!bossEl) return;
+    bossEl.classList.add('raid-hit');
+    setTimeout(() => bossEl.classList.remove('raid-hit'), 110);
+  }
+
+  function getSortedRanks() {
+    const list = state.allies.map(a => ({ name: a.name, dmg: a.dmg, me: false }));
+    list.push({ name: '나', dmg: state.myDmg, me: true });
+    list.sort((a, b) => b.dmg - a.dmg);
+    const myIdx = list.findIndex(x => x.me);
+    return { list, myIdx };
+  }
+
+  function updateRaidUI() {
+    const pct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+    const fill = document.getElementById('raidHpFill');
+    const txt = document.getElementById('raidHpText');
+    const tBadge = document.getElementById('raidTimerBadge');
+    const pBadge = document.getElementById('raidPhaseBadge');
+    const cLbl = document.getElementById('raidComboLbl');
+    const cFill = document.getElementById('raidComboFill');
+    const mRank = document.getElementById('raidMiniRank');
+
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    if (txt) txt.textContent = Math.ceil(pct) + '% · ' + Math.round(state.hp).toLocaleString() + ' / ' + state.maxHp.toLocaleString();
+    if (tBadge) {
+      const s = Math.max(0, Math.ceil(state.timeLeft));
+      tBadge.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+    if (pBadge) {
+      if (pct <= 30 || state.fever) {
+        pBadge.textContent = '🔥 FEVER x2!';
+        pBadge.className = 'raid-phase-badge fever';
+      } else if (pct <= 60) {
+        pBadge.textContent = '🛡️ 보호막 패턴';
+        pBadge.className = 'raid-phase-badge shield';
+      } else {
+        pBadge.textContent = '1단계 총공격';
+        pBadge.className = 'raid-phase-badge';
+      }
+    }
+    if (cLbl) cLbl.textContent = state.fever ? 'FEVER x2!' : 'TEAM ' + state.teamCombo;
+    if (cFill) cFill.style.width = Math.min(100, (state.teamCombo % 100)) + '%';
+    if (mRank) {
+      const { list, myIdx } = getSortedRanks();
+      const prev = myIdx > 0 ? '#' + myIdx + ' ' + list[myIdx - 1].name + ' · ' : '';
+      const meTxt = '#' + (myIdx + 1) + ' 나 ' + state.myDmg;
+      mRank.textContent = prev + meTxt;
+    }
+  }
+
+  function applyDmg(amount, sourceName, isMe, isCrit) {
+    if (!state.active) return;
+    const mult = (state.fever || (state.hp / state.maxHp) <= 0.30) ? 2 : 1;
+    const finalDmg = Math.max(1, Math.round(amount * mult));
+    state.hp = Math.max(0, state.hp - finalDmg);
+    state.teamCombo++;
+    if (state.teamCombo > 0 && state.teamCombo % 100 === 0 && !state.fever) {
+      state.fever = true;
+      pushFeed('🔥 합동 FEVER x2!', 'crit');
+      spawnPop('🔥 FEVER x2!', '#ffe047', true);
+      setTimeout(() => { state.fever = false; updateRaidUI(); }, 10000);
+    }
+    if (isMe) {
+      state.myDmg += finalDmg;
+      state.lastHitter = '나';
+      pulseBoss();
+      spawnPop((isCrit ? '💥 CRIT -' : '⚡ -') + finalDmg, '#ffe047', true);
+      pushFeed('나 +' + finalDmg + (isCrit ? '!' : ''), 'me');
+    } else {
+      state.lastHitter = sourceName;
+      if (Math.random() < 0.55) {
+        spawnPop((isCrit ? 'CRIT -' : '-') + finalDmg, isCrit ? '#ffd166' : '#ffffff', isCrit);
+      }
+      if (Math.random() < 0.65) {
+        pushFeed(sourceName + ' +' + finalDmg, isCrit ? 'crit' : '');
+      }
+    }
+    updateRaidUI();
+    if (state.hp <= 0) {
+      finishRaid(true);
+    }
+  }
+
+  function startSwarmLoop() {
+    clearInterval(state.tickId);
+    clearInterval(state.timerId);
+    state.tickId = setInterval(() => {
+      if (!state.active) return;
+      const count = (state.fever || Math.random() < 0.35) ? 2 : 1;
+      for (let k = 0; k < count; k++) {
+        const ally = state.allies[Math.floor(Math.random() * state.allies.length)];
+        if (!ally) continue;
+        const isCrit = Math.random() < 0.14;
+        const dmg = Math.round((16 + Math.random() * 24) * ally.power * (isCrit ? 1.8 : 1));
+        ally.dmg += dmg;
+        ally.el.classList.add('jump');
+        setTimeout(() => ally.el.classList.remove('jump'), 160);
+        spawnBeam(ally.el, ally.color, false);
+        applyDmg(dmg, ally.name, false, isCrit);
+        if (!state.active) break;
+      }
+    }, 460);
+
+    state.timerId = setInterval(() => {
+      if (!state.active) return;
+      state.timeLeft -= 0.5;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        finishRaid(false);
+        return;
+      }
+      updateRaidUI();
+    }, 500);
+  }
+
+  function stopRaid() {
+    state.active = false;
+    clearInterval(state.tickId);
+    clearInterval(state.timerId);
+    if (appNode) appNode.classList.remove('raid-mode');
+    if (raidHud) raidHud.classList.add('hidden');
+    if (raidFeed) raidFeed.classList.add('hidden');
+    if (raidSwarm) raidSwarm.classList.add('hidden');
+    if (raidResModal) raidResModal.classList.add('hidden');
+  }
+
+  function finishRaid(cleared) {
+    state.active = false;
+    clearInterval(state.tickId);
+    clearInterval(state.timerId);
+    try { playing = false; } catch(_){}
+    try { stopFeverMusic(); } catch(_){}
+    const { myIdx } = getSortedRanks();
+    const myRank = myIdx + 1;
+    const acc = (typeof totalHits !== 'undefined' && typeof totalMiss !== 'undefined' && (totalHits + totalMiss) > 0)
+      ? Math.round((totalHits / (totalHits + totalMiss)) * 100) : 100;
+    try { if (cleared && typeof grantPetXp === 'function') grantPetXp(theme, 25); } catch(_){}
+    try { if (cleared && state.boss && state.boss.img && typeof recordBossKill === 'function') recordBossKill(state.boss.img); } catch(_){}
+
+    const badges = [];
+    if (cleared && state.lastHitter === '나') badges.push('⚔️ 막타 영웅');
+    if (myRank <= 3) badges.push('👑 톱 딜러 #' + myRank);
+    if (acc >= 95 && totalHits >= 10) badges.push('🎯 정확도 킹');
+    if (!badges.length) badges.push('🤝 수호단 꾸준상');
+
+    const titleEl = document.getElementById('raidResTitle');
+    const bossEl = document.getElementById('raidResBoss');
+    const badgesEl = document.getElementById('raidResBadges');
+    const dmgEl = document.getElementById('raidResDmg');
+    const rankEl = document.getElementById('raidResRank');
+    const accEl = document.getElementById('raidResAcc');
+    if (titleEl) titleEl.textContent = cleared ? '보스 격파 성공! 🎉' : '아쉽게 시간 종료!';
+    if (bossEl) bossEl.textContent = (state.boss ? state.boss.name : '암흑 드래곤') + ' · ' + Math.ceil(state.timeLeft) + '초 남음';
+    if (badgesEl) badgesEl.innerHTML = badges.map(b => '<span class="raid-badge">' + b + '</span>').join('');
+    if (dmgEl) dmgEl.textContent = state.myDmg.toLocaleString();
+    if (rankEl) rankEl.textContent = '#' + myRank + ' / 21';
+    if (accEl) accEl.textContent = acc + '%';
+    if (raidResModal) raidResModal.classList.remove('hidden');
+  }
+
+  function startRaid() {
+    stopRaid();
+    const info = getSlotInfo();
+    state.slot = info.slot;
+    state.boss = info.boss;
+    state.hp = RAID_MAX_HP;
+    state.maxHp = RAID_MAX_HP;
+    state.timeLeft = RAID_DURATION;
+    state.teamCombo = 0;
+    state.fever = false;
+    state.myDmg = 0;
+    state.lastHitter = '';
+    state.active = true;
+
+    try {
+      mode = 'free';
+      if (typeof startGame === 'function') startGame();
+    } catch(_){}
+    try {
+      const bImg = document.querySelector('#bossDragonWrap .boss-dragon-img');
+      if (bImg && info.boss && info.boss.img) bImg.src = info.boss.img;
+    } catch(_){}
+    const sb = document.getElementById('raidSlotBadge');
+    const bt = document.getElementById('raidBossTitle');
+    if (sb) sb.textContent = info.label;
+    if (bt) bt.textContent = info.boss.name + ' (AI 협동)';
+
+    if (appNode) appNode.classList.add('raid-mode');
+    if (raidHud) raidHud.classList.remove('hidden');
+    if (raidFeed) { raidFeed.innerHTML = ''; raidFeed.classList.remove('hidden'); }
+    if (raidSwarm) raidSwarm.classList.remove('hidden');
+    buildSwarm();
+    pushFeed('🐉 수호단 20마리 집결!', 'crit');
+    updateRaidUI();
+    startSwarmLoop();
+  }
+
+  function onHit(isWordClear) {
+    if (!state.active) return;
+    const isCrit = isWordClear ? (Math.random() < 0.35) : (Math.random() < 0.16);
+    const dmg = isWordClear ? (isCrit ? 185 : 115) : (isCrit ? 48 : 26);
+    const anchor = document.getElementById('wordRack') || document.getElementById('deck');
+    spawnBeam(anchor, '#ffe047', true);
+    applyDmg(dmg, '나', true, isCrit);
+  }
+
+  if (raidLaunchBtn) raidLaunchBtn.addEventListener('click', startRaid);
+  if (raidResRetryBtn) raidResRetryBtn.addEventListener('click', startRaid);
+  if (raidResHomeBtn) raidResHomeBtn.addEventListener('click', () => {
+    stopRaid();
+    const so = document.getElementById('startOverlay');
+    if (so) so.classList.remove('hidden');
+  });
+  const bh = document.getElementById('backHomeBtn');
+  if (bh) bh.addEventListener('click', stopRaid);
+  const mb = document.getElementById('menuBtn');
+  if (mb) mb.addEventListener('click', stopRaid);
+
+  window.RAID = {
+    get active() { return state.active; },
+    start: startRaid,
+    stop: stopRaid,
+    onHit: onHit
+  };
 })();
