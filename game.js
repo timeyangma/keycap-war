@@ -3929,9 +3929,8 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
   const raidFeed = document.getElementById('raidFeed');
   const raidSwarm = document.getElementById('raidSwarm');
   const raidLaunchBtn = document.getElementById('raidLaunchBtn');
-  const raidResModal = document.getElementById('raidResultModal');
-  const raidResRetryBtn = document.getElementById('raidResRetryBtn');
-  const raidResHomeBtn = document.getElementById('raidResHomeBtn');
+  // #raidResultModal and its buttons are parsed after game.js, so look them up on demand
+  const getRaidResModal = function () { return document.getElementById('raidResultModal'); };
 
   let state = {
     active: false,
@@ -4163,7 +4162,7 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     if (raidHud) raidHud.classList.add('hidden');
     if (raidFeed) raidFeed.classList.add('hidden');
     if (raidSwarm) raidSwarm.classList.add('hidden');
-    if (raidResModal) raidResModal.classList.add('hidden');
+    const _rm = getRaidResModal(); if (_rm) _rm.classList.add('hidden');
   }
 
   function finishRaid(cleared) {
@@ -4196,7 +4195,7 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     if (dmgEl) dmgEl.textContent = state.myDmg.toLocaleString();
     if (rankEl) rankEl.textContent = '#' + myRank + ' / 21';
     if (accEl) accEl.textContent = acc + '%';
-    if (raidResModal) raidResModal.classList.remove('hidden');
+    const _rm = getRaidResModal(); if (_rm) _rm.classList.remove('hidden');
   }
 
   function startRaid() {
@@ -4253,12 +4252,17 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
   }
 
   if (raidLaunchBtn) raidLaunchBtn.addEventListener('click', startRaid);
-  if (raidResRetryBtn) raidResRetryBtn.addEventListener('click', startRaid);
-  if (raidResHomeBtn) raidResHomeBtn.addEventListener('click', () => {
-    stopRaid();
-    const so = document.getElementById('startOverlay');
-    if (so) so.classList.remove('hidden');
-  });
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#raidResRetryBtn')) { e.preventDefault(); startRaid(); return; }
+    if (t.closest('#raidResHomeBtn')) {
+      e.preventDefault();
+      stopRaid();
+      const so = document.getElementById('startOverlay');
+      if (so) so.classList.remove('hidden');
+    }
+  }, true);
   const bh = document.getElementById('backHomeBtn');
   if (bh) bh.addEventListener('click', stopRaid);
   const mb = document.getElementById('menuBtn');
