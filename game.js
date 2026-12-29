@@ -3640,6 +3640,12 @@ window.KC_RAID = {
     playing = false;
     try { stopFeverMusic(); } catch (_) {}
     appEl.classList.remove('fever');
+    try {
+      const sel = document.querySelector('.mode-btn.selected');
+      mode = (sel && sel.dataset.mode && sel.dataset.mode !== 'jamo') ? sel.dataset.mode : 'rush';
+      if (typeof syncJamoCourseBar === 'function') syncJamoCourseBar();
+      refreshRecordsUI();
+    } catch (_) {}
   },
   stats: function () {
     return { theme: theme, hits: totalHits, miss: totalMiss };
