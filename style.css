@@ -1160,3 +1160,25 @@ body[data-theme="lightning"] #startOverlay .modal .mode-btn.selected small{
 }
 .raid-btn-primary { background: linear-gradient(135deg, #ff7b29, #ff2e55); color: #fff; }
 .raid-btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+
+/* v6.7: 24fps Attack Clash Title Video (GitHub Pages) */
+.title-splash{position:fixed;inset:0;z-index:12000;overflow:hidden;background:#0a0e1c;}
+.title-splash > *:not(.ts-bg-video){position:relative;z-index:2;}
+.ts-bg-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:0;pointer-events:none;
+}
+.title-splash::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg, rgba(10,14,28,0.42) 0%, rgba(10,14,28,0.02) 32%, rgba(10,14,28,0.04) 68%, rgba(8,10,20,0.78) 100%);
+}
+.ts-logo{will-change:transform;animation:tsLogoFloat 3.2s ease-in-out infinite;}
+@keyframes tsLogoFloat{0%,100%{transform:translate3d(0,0,0);}50%{transform:translate3d(0,-4px,0);}}
+.ts-start-btn{position:relative;overflow:hidden;}
+.ts-start-btn::after{
+  content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;pointer-events:none;
+  background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.68) 50%, transparent 80%);
+  transform:skewX(-20deg);
+  animation:tsBtnShine 3.2s ease-in-out infinite;
+}
+@keyframes tsBtnShine{0%,58%{left:-120%;}100%{left:165%;}}
