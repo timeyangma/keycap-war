@@ -1182,3 +1182,290 @@ body[data-theme="lightning"] #startOverlay .modal .mode-btn.selected small{
   animation:tsBtnShine 3.2s ease-in-out infinite;
 }
 @keyframes tsBtnShine{0%,58%{left:-120%;}100%{left:165%;}}
+
+/* v6.8: Keycap Beat (4-Lane Figurine Rhythm Game) */
+.beat-launch-btn {
+  width: 100%; margin: 8px 0 6px; padding: 11px 14px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(124, 210, 255, 0.55);
+  background: linear-gradient(135deg, #252b63 0%, #5b2e91 52%, #1d7588 100%);
+  color: #fff; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  box-shadow: 0 6px 16px rgba(64, 58, 168, 0.34);
+  transition: transform 0.12s ease;
+}
+.beat-launch-btn:active { transform: scale(0.98); }
+.blb-main { font-size: 14px; font-weight: 900; letter-spacing: -0.2px; }
+.blb-sub { font-size: 11px; color: #d8ecff; font-weight: 600; }
+
+.beat-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  background: radial-gradient(circle at 50% 18%, #2c2459 0%, #12122b 58%, #0a0b1a 100%);
+  color: #fff; display: flex; flex-direction: column; overflow: hidden;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.beat-overlay.hidden, .beat-lobby.hidden, .beat-stage.hidden,
+.beat-picker.hidden, .beat-res-overlay.hidden { display: none !important; }
+
+.beat-lobby {
+  flex: 1; display: flex; flex-direction: column; max-width: 480px; width: 100%;
+  margin: 0 auto; padding: 14px 16px 20px; overflow-y: auto; gap: 12px;
+}
+.beat-lobby-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.beat-lobby-title { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+.beat-icon-btn {
+  border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+  color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.beat-best-pill {
+  font-size: 11px; font-weight: 800; color: #ffe066;
+  background: rgba(255,224,102,0.15); border: 1px solid rgba(255,224,102,0.4);
+  padding: 5px 10px; border-radius: 999px;
+}
+.beat-lobby-sub { font-size: 12px; color: #cbd5f5; margin: 0; text-align: center; line-height: 1.45; }
+
+.beat-song-list { display: flex; flex-direction: column; gap: 8px; }
+.beat-song-card {
+  width: 100%; text-align: left; cursor: pointer; border-radius: 14px; padding: 11px 14px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #fff;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.beat-song-card.selected {
+  border-color: #7ee8fa;
+  background: linear-gradient(135deg, rgba(126,232,250,0.2), rgba(168,85,247,0.24));
+  box-shadow: 0 0 0 1px rgba(126,232,250,0.35), 0 6px 14px rgba(0,0,0,0.28);
+}
+.beat-song-card:active { transform: scale(0.985); }
+.bsc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.bsc-name { font-size: 15px; font-weight: 900; }
+.bsc-bpm { font-size: 11px; font-weight: 800; color: #ffe066; }
+.bsc-desc { font-size: 11px; color: #d3dbf7; }
+
+.beat-slots-wrap {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 12px;
+}
+.beat-slots-lbl { font-size: 12px; font-weight: 800; margin-bottom: 9px; color: #e2e8ff; }
+.beat-slots-lbl small { font-weight: 600; color: #9fb0e0; }
+.beat-slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.beat-slot-btn {
+  border: 1.5px solid var(--lc, #7ee8fa); background: rgba(255,255,255,0.08);
+  border-radius: 13px; padding: 8px 4px 6px; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.beat-slot-btn:active { transform: scale(0.95); }
+.beat-slot-btn img { width: 52px; height: 52px; object-fit: contain; pointer-events: none; }
+.beat-slot-key {
+  font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 6px;
+  background: var(--lc, #7ee8fa); color: #0e1022;
+}
+.beat-slot-name { font-size: 10px; font-weight: 700; color: #e2e8ff; }
+
+.beat-start-btn {
+  margin-top: auto; width: 100%; padding: 14px; border: none; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(135deg, #00d2ff 0%, #6a5af9 55%, #ff4e9b 100%);
+  color: #fff; font-size: 17px; font-weight: 900;
+  box-shadow: 0 8px 22px rgba(106,90,249,0.45);
+}
+.beat-start-btn:active { transform: scale(0.98); }
+
+/* Pet Picker Modal */
+.beat-picker {
+  position: fixed; inset: 0; z-index: 970; background: rgba(6,8,20,0.75);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.beat-picker-card {
+  width: 100%; max-width: 420px; max-height: 82vh; overflow-y: auto;
+  background: #1a1b3a; border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 14px;
+}
+.beat-picker-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.beat-picker-head strong { font-size: 15px; }
+.beat-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.beat-pick-item {
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+  border-radius: 11px; padding: 6px 2px; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.beat-pick-item.active { border-color: #ffe066; background: rgba(255,224,102,0.16); }
+.beat-pick-item img { width: 44px; height: 44px; object-fit: contain; pointer-events: none; }
+.beat-pick-item span { font-size: 10px; font-weight: 800; }
+.beat-pick-item small { font-size: 9px; color: #aebcf0; }
+
+/* Play Stage */
+.beat-stage {
+  flex: 1; display: flex; flex-direction: column; max-width: 480px; width: 100%;
+  margin: 0 auto; position: relative; overflow: hidden;
+}
+.beat-stage.fever-on {
+  box-shadow: inset 0 0 42px rgba(255, 86, 178, 0.35), inset 0 0 18px rgba(80, 232, 255, 0.3);
+}
+.beat-hud {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px 6px;
+}
+.beat-hud-left { min-width: 82px; }
+.beat-score-lbl { font-size: 10px; font-weight: 800; color: #9db2f2; letter-spacing: 0.8px; }
+.beat-score-val { font-size: 21px; font-weight: 900; color: #ffe066; line-height: 1.05; }
+.beat-hud-center { flex: 1; }
+.beat-fever-lbl { font-size: 10px; font-weight: 900; color: #ff8fe3; letter-spacing: 0.6px; margin-bottom: 3px; text-align: center; }
+.beat-fever-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+.beat-fever-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff);
+  transition: width 0.1s linear;
+}
+.beat-quit-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.beat-progress { height: 4px; background: rgba(255,255,255,0.1); margin: 0 14px; border-radius: 999px; overflow: hidden; }
+.beat-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4df3ff, #ff6fd8); }
+
+.beat-arch {
+  margin: 10px 18px 0; padding: 8px 12px 6px; border-radius: 999px 999px 14px 14px;
+  border: 2px solid rgba(130, 210, 255, 0.45); border-bottom: none;
+  background: radial-gradient(circle at 50% 90%, rgba(168,85,247,0.34), rgba(18,18,43,0.4) 72%);
+  text-align: center; position: relative; min-height: 78px;
+}
+.beat-stage.fever-on .beat-arch { border-color: #ffdf6b; }
+.beat-song-badge { font-size: 10px; font-weight: 800; color: #bfe0ff; margin-bottom: 1px; }
+.beat-combo-num { font-size: 32px; font-weight: 900; color: #ffe066; line-height: 1; }
+.beat-combo-lbl { font-size: 10px; font-weight: 900; color: #ffb8e6; letter-spacing: 1px; }
+.beat-judge-pop {
+  position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%);
+  font-size: 18px; font-weight: 900; letter-spacing: 0.6px; pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.65); z-index: 6; opacity: 0;
+}
+.beat-judge-pop.show { animation: beatPop 0.36s ease-out forwards; }
+@keyframes beatPop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+  25% { opacity: 1; transform: translate(-50%, -2px) scale(1.16); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(1); }
+}
+
+.beat-track-wrap {
+  flex: 1; display: flex; flex-direction: column; margin: 0 10px 10px;
+  position: relative; min-height: 0;
+}
+.beat-track {
+  flex: 1; position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: linear-gradient(180deg, rgba(19,21,54,0.88) 0%, rgba(30,27,75,0.92) 100%);
+  border-left: 2px solid rgba(186,120,255,0.45); border-right: 2px solid rgba(90,224,255,0.45);
+  overflow: hidden; min-height: 220px;
+}
+.beat-lane { position: relative; border-right: 1px solid rgba(255,255,255,0.1); }
+.beat-lane:last-child { border-right: none; }
+.beat-lane-flash {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 25%, var(--lc, #7ee8fa) 100%);
+  transition: opacity 0.1s ease-out;
+}
+.beat-lane.hit .beat-lane-flash { opacity: 0.34; }
+
+.beat-notes-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.beat-note {
+  position: absolute; top: 0; width: 25%; height: 28px; left: 0;
+  padding: 0 6px; box-sizing: border-box; will-change: transform;
+}
+.beat-note-inner {
+  width: 100%; height: 100%; border-radius: 9px;
+  background: var(--lc, #ff7b29);
+  border: 2px solid rgba(255,255,255,0.82);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.35), 0 0 12px var(--lc, #ff7b29);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+}
+.beat-judge-line {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+  background: linear-gradient(90deg, #ff7b29, #4fc3f7, #4ade80, #c084fc);
+  box-shadow: 0 0 12px rgba(255,255,255,0.75);
+}
+
+.beat-keys-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  padding: 8px 2px 2px; position: relative;
+}
+.beat-keycap {
+  position: relative; border-radius: 14px; padding: 4px 2px 8px; cursor: pointer;
+  border: 2px solid var(--lc, #7ee8fa);
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, var(--lc-dim, rgba(126,232,250,0.28)) 100%);
+  box-shadow: 0 5px 0 rgba(0,0,0,0.45);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+  touch-action: manipulation;
+}
+.beat-keycap.pressed {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.45), 0 0 18px var(--lc, #7ee8fa);
+}
+.beat-keycap img {
+  width: 56px; height: 56px; object-fit: contain; pointer-events: none;
+  margin-top: -18px; transition: transform 0.08s ease-out;
+}
+.beat-keycap.pressed img { transform: translateY(-6px) scale(1.1); }
+.beat-stage.fever-on .beat-keycap img { animation: beatBounce 0.35s infinite alternate ease-in-out; }
+@keyframes beatBounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.beat-keycap-lbl {
+  font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+  background: rgba(0,0,0,0.3); padding: 1px 9px; border-radius: 7px;
+}
+
+/* Result Modal */
+.beat-res-overlay {
+  position: fixed; inset: 0; z-index: 980; background: rgba(7,9,24,0.82);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.beat-res-card {
+  width: 100%; max-width: 360px; border-radius: 22px; padding: 20px 16px; text-align: center;
+  background: linear-gradient(160deg, #211f4d 0%, #12152f 100%);
+  border: 1.5px solid rgba(126,232,250,0.5); box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+}
+.beat-res-kicker { font-size: 10px; font-weight: 900; color: #7ee8fa; letter-spacing: 1.2px; }
+.beat-res-rank { font-size: 56px; font-weight: 900; line-height: 1.05; color: #ffe066; margin: 4px 0; }
+.beat-res-song { font-size: 13px; font-weight: 700; color: #d3dbf7; margin-bottom: 12px; }
+.beat-res-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  background: rgba(255,255,255,0.07); border-radius: 14px; padding: 10px 6px; margin-bottom: 8px;
+}
+.beat-res-stats strong { display: block; font-size: 18px; font-weight: 900; color: #ffe066; }
+.beat-res-stats span { font-size: 10px; color: #cfd8f6; }
+.beat-res-counts { font-size: 11px; color: #b7c6f5; margin-bottom: 8px; font-weight: 700; }
+.beat-res-xp {
+  font-size: 12px; font-weight: 800; color: #86efac;
+  background: rgba(134,239,172,0.14); border-radius: 10px; padding: 7px 10px; margin-bottom: 14px;
+}
+.beat-res-btns { display: flex; gap: 6px; }
+.beat-btn-primary, .beat-btn-ghost {
+  flex: 1; padding: 11px 6px; border-radius: 12px; font-size: 12px; font-weight: 900; cursor: pointer; border: none;
+}
+.beat-btn-primary { background: linear-gradient(135deg, #00d2ff, #6a5af9); color: #fff; }
+.beat-btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+
+/* v6.9: Beat language & row course selector */
+.beat-opt-wrap {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.beat-lang-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.beat-lang-btn {
+  padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06); color: #d8e2ff; font-size: 13px; font-weight: 900; cursor: pointer;
+}
+.beat-lang-btn.selected {
+  border-color: #ffe066; color: #16152f;
+  background: linear-gradient(135deg, #ffe066, #ffb347);
+}
+.beat-course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.beat-course-btn {
+  padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06); color: #e2e8ff; font-size: 11px; font-weight: 800;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.beat-course-btn small { font-size: 10px; font-weight: 700; color: #9ec5ff; letter-spacing: 0.4px; }
+.beat-course-btn.selected {
+  border-color: #7ee8fa;
+  background: linear-gradient(135deg, rgba(126,232,250,0.22), rgba(168,85,247,0.25));
+  color: #fff;
+}
+.beat-keycap-sub {
+  font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.72); line-height: 1;
+}

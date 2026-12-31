@@ -3660,6 +3660,66 @@ window.KC_RAID = {
   }
 };
 
+// v6.8: main-scope bridge for standalone Keycap Beat rhythm game IIFE
+window.KC_BEAT = {
+  getThemes: function () {
+    return Object.keys(THEMES).map(function (k) {
+      return { id: k, label: THEMES[k].label || k, ring: THEMES[k].ring || '#7ee8fa' };
+    });
+  },
+  getUnlockedStage: function (el) {
+    try { return Math.max(1, Math.min(5, getPetStage(getPetXp(el)))); } catch (_) { return 1; }
+  },
+  getBest: function (songId) {
+    try { return parseInt(store.get('hotkey_kr_beat_best_' + songId, '0'), 10) || 0; } catch (_) { return 0; }
+  },
+  setBest: function (songId, val) {
+    try { store.set('hotkey_kr_beat_best_' + songId, String(val)); } catch (_) {}
+  },
+  getSlots: function () {
+    try {
+      const raw = store.get('hotkey_kr_beat_slots', '');
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length === 4 && arr.every(function (x) { return !!THEMES[x]; })) return arr;
+      }
+    } catch (_) {}
+    return ['fire', 'water', 'forest', 'mecha'];
+  },
+  setSlots: function (arr) {
+    try { store.set('hotkey_kr_beat_slots', JSON.stringify(arr)); } catch (_) {}
+  },
+  getBeatPref: function (k, fallback) {
+    try { return store.get('hotkey_kr_beat_' + k, fallback) || fallback; } catch (_) { return fallback; }
+  },
+  setBeatPref: function (k, val) {
+    try { store.set('hotkey_kr_beat_' + k, String(val)); } catch (_) {}
+  },
+  getSoundOn: function () { return !!soundOn; },
+  ensureAudio: function () {
+    try { return ensureAudio(); } catch (_) { return null; }
+  },
+  playThemeClick: function (el, pitchBoost) {
+    if (!soundOn || !THEMES[el]) return;
+    const prev = theme;
+    theme = el;
+    try { playClick(true, pitchBoost || 0); } catch (_) {}
+    theme = prev;
+  },
+  rewardPets: function (slots, xpEach) {
+    try {
+      const uniq = {};
+      slots.forEach(function (el) {
+        if (THEMES[el] && !uniq[el]) {
+          uniq[el] = true;
+          grantPetXp(el, xpEach);
+        }
+      });
+      if (typeof refreshCollectionUI === 'function') refreshCollectionUI();
+    } catch (_) {}
+  }
+};
+
 })();
 const _toolsWrap = document.getElementById('toolsWrap');
 const _toolsToggle = document.getElementById('toolsToggleBtn');
@@ -4279,5 +4339,662 @@ if (_startBtnEl) _startBtnEl.addEventListener('click', _closeToolsMenu);
     start: startRaid,
     stop: stopRaid,
     onHit: onHit
+  };
+})();
+
+/* v6.9: Keycap Beat (4-Lane Figurine Rhythm Game + KR/EN & Row Courses) */
+(function initKeycapBeat() {
+  const COURSES = {
+    home_both:  { id: 'home_both',  name: '기본 양손',   en: ['D', 'F', 'J', 'K'], kr: ['ㅇ', 'ㄹ', 'ㅓ', 'ㅏ'], codes: ['KeyD', 'KeyF', 'KeyJ', 'KeyK'] },
+    home_left:  { id: 'home_left',  name: '왼손 기본',   en: ['A', 'S', 'D', 'F'], kr: ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ'], codes: ['KeyA', 'KeyS', 'KeyD', 'KeyF'] },
+    home_right: { id: 'home_right', name: '오른손 기본', en: ['H', 'J', 'K', 'L'], kr: ['ㅗ', 'ㅓ', 'ㅏ', 'ㅣ'], codes: ['KeyH', 'KeyJ', 'KeyK', 'KeyL'] },
+    top_left:   { id: 'top_left',   name: '윗줄 왼손',   en: ['Q', 'W', 'E', 'R'], kr: ['ㅂ', 'ㅈ', 'ㄷ', 'ㄱ'], codes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR'] },
+    top_right:  { id: 'top_right',  name: '윗줄 오른손', en: ['U', 'I', 'O', 'P'], kr: ['ㅕ', 'ㅑ', 'ㅐ', 'ㅔ'], codes: ['KeyU', 'KeyI', 'KeyO', 'KeyP'] },
+    bot_left:   { id: 'bot_left',   name: '아랫줄',      en: ['Z', 'X', 'C', 'V'], kr: ['ㅋ', 'ㅌ', 'ㅊ', 'ㅍ'], codes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] }
+  };
+  const LANE_COLORS = ['#ff7b3b', '#38bdf8', '#34d399', '#a78bfa'];
+  const LANE_DIMS = ['rgba(255,123,59,0.28)', 'rgba(56,189,248,0.28)', 'rgba(52,211,153,0.28)', 'rgba(167,139,250,0.28)'];
+
+  function activeCourse() { return COURSES[st.courseId] || COURSES.home_both; }
+  function laneMainLbl(idx) {
+    const c = activeCourse();
+    return st.lang === 'en' ? c.en[idx] : c.kr[idx];
+  }
+  function laneSubLbl(idx) {
+    const c = activeCourse();
+    return st.lang === 'en' ? c.kr[idx] : c.en[idx];
+  }
+  function resolveLaneFromEvent(e) {
+    const c = activeCourse();
+    if (e.code) {
+      const ci = c.codes.indexOf(e.code);
+      if (ci >= 0) return ci;
+    }
+    const k = (e.key || '');
+    const kl = k.toLowerCase();
+    for (let i = 0; i < 4; i++) {
+      if (c.kr[i] === k || c.en[i].toLowerCase() === kl) return i;
+    }
+    return -1;
+  }
+
+  const SONGS = {
+    easy: {
+      id: 'easy', name: '햇살 산책', bpm: 90, bars: 12,
+      melody: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00],
+      bass: [130.81, 146.83, 164.81, 196.00]
+    },
+    normal: {
+      id: 'normal', name: '키캡 파티', bpm: 115, bars: 14,
+      melody: [587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25],
+      bass: [146.83, 164.81, 196.00, 220.00]
+    },
+    hard: {
+      id: 'hard', name: '원소 총공격', bpm: 135, bars: 16,
+      melody: [659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33],
+      bass: [164.81, 196.00, 220.00, 146.83]
+    }
+  };
+
+  function bridge() { return window.KC_BEAT || null; }
+  function el(id) { return document.getElementById(id); }
+
+  const st = {
+    open: false,
+    playing: false,
+    lang: 'kr',
+    courseId: 'home_both',
+    songId: 'easy',
+    slots: ['fire', 'water', 'forest', 'mecha'],
+    pickingLane: -1,
+    notes: [],
+    startCtxTime: 0,
+    durationSec: 30,
+    leadSec: 1.55,
+    lastBeatIdx: -1,
+    rafId: 0,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    fever: 0,
+    feverOn: false,
+    counts: { perfect: 0, great: 0, good: 0, miss: 0 },
+    judgeTimer: 0,
+    laneTimers: [0, 0, 0, 0],
+    keyTimers: [0, 0, 0, 0]
+  };
+
+  function buildChart(song) {
+    const spb = 60 / song.bpm;
+    const notes = [];
+    let id = 0;
+    const totalBeats = song.bars * 4;
+    const startOffset = 2.0; // lead-in beats after start
+
+    function add(beat, lane) {
+      notes.push({
+        id: id++,
+        lane: lane,
+        time: startOffset + beat * spb,
+        hit: false,
+        missed: false,
+        el: null
+      });
+    }
+
+    for (let bar = 0; bar < song.bars; bar++) {
+      const b0 = bar * 4;
+      if (song.id === 'easy') {
+        const seq = bar % 2 === 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
+        for (let i = 0; i < 4; i++) add(b0 + i, seq[i]);
+        if (bar >= 4 && bar % 2 === 1) add(b0 + 2.5, (bar + 1) % 4);
+      } else if (song.id === 'normal') {
+        const pat = [
+          [0, 0], [0.5, 1], [1, 2], [2, 3], [2.5, 2], [3, 1], [3.5, 0]
+        ];
+        if (bar % 4 === 3) {
+          add(b0 + 0, 0); add(b0 + 0, 3);
+          add(b0 + 1, 1); add(b0 + 1, 2);
+          add(b0 + 2, 0); add(b0 + 2.5, 1); add(b0 + 3, 2); add(b0 + 3.5, 3);
+        } else {
+          const shift = bar % 4;
+          pat.forEach(function (p, idx) {
+            if (idx === 1 && bar < 2) return;
+            add(b0 + p[0], (p[1] + shift) % 4);
+          });
+        }
+      } else {
+        // hard: energetic 16-beat feel with chords
+        const shift = bar % 4;
+        add(b0 + 0, shift % 4);
+        add(b0 + 0.5, (shift + 1) % 4);
+        add(b0 + 1, (shift + 2) % 4);
+        add(b0 + 1.5, (shift + 3) % 4);
+        add(b0 + 2, shift % 4);
+        if (bar % 2 === 1) add(b0 + 2, (shift + 2) % 4);
+        add(b0 + 2.5, (shift + 1) % 4);
+        add(b0 + 3, (shift + 3) % 4);
+        add(b0 + 3.5, (shift + 2) % 4);
+        if (bar >= 4 && bar % 4 === 3) {
+          add(b0 + 0, (shift + 3) % 4);
+          add(b0 + 1, (shift + 0) % 4);
+          add(b0 + 3, (shift + 1) % 4);
+        }
+      }
+    }
+    notes.sort(function (a, b) { return a.time - b.time; });
+    st.durationSec = startOffset + totalBeats * spb + 1.8;
+    return notes;
+  }
+
+  function themeInfo(themeId) {
+    const b = bridge();
+    const list = b ? b.getThemes() : [];
+    const found = list.find(function (t) { return t.id === themeId; });
+    return found || { id: themeId, label: themeId, ring: '#7ee8fa' };
+  }
+
+  function petImg(themeId) {
+    const b = bridge();
+    const stage = b ? b.getUnlockedStage(themeId) : 1;
+    return 'pet-' + themeId + '-' + stage + '.webp';
+  }
+
+  function renderSlots() {
+    const grid = el('beatSlotsGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    st.slots.forEach(function (themeId, idx) {
+      const info = themeInfo(themeId);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beat-slot-btn';
+      btn.style.setProperty('--lc', LANE_COLORS[idx]);
+      btn.innerHTML =
+        '<img src="' + petImg(themeId) + '" alt="' + info.label + '">' +
+        '<span class="beat-slot-key">' + laneMainLbl(idx) + '</span>' +
+        '<span class="beat-slot-name">' + info.label + '</span>';
+      btn.addEventListener('click', function () {
+        const b = bridge();
+        if (b) b.playThemeClick(themeId, idx);
+        openPicker(idx);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderKeycaps() {
+    const row = el('beatKeysRow');
+    if (!row) return;
+    row.innerHTML = '';
+    st.slots.forEach(function (themeId, idx) {
+      const info = themeInfo(themeId);
+      const cap = document.createElement('button');
+      cap.type = 'button';
+      cap.className = 'beat-keycap';
+      cap.dataset.lane = String(idx);
+      cap.style.setProperty('--lc', LANE_COLORS[idx]);
+      cap.style.setProperty('--lc-dim', LANE_DIMS[idx]);
+      cap.innerHTML =
+        '<img src="' + petImg(themeId) + '" alt="' + info.label + '">' +
+        '<span class="beat-keycap-lbl">' + laneMainLbl(idx) + '</span>' +
+        '<span class="beat-keycap-sub">' + laneSubLbl(idx) + '</span>';
+      cap.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        hitLane(idx);
+      });
+      row.appendChild(cap);
+    });
+  }
+
+  function updateLobbyBest() {
+    const b = bridge();
+    const pill = el('beatBestPill');
+    if (pill && b) pill.textContent = '최고 ' + b.getBest(st.songId).toLocaleString();
+  }
+
+  function openPicker(laneIdx) {
+    st.pickingLane = laneIdx;
+    const title = el('beatPickerTitle');
+    if (title) title.textContent = laneMainLbl(laneIdx) + ' 레인 피규어 선택';
+    const grid = el('beatPickerGrid');
+    const b = bridge();
+    if (grid && b) {
+      grid.innerHTML = '';
+      b.getThemes().forEach(function (t) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'beat-pick-item' + (st.slots[laneIdx] === t.id ? ' active' : '');
+        const stage = b.getUnlockedStage(t.id);
+        item.innerHTML =
+          '<img src="pet-' + t.id + '-' + stage + '.webp" alt="' + t.label + '">' +
+          '<span>' + t.label + '</span>' +
+          '<small>Lv.' + stage + '</small>';
+        item.addEventListener('click', function () {
+          st.slots[laneIdx] = t.id;
+          b.setSlots(st.slots);
+          b.playThemeClick(t.id, laneIdx);
+          renderSlots();
+          closePicker();
+        });
+        grid.appendChild(item);
+      });
+    }
+    const modal = el('beatPicker');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closePicker() {
+    st.pickingLane = -1;
+    const modal = el('beatPicker');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function syncLobbyCourseUI() {
+    document.querySelectorAll('.beat-lang-btn').forEach(function (btn) {
+      btn.classList.toggle('selected', btn.dataset.lang === st.lang);
+    });
+    document.querySelectorAll('.beat-course-btn').forEach(function (btn) {
+      const cid = btn.dataset.course;
+      const c = COURSES[cid];
+      btn.classList.toggle('selected', cid === st.courseId);
+      const sm = btn.querySelector('small');
+      if (sm && c) sm.textContent = st.lang === 'en' ? c.en.join('') : c.kr.join('');
+    });
+  }
+
+  function openLobby() {
+    const b = bridge();
+    if (b) {
+      st.slots = b.getSlots();
+      st.lang = b.getBeatPref('lang', st.lang) === 'en' ? 'en' : 'kr';
+      const savedCourse = b.getBeatPref('course', st.courseId);
+      if (COURSES[savedCourse]) st.courseId = savedCourse;
+    }
+    st.open = true;
+    stopSong(false);
+    const ov = el('beatOverlay');
+    if (ov) ov.classList.remove('hidden');
+    el('beatLobby') && el('beatLobby').classList.remove('hidden');
+    el('beatStage') && el('beatStage').classList.add('hidden');
+    el('beatResultModal') && el('beatResultModal').classList.add('hidden');
+    closePicker();
+    syncLobbyCourseUI();
+    renderSlots();
+    updateLobbyBest();
+  }
+
+  function closeAll() {
+    st.open = false;
+    stopSong(false);
+    closePicker();
+    const ov = el('beatOverlay');
+    if (ov) ov.classList.add('hidden');
+  }
+
+  function playSynthTone(ctx, t, dur, freq, type, gainVal) {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, gainVal), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playKick(ctx, t) {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(145, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  }
+
+  function playHat(ctx, t) {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(5200, t);
+    g.gain.setValueAtTime(0.028, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.045);
+  }
+
+  function scheduleBackingBeat(song, songTime, ctx) {
+    const b = bridge();
+    if (!ctx || !b || !b.getSoundOn()) return;
+    const spb = 60 / song.bpm;
+    const beatFloat = (songTime - 2.0) / spb;
+    if (beatFloat < -0.1) return;
+    const beatIdx = Math.floor(beatFloat * 2); // half-beat resolution
+    if (beatIdx <= st.lastBeatIdx || beatIdx >= song.bars * 8) return;
+    st.lastBeatIdx = beatIdx;
+    const t = ctx.currentTime + 0.005;
+    if (beatIdx % 2 === 0) {
+      const q = Math.floor(beatIdx / 2);
+      playKick(ctx, t);
+      const bassFreq = song.bass[Math.floor(q / 4) % song.bass.length];
+      playSynthTone(ctx, t, spb * 0.72, bassFreq, 'triangle', 0.11);
+      const mFreq = song.melody[q % song.melody.length];
+      playSynthTone(ctx, t, spb * 0.42, mFreq, 'sine', 0.055);
+    } else {
+      playHat(ctx, t);
+    }
+  }
+
+  function showJudge(text, color) {
+    const pop = el('beatJudgePop');
+    if (!pop) return;
+    pop.textContent = text;
+    pop.style.color = color;
+    pop.classList.remove('show');
+    // restart animation safely
+    void pop.offsetWidth;
+    pop.classList.add('show');
+    clearTimeout(st.judgeTimer);
+    st.judgeTimer = setTimeout(function () { pop.classList.remove('show'); }, 380);
+  }
+
+  function updateHud() {
+    const sv = el('beatScoreVal');
+    if (sv) sv.textContent = st.score.toLocaleString();
+    const cn = el('beatComboNum');
+    if (cn) cn.textContent = String(st.combo);
+    const ff = el('beatFeverFill');
+    if (ff) ff.style.width = Math.min(100, st.fever) + '%';
+    const fl = el('beatFeverLbl');
+    if (fl) fl.textContent = st.feverOn ? 'FEVER ×2!' : 'FEVER';
+    const stage = el('beatStage');
+    if (stage) stage.classList.toggle('fever-on', st.feverOn);
+  }
+
+  function flashLane(lane) {
+    const lanes = document.querySelectorAll('#beatTrack .beat-lane');
+    if (lanes[lane]) {
+      lanes[lane].style.setProperty('--lc', LANE_COLORS[lane]);
+      lanes[lane].classList.add('hit');
+      clearTimeout(st.laneTimers[lane]);
+      st.laneTimers[lane] = setTimeout(function () {
+        lanes[lane].classList.remove('hit');
+      }, 110);
+    }
+    const caps = document.querySelectorAll('#beatKeysRow .beat-keycap');
+    if (caps[lane]) {
+      caps[lane].classList.add('pressed');
+      clearTimeout(st.keyTimers[lane]);
+      st.keyTimers[lane] = setTimeout(function () {
+        caps[lane].classList.remove('pressed');
+      }, 100);
+    }
+  }
+
+  function currentSongTime() {
+    const b = bridge();
+    const ctx = b ? b.ensureAudio() : null;
+    if (ctx) return ctx.currentTime - st.startCtxTime;
+    return (performance.now() - st.startCtxTime) / 1000;
+  }
+
+  function hitLane(lane) {
+    if (!st.playing) return;
+    flashLane(lane);
+    const b = bridge();
+    const themeId = st.slots[lane];
+    if (b) b.playThemeClick(themeId, lane * 2);
+
+    const now = currentSongTime();
+    let best = null;
+    let bestAbs = 999;
+    for (let i = 0; i < st.notes.length; i++) {
+      const n = st.notes[i];
+      if (n.lane !== lane || n.hit || n.missed) continue;
+      const diff = Math.abs(n.time - now);
+      if (diff < bestAbs && diff <= 0.24) {
+        bestAbs = diff;
+        best = n;
+      }
+      if (n.time - now > 0.28) break;
+    }
+    if (!best) return;
+
+    best.hit = true;
+    if (best.el && best.el.parentNode) best.el.parentNode.removeChild(best.el);
+    best.el = null;
+
+    const mult = st.feverOn ? 2 : 1;
+    if (bestAbs <= 0.085) {
+      st.counts.perfect++;
+      st.combo++;
+      st.score += 300 * mult;
+      st.fever = Math.min(100, st.fever + 7);
+      showJudge(st.feverOn ? 'PERFECT ×2!' : 'PERFECT!', '#ffe066');
+    } else if (bestAbs <= 0.16) {
+      st.counts.great++;
+      st.combo++;
+      st.score += 200 * mult;
+      st.fever = Math.min(100, st.fever + 5);
+      showJudge('GREAT!', '#7ee8fa');
+    } else {
+      st.counts.good++;
+      st.combo++;
+      st.score += 100 * mult;
+      st.fever = Math.min(100, st.fever + 3);
+      showJudge('GOOD', '#86efac');
+    }
+    if (st.combo > st.maxCombo) st.maxCombo = st.combo;
+    if (!st.feverOn && st.fever >= 100) st.feverOn = true;
+    updateHud();
+  }
+
+  function startSong() {
+    const b = bridge();
+    if (b) st.slots = b.getSlots();
+    const song = SONGS[st.songId] || SONGS.easy;
+    st.playing = true;
+    st.notes = buildChart(song);
+    st.lastBeatIdx = -1;
+    st.score = 0;
+    st.combo = 0;
+    st.maxCombo = 0;
+    st.fever = 0;
+    st.feverOn = false;
+    st.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+
+    const layer = el('beatNotesLayer');
+    if (layer) layer.innerHTML = '';
+    const sb = el('beatSongBadge');
+    const langTxt = st.lang === 'en' ? 'ENG' : '한글';
+    if (sb) sb.textContent = song.name + ' · ' + song.bpm + ' BPM · ' + langTxt + ' ' + activeCourse().name;
+    renderKeycaps();
+    updateHud();
+
+    el('beatLobby') && el('beatLobby').classList.add('hidden');
+    el('beatResultModal') && el('beatResultModal').classList.add('hidden');
+    el('beatStage') && el('beatStage').classList.remove('hidden');
+
+    const ctx = b ? b.ensureAudio() : null;
+    st.startCtxTime = ctx ? ctx.currentTime : performance.now();
+    // small test tone to unlock iOS Web Audio immediately on user gesture
+    if (b && st.slots[0]) b.playThemeClick(st.slots[0], 0);
+
+    st.rafId = requestAnimationFrame(tick);
+  }
+
+  function stopSong(showResult) {
+    st.playing = false;
+    if (st.rafId) {
+      cancelAnimationFrame(st.rafId);
+      st.rafId = 0;
+    }
+    const layer = el('beatNotesLayer');
+    if (layer) layer.innerHTML = '';
+    if (showResult) finishSong();
+  }
+
+  function finishSong() {
+    const song = SONGS[st.songId] || SONGS.easy;
+    const total = st.notes.length || 1;
+    const weighted = st.counts.perfect * 1 + st.counts.great * 0.75 + st.counts.good * 0.5;
+    const acc = Math.round((weighted / total) * 100);
+    let rank = 'C';
+    let xp = 10;
+    if (acc >= 90) { rank = 'S'; xp = 30; }
+    else if (acc >= 78) { rank = 'A'; xp = 22; }
+    else if (acc >= 62) { rank = 'B'; xp = 15; }
+
+    const b = bridge();
+    if (b) {
+      if (st.score > b.getBest(st.songId)) b.setBest(st.songId, st.score);
+      b.rewardPets(st.slots, xp);
+    }
+
+    el('beatResRank') && (el('beatResRank').textContent = rank);
+    const langTxt = st.lang === 'en' ? 'ENG' : '한글';
+    el('beatResSong') && (el('beatResSong').textContent = song.name + ' · ' + song.bpm + ' BPM · ' + langTxt + ' ' + activeCourse().name);
+    el('beatResScore') && (el('beatResScore').textContent = st.score.toLocaleString());
+    el('beatResCombo') && (el('beatResCombo').textContent = String(st.maxCombo));
+    el('beatResAcc') && (el('beatResAcc').textContent = acc + '%');
+    el('beatResCounts') && (el('beatResCounts').textContent =
+      'PERFECT ' + st.counts.perfect + ' · GREAT ' + st.counts.great +
+      ' · GOOD ' + st.counts.good + ' · MISS ' + st.counts.miss);
+    el('beatResXp') && (el('beatResXp').textContent =
+      '배치한 원소펫들에게 +' + xp + ' XP 지급 완료!');
+    el('beatResultModal') && el('beatResultModal').classList.remove('hidden');
+  }
+
+  function tick() {
+    if (!st.playing) return;
+    const song = SONGS[st.songId] || SONGS.easy;
+    const b = bridge();
+    const ctx = b ? b.ensureAudio() : null;
+    const now = ctx ? (ctx.currentTime - st.startCtxTime) : ((performance.now() - st.startCtxTime) / 1000);
+
+    scheduleBackingBeat(song, now, ctx);
+
+    const track = el('beatTrack');
+    const layer = el('beatNotesLayer');
+    const h = track ? track.clientHeight : 320;
+    const pf = el('beatProgressFill');
+    if (pf) pf.style.width = Math.min(100, (now / st.durationSec) * 100) + '%';
+
+    if (st.feverOn) {
+      st.fever -= 0.22;
+      if (st.fever <= 0) {
+        st.fever = 0;
+        st.feverOn = false;
+      }
+      const ff = el('beatFeverFill');
+      if (ff) ff.style.width = Math.max(0, st.fever) + '%';
+      const fl = el('beatFeverLbl');
+      if (fl) fl.textContent = st.feverOn ? 'FEVER ×2!' : 'FEVER';
+      const stage = el('beatStage');
+      if (stage) stage.classList.toggle('fever-on', st.feverOn);
+    }
+
+    for (let i = 0; i < st.notes.length; i++) {
+      const n = st.notes[i];
+      if (n.hit || n.missed) continue;
+      const dt = n.time - now;
+      if (dt < -0.25) {
+        n.missed = true;
+        if (n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el);
+        n.el = null;
+        st.counts.miss++;
+        st.combo = 0;
+        if (!st.feverOn) st.fever = Math.max(0, st.fever - 10);
+        showJudge('MISS', '#f87171');
+        updateHud();
+        continue;
+      }
+      if (dt <= st.leadSec) {
+        if (!n.el && layer) {
+          const dom = document.createElement('div');
+          dom.className = 'beat-note';
+          dom.style.left = (n.lane * 25) + '%';
+          dom.style.setProperty('--lc', LANE_COLORS[n.lane]);
+          dom.innerHTML = '<div class="beat-note-inner">' + laneMainLbl(n.lane) + '</div>';
+          layer.appendChild(dom);
+          n.el = dom;
+        }
+        if (n.el) {
+          const ratio = 1 - (dt / st.leadSec);
+          const y = ratio * (h - 14) - 14;
+          n.el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+        }
+      }
+    }
+
+    if (now >= st.durationSec) {
+      stopSong(true);
+      return;
+    }
+    st.rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('click', function (e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#beatLaunchBtn')) { e.preventDefault(); openLobby(); return; }
+    if (t.closest('#beatCloseBtn') || t.closest('#beatResHomeBtn')) { e.preventDefault(); closeAll(); return; }
+    if (t.closest('#beatStartBtn') || t.closest('#beatResRetryBtn')) { e.preventDefault(); startSong(); return; }
+    if (t.closest('#beatQuitBtn') || t.closest('#beatResLobbyBtn')) { e.preventDefault(); openLobby(); return; }
+    if (t.closest('#beatPickerCloseBtn')) { e.preventDefault(); closePicker(); return; }
+    const langBtn = t.closest('.beat-lang-btn');
+    if (langBtn && langBtn.dataset.lang) {
+      st.lang = langBtn.dataset.lang === 'en' ? 'en' : 'kr';
+      const b = bridge();
+      if (b) b.setBeatPref('lang', st.lang);
+      syncLobbyCourseUI();
+      renderSlots();
+      return;
+    }
+    const courseBtn = t.closest('.beat-course-btn');
+    if (courseBtn && courseBtn.dataset.course && COURSES[courseBtn.dataset.course]) {
+      st.courseId = courseBtn.dataset.course;
+      const b = bridge();
+      if (b) b.setBeatPref('course', st.courseId);
+      syncLobbyCourseUI();
+      renderSlots();
+      return;
+    }
+    const songCard = t.closest('.beat-song-card');
+    if (songCard && songCard.dataset.song) {
+      st.songId = songCard.dataset.song;
+      document.querySelectorAll('.beat-song-card').forEach(function (c) {
+        c.classList.toggle('selected', c.dataset.song === st.songId);
+      });
+      updateLobbyBest();
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (!st.playing || e.repeat) return;
+    const lane = resolveLaneFromEvent(e);
+    if (lane >= 0) {
+      e.preventDefault();
+      hitLane(lane);
+    }
+  });
+
+  window.BEAT = {
+    get active() { return st.playing; },
+    open: openLobby,
+    close: closeAll
   };
 })();

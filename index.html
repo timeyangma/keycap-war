@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="키캡 전쟁: 원소펫 키우기">
 <meta name="twitter:description" content="10대 테마 · 50종 원소펫 · 보스 3종 한글 타자 RPG 게임!">
 <meta name="twitter:image" content="https://timeyangma.github.io/keycap-war/og-image.jpg?v=2">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 </head>
 <body data-theme="fire">
 <div class="app" id="app">
@@ -153,7 +153,7 @@
 </div>
 </section>
 <div id="titleSplash" class="title-splash" role="dialog" aria-label="키캡 전쟁 타이틀">
-  <video class="ts-bg-video" autoplay muted loop playsinline preload="auto" poster="title-poster.webp" aria-hidden="true"><source src="title-bg.mp4?v=77" type="video/mp4"></video>
+  <video class="ts-bg-video" autoplay muted loop playsinline preload="auto" poster="title-poster.webp" aria-hidden="true"><source src="title-bg.mp4?v=78" type="video/mp4"></video>
   <div class="ts-top">
     <div class="ts-badge">ELEMENTAL TYPING RPG</div>
     <h1 class="ts-logo">키캡 <span>전쟁</span></h1>
@@ -161,12 +161,12 @@
   </div>
   <div class="ts-bottom">
     <button type="button" id="tsStartBtn" class="ts-start-btn">▶ GAME START</button>
-    <div class="ts-ver">v6.7 · 10대 원소펫 · 8대 보스 · 총공격 레이드</div>
+    <div class="ts-ver">v6.9 · 10대 원소펫 · 키캡 비트(한/영·자리 코스)</div>
   </div>
 </div>
 <div class="overlay" id="startOverlay">
 <div class="modal">
-<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.7</button>
+<button type="button" class="ver-badge-btn" id="verBadgeBtn">v6.9</button>
 <h1 class="modal-logo">키캡 <span>전쟁</span></h1>
 <p class="modal-sub">원소펫을 키워 8대 보스를 물리치자!</p>
 <div class="modal-theme-grid" id="modalThemeGrid">
@@ -206,6 +206,10 @@
 <button type="button" class="raid-launch-btn" id="raidLaunchBtn">
   <span class="rlb-main">🐉 수호단 총공격 레이드</span>
   <span class="rlb-sub">정시 보스 · 동료 20마리 AI 협동 (90초)</span>
+</button>
+<button type="button" class="beat-launch-btn" id="beatLaunchBtn">
+  <span class="blb-main">🎵 키캡 비트 · 한/영 자리 리듬게임</span>
+  <span class="blb-sub">내 피규어 4마리 + 한글/영어 자리별 코스 연계!</span>
 </button>
 <div class="records-row">
 <div>
@@ -400,16 +404,155 @@
 </div>
 </div>
 </div>
-<script src="sfx.js?v=77"></script>
-<script src="game.js?v=77"></script>
+<script src="sfx.js?v=78"></script>
+<div id="raidResultModal" class="raid-res-overlay hidden" role="dialog" aria-label="레이드 결과">
+  <div class="raid-res-card">
+    <div class="raid-res-kicker" id="raidResKicker">GUARDIAN RAID</div>
+    <h3 class="raid-res-title" id="raidResTitle">보스 격파 성공!</h3>
+    <div class="raid-res-boss" id="raidResBoss">암흑 드래곤 · 00:42 남음</div>
+    <div class="raid-res-badges" id="raidResBadges"></div>
+    <div class="raid-res-stats">
+      <div><strong id="raidResDmg">0</strong><span>내 데미지</span></div>
+      <div><strong id="raidResRank">#1</strong><span>최종 순위</span></div>
+      <div><strong id="raidResAcc">100%</strong><span>정확도</span></div>
+    </div>
+    <div class="raid-res-note" id="raidResNote">동료 20마리 AI와 함께한 정시 협동 레이드 · XP 보상 지급!</div>
+    <div class="raid-res-btns">
+      <button type="button" id="raidResRetryBtn" class="raid-btn-primary">다시 총공격</button>
+      <button type="button" id="raidResHomeBtn" class="raid-btn-ghost">첫 화면</button>
+    </div>
+  </div>
+</div>
+<div id="beatOverlay" class="beat-overlay hidden" role="dialog" aria-label="키캡 비트 리듬게임">
+  <div id="beatLobby" class="beat-lobby">
+    <div class="beat-lobby-head">
+      <button type="button" id="beatCloseBtn" class="beat-icon-btn">← 뒤로</button>
+      <div class="beat-lobby-title">🎵 키캡 비트</div>
+      <div class="beat-best-pill" id="beatBestPill">최고 0</div>
+    </div>
+    <p class="beat-lobby-sub">한글/영어와 자리 코스를 골라 타건음 콘서트로 익혀 보세요!</p>
+    <div class="beat-opt-wrap">
+      <div class="beat-lang-toggle" id="beatLangToggle">
+        <button type="button" class="beat-lang-btn selected" data-lang="kr">한글</button>
+        <button type="button" class="beat-lang-btn" data-lang="en">ENG</button>
+      </div>
+      <div class="beat-course-grid" id="beatCourseGrid">
+        <button type="button" class="beat-course-btn selected" data-course="home_both">기본 양손<small>ㅇㄹㅓㅏ</small></button>
+        <button type="button" class="beat-course-btn" data-course="home_left">왼손 기본<small>ㅁㄴㅇㄹ</small></button>
+        <button type="button" class="beat-course-btn" data-course="home_right">오른손 기본<small>ㅗㅓㅏㅣ</small></button>
+        <button type="button" class="beat-course-btn" data-course="top_left">윗줄 왼손<small>ㅂㅈㄷㄱ</small></button>
+        <button type="button" class="beat-course-btn" data-course="top_right">윗줄 오른손<small>ㅕㅑㅐㅔ</small></button>
+        <button type="button" class="beat-course-btn" data-course="bot_left">아랫줄<small>ㅋㅌㅊㅍ</small></button>
+      </div>
+    </div>
+    <div class="beat-song-list" id="beatSongList">
+      <button type="button" class="beat-song-card selected" data-song="easy">
+        <div class="bsc-top"><span class="bsc-name">☀️ 햇살 산책</span><span class="bsc-bpm">90 BPM</span></div>
+        <div class="bsc-desc">쉬움 · 초등 저학년도 즐기는 밝은 멜로디</div>
+      </button>
+      <button type="button" class="beat-song-card" data-song="normal">
+        <div class="bsc-top"><span class="bsc-name">🎉 키캡 파티</span><span class="bsc-bpm">115 BPM</span></div>
+        <div class="bsc-desc">보통 · 통통 튀는 동시타와 리듬 콤보</div>
+      </button>
+      <button type="button" class="beat-song-card" data-song="hard">
+        <div class="bsc-top"><span class="bsc-name">⚡ 원소 총공격</span><span class="bsc-bpm">135 BPM</span></div>
+        <div class="bsc-desc">도전 · 스피드 16비트 폭풍 연주!</div>
+      </button>
+    </div>
+    <div class="beat-slots-wrap">
+      <div class="beat-slots-lbl">내 피규어 4레인 배치 <small>(누르면 교체 &amp; 소리 미리듣기)</small></div>
+      <div class="beat-slots-grid" id="beatSlotsGrid"></div>
+    </div>
+    <button type="button" id="beatStartBtn" class="beat-start-btn">▶ 콘서트 시작!</button>
+  </div>
+
+  <div id="beatPicker" class="beat-picker hidden" role="dialog" aria-label="레인 피규어 선택">
+    <div class="beat-picker-card">
+      <div class="beat-picker-head">
+        <strong id="beatPickerTitle">D 레인 피규어 선택</strong>
+        <button type="button" id="beatPickerCloseBtn" class="beat-icon-btn">닫기</button>
+      </div>
+      <div class="beat-picker-grid" id="beatPickerGrid"></div>
+    </div>
+  </div>
+
+  <div id="beatStage" class="beat-stage hidden">
+    <div class="beat-hud">
+      <div class="beat-hud-left">
+        <div class="beat-score-lbl">SCORE</div>
+        <div class="beat-score-val" id="beatScoreVal">0</div>
+      </div>
+      <div class="beat-hud-center">
+        <div class="beat-fever-lbl" id="beatFeverLbl">FEVER</div>
+        <div class="beat-fever-bar"><div class="beat-fever-fill" id="beatFeverFill"></div></div>
+      </div>
+      <button type="button" id="beatQuitBtn" class="beat-quit-btn" aria-label="그만하기">✕</button>
+    </div>
+    <div class="beat-progress"><div class="beat-progress-fill" id="beatProgressFill"></div></div>
+    <div class="beat-arch">
+      <div class="beat-song-badge" id="beatSongBadge">햇살 산책 · 90 BPM</div>
+      <div class="beat-combo-num" id="beatComboNum">0</div>
+      <div class="beat-combo-lbl">COMBO</div>
+      <div class="beat-judge-pop" id="beatJudgePop"></div>
+    </div>
+    <div class="beat-track-wrap">
+      <div class="beat-track" id="beatTrack">
+        <div class="beat-lane" data-lane="0"><div class="beat-lane-flash"></div></div>
+        <div class="beat-lane" data-lane="1"><div class="beat-lane-flash"></div></div>
+        <div class="beat-lane" data-lane="2"><div class="beat-lane-flash"></div></div>
+        <div class="beat-lane" data-lane="3"><div class="beat-lane-flash"></div></div>
+        <div class="beat-notes-layer" id="beatNotesLayer"></div>
+        <div class="beat-judge-line"></div>
+      </div>
+      <div class="beat-keys-row" id="beatKeysRow"></div>
+    </div>
+  </div>
+
+  <div id="beatResultModal" class="beat-res-overlay hidden" role="dialog" aria-label="키캡 비트 결과">
+    <div class="beat-res-card">
+      <div class="beat-res-kicker">KEYCAP BEAT CLEAR</div>
+      <div class="beat-res-rank" id="beatResRank">S</div>
+      <div class="beat-res-song" id="beatResSong">햇살 산책 · 90 BPM</div>
+      <div class="beat-res-stats">
+        <div><strong id="beatResScore">0</strong><span>점수</span></div>
+        <div><strong id="beatResCombo">0</strong><span>최고 콤보</span></div>
+        <div><strong id="beatResAcc">100%</strong><span>정확도</span></div>
+      </div>
+      <div class="beat-res-counts" id="beatResCounts">PERFECT 0 · GREAT 0 · GOOD 0 · MISS 0</div>
+      <div class="beat-res-xp" id="beatResXp">배치한 원소펫 4마리에게 +0 XP 지급!</div>
+      <div class="beat-res-btns">
+        <button type="button" id="beatResRetryBtn" class="beat-btn-primary">다시 연주</button>
+        <button type="button" id="beatResLobbyBtn" class="beat-btn-ghost">곡 바꾸기</button>
+        <button type="button" id="beatResHomeBtn" class="beat-btn-ghost">첫 화면</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="game.js?v=78"></script>
 <div class="patch-modal-overlay hidden" id="patchNotesModal" role="dialog" aria-modal="true" aria-label="패치노트">
 <div class="patch-modal">
 <div class="patch-head">
-<h2>패치노트 · v6.7</h2>
+<h2>패치노트 · v6.9</h2>
 <button type="button" class="patch-close" id="patchCloseBtn">닫기</button>
 </div>
 <div class="patch-item">
-<div class="patch-ver">v6.7 (최신) · 2026-12-29</div>
+<div class="patch-ver">v6.9 (최신) · 2026-12-31</div>
+<ul class="patch-list">
+<li><strong>🎵 키캡 비트 한/영 전환 &amp; 6대 자리 코스 연계</strong> 추가!</li>
+<li><strong>한글 / ENG</strong> 전환 시 떨어지는 노트와 하단 키캡 글자가 선택한 언어·자리대로 즉시 바뀌며, 한/영 자판 상태와 무관하게 물리 키로도 자동 인식돼요.</li>
+<li>6개 코스: <strong>기본 양손(ㅇㄹㅓㅏ/DFJK) · 왼손 기본(ㅁㄴㅇㄹ/ASDF) · 오른손 기본(ㅗㅓㅏㅣ/HJKL) · 윗줄 왼손(ㅂㅈㄷㄱ/QWER) · 윗줄 오른손(ㅕㅑㅐㅔ/UIOP) · 아랫줄(ㅋㅌㅊㅍ/ZXCV)</strong></li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v6.8 · 2026-12-31</div>
+<ul class="patch-list">
+<li><strong>🎵 키캡 비트 (4레인 피규어 리듬게임)</strong> 신설!</li>
+<li>내 도감의 해금 피규어 4마리를 <strong>D·F·J·K</strong> 레인에 올리면 테마별 실제 타건음(도각·바람·풀숲·픽셀·메카 등)으로 콘서트 합주!</li>
+<li>3곡 난이도(햇살 산책 90 / 키캡 파티 115 / 원소 총공격 135 BPM) · 무지개 FEVER x2 · 클리어 등급별 배치 피규어 XP 지급!</li>
+</ul>
+</div>
+<div class="patch-item">
+<div class="patch-ver">v6.7 · 2026-12-29</div>
 <ul class="patch-list">
 <li><strong>🐉 수호단 총공격 레이드</strong> 신설! (10분 단위 정시 보스 + 동료 원소펫 20마리 AI 협동)</li>
 <li>초대형 보스 HP 바 · 보호막/FEVER x2 페이즈 · 실시간 빔 총공격 · 타격 피드 · 앞뒤 미니 순위!</li>
@@ -790,23 +933,6 @@
     </div>
   </div>
 </div>
-<div id="raidResultModal" class="raid-res-overlay hidden" role="dialog" aria-label="레이드 결과">
-  <div class="raid-res-card">
-    <div class="raid-res-kicker" id="raidResKicker">GUARDIAN RAID</div>
-    <h3 class="raid-res-title" id="raidResTitle">보스 격파 성공!</h3>
-    <div class="raid-res-boss" id="raidResBoss">암흑 드래곤 · 00:42 남음</div>
-    <div class="raid-res-badges" id="raidResBadges"></div>
-    <div class="raid-res-stats">
-      <div><strong id="raidResDmg">0</strong><span>내 데미지</span></div>
-      <div><strong id="raidResRank">#1</strong><span>최종 순위</span></div>
-      <div><strong id="raidResAcc">100%</strong><span>정확도</span></div>
-    </div>
-    <div class="raid-res-note" id="raidResNote">동료 20마리 AI와 함께한 정시 협동 레이드 · XP 보상 지급!</div>
-    <div class="raid-res-btns">
-      <button type="button" id="raidResRetryBtn" class="raid-btn-primary">다시 총공격</button>
-      <button type="button" id="raidResHomeBtn" class="raid-btn-ghost">첫 화면</button>
-    </div>
-  </div>
-</div>
+
 </body>
 </html>
